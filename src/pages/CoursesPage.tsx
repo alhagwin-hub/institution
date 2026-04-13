@@ -1,17 +1,15 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, Link } from "react-router-dom";
 import { Clock } from "lucide-react";
 import { courses, categories } from "@/data/courses";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
 
 const CoursesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCategory = searchParams.get("category") || "الكل";
   const [activeCategory, setActiveCategory] = useState(initialCategory);
-  const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
 
   const filtered = activeCategory === "الكل"
     ? courses
@@ -63,7 +61,7 @@ const CoursesPage = () => {
       <div className="container pb-20 flex-1">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filtered.map((c) => (
-            <div key={c.id} className="bg-card rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow border group">
+            <Link key={c.id} to={`/courses/${c.id}`} className="bg-card rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow border group block">
               <div className="h-44 bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center p-6">
                 <span className="text-primary-foreground font-bold text-center leading-relaxed">{c.title}</span>
               </div>
@@ -77,23 +75,15 @@ const CoursesPage = () => {
                   <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {c.duration}</span>
                   <span className="font-bold text-primary">{c.price}</span>
                 </div>
-                <button
-                  onClick={() => setSelectedCourse(c.title)}
-                  className="block w-full text-center bg-primary text-primary-foreground py-2.5 rounded-lg font-semibold hover:bg-primary-dark transition-colors text-sm"
-                >
-                  سجل الآن
-                </button>
+                <span className="block w-full text-center bg-primary text-primary-foreground py-2.5 rounded-lg font-semibold group-hover:bg-primary-dark transition-colors text-sm">
+                  عرض التفاصيل
+                </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
 
-      <CourseRegistrationDialog
-        open={!!selectedCourse}
-        onOpenChange={(open) => !open && setSelectedCourse(null)}
-        courseTitle={selectedCourse || ""}
-      />
 
       <Footer />
     </div>
