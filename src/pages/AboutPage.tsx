@@ -21,51 +21,66 @@ const AboutPage = () => (
       <TopBar />
       <Navbar />
 
-      <section className="bg-primary py-16">
-        <div className="container text-center text-primary-foreground">
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-3xl md:text-5xl font-bold mb-4">من نحن</motion.h1>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="text-lg opacity-90">تعرف على معهد بناء المستقبل المشرق</motion.p>
+      <section className="gradient-hero py-16 relative overflow-hidden">
+        <div className="absolute inset-0 gradient-primary opacity-10" />
+        <div className="container text-center relative z-10">
+          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+            className="text-3xl md:text-5xl font-black text-white mb-3">من نحن</motion.h1>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}
+            className="text-white/60 text-sm">تعرف على معهد بناء المستقبل المشرق</motion.p>
         </div>
       </section>
 
       <div className="container py-16 flex-1">
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="max-w-3xl mx-auto text-center mb-16">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-6">معهد بناء المستقبل المشرق</h2>
-          <p className="text-muted-foreground leading-relaxed mb-4">
+        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+          className="max-w-3xl mx-auto text-center mb-16">
+          <h2 className="text-2xl md:text-3xl font-black text-foreground mb-5">معهد بناء المستقبل المشرق</h2>
+          <p className="text-muted-foreground leading-relaxed mb-4 text-sm">
             معهد تدريبي معتمد من المؤسسة العامة للتدريب التقني والمهني، نسعى إلى تأهيل الكوادر الوطنية بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل.
           </p>
-          <p className="text-muted-foreground leading-relaxed">
-            نقدم مجموعة متكاملة من البرامج التدريبية المعتمدة تشمل الدبلومات، دورات اللغة الإنجليزية، برامج الأطفال، الحاسب الآلي، الشهادات الاحترافية، والبرامج الإدارية، بإشراف نخبة من المدربين المعتمدين.
+          <p className="text-muted-foreground leading-relaxed text-sm">
+            نقدم مجموعة متكاملة من البرامج التدريبية المعتمدة تشمل الدبلومات، دورات اللغة الإنجليزية، برامج الأطفال، الحاسب الآلي، الشهادات الاحترافية، والبرامج الإدارية.
           </p>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
-          className="flex items-center justify-center gap-16 mb-16">
-          <div className="text-center"><p className="text-4xl font-bold text-primary">+1000</p><p className="text-muted-foreground mt-1">متدرب</p></div>
-          <div className="text-center"><p className="text-4xl font-bold text-primary">+30</p><p className="text-muted-foreground mt-1">دورة تدريبية</p></div>
+          className="flex items-center justify-center gap-12 md:gap-20 mb-16">
+          {[
+            { value: "+1000", label: "متدرب" },
+            { value: "+30", label: "دورة تدريبية" },
+          ].map((s, i) => (
+            <div key={i} className="text-center">
+              <p className="text-4xl font-black text-gradient">{s.value}</p>
+              <p className="text-muted-foreground mt-1 text-sm">{s.label}</p>
+            </div>
+          ))}
         </motion.div>
 
-        <motion.h2 initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
-          className="text-2xl md:text-3xl font-bold text-foreground text-center mb-10">لماذا نحن؟</motion.h2>
+        <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-10">
+          <span className="text-primary text-sm font-semibold">مميزاتنا</span>
+          <h2 className="text-2xl md:text-3xl font-black text-foreground mt-2">لماذا نحن؟</h2>
+        </motion.div>
         <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {features.map((f) => (
-            <motion.div key={f.title} variants={fadeUp} className="bg-card rounded-xl p-8 text-center shadow-sm border">
-              <div className="w-16 h-16 rounded-full bg-primary-light mx-auto flex items-center justify-center mb-5">
-                <f.icon className="w-8 h-8 text-primary" />
+            <motion.div key={f.title} variants={fadeUp} className="card-modern p-7 text-center">
+              <div className="w-14 h-14 rounded-2xl gradient-primary mx-auto flex items-center justify-center mb-5 shadow-sm">
+                <f.icon className="w-7 h-7 text-white" />
               </div>
-              <h3 className="text-lg font-bold text-card-foreground mb-2">{f.title}</h3>
-              <p className="text-muted-foreground text-sm">{f.desc}</p>
+              <h3 className="text-base font-bold text-card-foreground mb-2">{f.title}</h3>
+              <p className="text-muted-foreground text-xs">{f.desc}</p>
             </motion.div>
           ))}
         </motion.div>
       </div>
 
-      <motion.section initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="bg-primary py-16">
-        <div className="container text-center">
-          <h2 className="text-2xl md:text-3xl font-bold text-primary-foreground mb-4">ابدأ رحلتك نحو مستقبل أفضل</h2>
-          <p className="text-primary-foreground/80 mb-6">سجل الآن واحصل على استشارة مجانية لتحديد البرنامج التدريبي الأنسب لك</p>
-          <Link to="/courses" className="inline-block bg-primary-foreground text-primary px-8 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity">تصفح الدورات</Link>
+      <motion.section initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
+        className="gradient-hero py-16 relative overflow-hidden">
+        <div className="absolute inset-0 gradient-primary opacity-15" />
+        <div className="container text-center relative z-10">
+          <h2 className="text-2xl md:text-3xl font-black text-white mb-3">ابدأ رحلتك نحو مستقبل أفضل</h2>
+          <p className="text-white/60 mb-6 text-sm">سجل الآن واحصل على استشارة مجانية</p>
+          <Link to="/courses" className="inline-block bg-white text-foreground px-7 py-3 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity shadow-lg">تصفح الدورات</Link>
         </div>
       </motion.section>
 

@@ -11,19 +11,22 @@ const ContactPage = () => (
       <TopBar />
       <Navbar />
 
-      <section className="bg-primary py-16">
-        <div className="container text-center text-primary-foreground">
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-3xl md:text-5xl font-bold mb-4">تواصل معنا</motion.h1>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="text-lg opacity-90">نسعد بتواصلك معنا والإجابة على جميع استفساراتك</motion.p>
+      <section className="gradient-hero py-16 relative overflow-hidden">
+        <div className="absolute inset-0 gradient-primary opacity-10" />
+        <div className="container text-center relative z-10">
+          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+            className="text-3xl md:text-5xl font-black text-white mb-3">تواصل معنا</motion.h1>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}
+            className="text-white/60 text-sm">نسعد بتواصلك معنا والإجابة على جميع استفساراتك</motion.p>
         </div>
       </section>
 
       <div className="container py-16 flex-1">
         <motion.div variants={staggerContainer} initial="hidden" animate="show"
-          className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-4xl mx-auto">
+          className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           <motion.div variants={fadeUp}>
-            <h2 className="text-2xl font-bold text-foreground mb-8">معلومات التواصل</h2>
-            <div className="space-y-6">
+            <h2 className="text-2xl font-black text-foreground mb-8">معلومات التواصل</h2>
+            <div className="space-y-5">
               {[
                 { icon: Phone, title: "الهاتف", content: <a href="tel:+966559469814" className="text-muted-foreground hover:text-primary transition-colors" dir="ltr">+966 55 946 9814</a> },
                 { icon: Mail, title: "البريد الإلكتروني", content: <a href="mailto:info@bbf-institute.com" className="text-muted-foreground hover:text-primary transition-colors">info@bbf-institute.com</a> },
@@ -31,26 +34,26 @@ const ContactPage = () => (
                 { icon: Clock, title: "أوقات العمل", content: <p className="text-muted-foreground">الأحد - الخميس: 8 صباحاً - 10 مساءً</p> },
               ].map((item) => (
                 <div key={item.title} className="flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-xl bg-primary-light flex items-center justify-center shrink-0">
-                    <item.icon className="w-6 h-6 text-primary" />
+                  <div className="w-11 h-11 rounded-xl gradient-primary flex items-center justify-center shrink-0 shadow-sm">
+                    <item.icon className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-foreground mb-1">{item.title}</h3>
-                    {item.content}
+                    <h3 className="font-bold text-foreground mb-0.5 text-sm">{item.title}</h3>
+                    <div className="text-sm">{item.content}</div>
                   </div>
                 </div>
               ))}
             </div>
           </motion.div>
 
-          <motion.div variants={fadeUp} className="bg-card rounded-xl p-8 shadow-sm border flex flex-col items-center justify-center text-center">
-            <div className="w-20 h-20 rounded-full bg-primary-light flex items-center justify-center mb-6">
-              <Phone className="w-10 h-10 text-primary" />
+          <motion.div variants={fadeUp} className="card-modern p-8 flex flex-col items-center justify-center text-center">
+            <div className="w-16 h-16 rounded-2xl gradient-primary flex items-center justify-center mb-5 shadow-sm">
+              <Phone className="w-8 h-8 text-white" />
             </div>
-            <h3 className="text-xl font-bold text-foreground mb-3">تواصل عبر واتساب</h3>
-            <p className="text-muted-foreground mb-6">للاستفسار السريع والتسجيل في الدورات</p>
+            <h3 className="text-lg font-bold text-foreground mb-2">تواصل عبر واتساب</h3>
+            <p className="text-muted-foreground mb-6 text-sm">للاستفسار السريع والتسجيل في الدورات</p>
             <a href="https://wa.me/966559469814?text=مرحباً، أود الاستفسار عن البرامج التدريبية" target="_blank" rel="noopener noreferrer"
-              className="bg-primary text-primary-foreground px-8 py-3 rounded-lg font-semibold hover:bg-primary-dark transition-colors">
+              className="gradient-primary text-white px-7 py-3 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity shadow-sm">
               تواصل الآن عبر واتساب
             </a>
           </motion.div>

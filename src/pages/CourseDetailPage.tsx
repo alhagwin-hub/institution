@@ -1,5 +1,5 @@
 import { useParams, Link } from "react-router-dom";
-import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users } from "lucide-react";
+import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { courses } from "@/data/courses";
 import TopBar from "@/components/TopBar";
@@ -51,35 +51,38 @@ const CourseDetailPage = () => {
       <div className="min-h-screen flex flex-col">
         <TopBar /><Navbar />
 
-        <section className="bg-gradient-to-br from-primary to-primary-dark py-16">
-          <div className="container">
-            <Link to="/courses" className="inline-flex items-center gap-1 text-primary-foreground/80 hover:text-primary-foreground mb-6 text-sm transition-colors">
-              <ArrowRight className="w-4 h-4" /> العودة لجميع الدورات
+        <section className="gradient-hero py-16 relative overflow-hidden">
+          <div className="absolute inset-0 gradient-primary opacity-15" />
+          <div className="container relative z-10">
+            <Link to="/courses" className="inline-flex items-center gap-1 text-white/60 hover:text-white mb-6 text-xs transition-colors">
+              <ArrowRight className="w-3.5 h-3.5" /> العودة لجميع الدورات
             </Link>
             <div className="flex flex-col lg:flex-row gap-8 items-start">
               <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }} className="flex-1">
-                <span className="inline-block bg-white/20 text-primary-foreground text-xs font-semibold rounded-full px-4 py-1.5 mb-4">{course.category}</span>
-                <h1 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4 leading-snug">{course.title}</h1>
-                <p className="text-primary-foreground/90 text-lg leading-relaxed mb-6">{course.description}</p>
-                <div className="flex flex-wrap gap-4 text-primary-foreground/80 text-sm">
-                  <span className="flex items-center gap-1.5 bg-white/10 rounded-full px-4 py-2"><Clock className="w-4 h-4" /> المدة: {course.duration}</span>
-                </div>
+                <span className="inline-block bg-white/15 backdrop-blur-sm text-white text-[11px] font-semibold rounded-full px-3 py-1 mb-4">{course.category}</span>
+                <h1 className="text-3xl md:text-4xl font-black text-white mb-4 leading-snug">{course.title}</h1>
+                <p className="text-white/70 text-sm leading-relaxed mb-6 max-w-lg">{course.description}</p>
+                <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 text-white/80 text-xs">
+                  <Clock className="w-3.5 h-3.5" /> المدة: {course.duration}
+                </span>
               </motion.div>
 
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.5 }}
-                className="bg-card rounded-2xl shadow-xl p-6 w-full lg:w-80 shrink-0">
-                <div className="text-center mb-6">
-                  <p className="text-muted-foreground text-sm mb-1">رسوم الدورة</p>
-                  <p className="text-3xl font-bold text-primary">{course.price}</p>
+                className="card-modern p-6 w-full lg:w-80 shrink-0">
+                <div className="text-center mb-5">
+                  <p className="text-muted-foreground text-xs mb-1">رسوم الدورة</p>
+                  <p className="text-3xl font-black text-gradient">{course.price}</p>
                 </div>
                 <button onClick={() => setShowRegister(true)}
-                  className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-bold text-base hover:bg-primary-dark transition-colors mb-3">سجل الآن</button>
+                  className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm mb-3">سجل الآن</button>
                 <a href={`https://wa.me/966559469814?text=${encodeURIComponent(`مرحباً، أود الاستفسار عن دورة: ${course.title}`)}`}
                   target="_blank" rel="noopener noreferrer"
-                  className="block w-full text-center border-2 border-primary text-primary py-3 rounded-xl font-bold text-base hover:bg-primary-light transition-colors">استفسار عبر واتساب</a>
-                <div className="mt-6 space-y-3">
+                  className="block w-full text-center border-2 border-primary text-primary py-3 rounded-xl font-bold text-sm hover:bg-primary-light transition-colors">استفسار عبر واتساب</a>
+                <div className="mt-5 space-y-3">
                   {courseFeatures.map((f, i) => (
-                    <div key={i} className="flex items-center gap-2 text-sm text-muted-foreground"><f.icon className="w-4 h-4 text-primary" />{f.text}</div>
+                    <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <f.icon className="w-4 h-4 text-primary" />{f.text}
+                    </div>
                   ))}
                 </div>
               </motion.div>
@@ -90,32 +93,37 @@ const CourseDetailPage = () => {
         <div className="container py-12 flex-1">
           <div className="max-w-3xl">
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
-              <h2 className="text-2xl font-bold text-card-foreground mb-6">محاور الدورة</h2>
+              <h2 className="text-xl font-black text-card-foreground mb-6">محاور الدورة</h2>
               <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }} className="space-y-3">
                 {topics.map((topic, i) => (
                   <motion.div key={i} variants={fadeUp} className="flex items-start gap-3 bg-muted/50 rounded-xl p-4">
-                    <div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold shrink-0 mt-0.5">{i + 1}</div>
-                    <span className="text-card-foreground font-medium">{topic}</span>
+                    <div className="w-8 h-8 rounded-lg gradient-primary text-white flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</div>
+                    <span className="text-card-foreground font-medium text-sm">{topic}</span>
                   </motion.div>
                 ))}
               </motion.div>
             </motion.div>
 
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
-              <h2 className="text-2xl font-bold text-card-foreground mb-6">ماذا ستحصل عليه؟</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <h2 className="text-xl font-black text-card-foreground mb-6">ماذا ستحصل عليه؟</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {["شهادة معتمدة من المؤسسة العامة للتدريب التقني والمهني", "مادة علمية شاملة ومحدثة", "تدريب عملي وتطبيقي", "مدربون معتمدون ذوو خبرة", "بيئة تعليمية محفزة", "دعم ومتابعة بعد التدريب"].map((item, i) => (
-                  <div key={i} className="flex items-start gap-2"><CheckCircle className="w-5 h-5 text-primary shrink-0 mt-0.5" /><span className="text-muted-foreground text-sm">{item}</span></div>
+                  <div key={i} className="flex items-start gap-2">
+                    <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span className="text-muted-foreground text-xs">{item}</span>
+                  </div>
                 ))}
               </div>
             </motion.div>
 
             <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
-              className="bg-primary/5 border border-primary/20 rounded-2xl p-8 text-center">
-              <h3 className="text-xl font-bold text-card-foreground mb-2">مستعد للتسجيل؟</h3>
-              <p className="text-muted-foreground mb-6">سجل الآن وابدأ رحلتك التعليمية معنا</p>
+              className="bg-primary-light border border-primary/10 rounded-2xl p-8 text-center">
+              <h3 className="text-lg font-bold text-card-foreground mb-2">مستعد للتسجيل؟</h3>
+              <p className="text-muted-foreground mb-5 text-sm">سجل الآن وابدأ رحلتك التعليمية معنا</p>
               <button onClick={() => setShowRegister(true)}
-                className="bg-primary text-primary-foreground px-8 py-3 rounded-xl font-bold hover:bg-primary-dark transition-colors">سجل الآن</button>
+                className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
+                سجل الآن <ArrowLeft className="w-3.5 h-3.5" />
+              </button>
             </motion.div>
           </div>
         </div>
