@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Award, GraduationCap, Languages, Briefcase, Clock } from "lucide-react";
+import { Award, GraduationCap, Languages, Briefcase, Clock, ArrowLeft, Star, CheckCircle } from "lucide-react";
 import { motion } from "framer-motion";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
@@ -16,6 +16,12 @@ const services = [
 
 const featuredCourses = courses.slice(0, 4);
 
+const stats = [
+  { value: "+1000", label: "متدرب ومتدربة" },
+  { value: "+30", label: "دورة تدريبية" },
+  { value: "+15", label: "مدرب معتمد" },
+];
+
 const Index = () => (
   <PageTransition>
     <div className="min-h-screen">
@@ -23,86 +29,134 @@ const Index = () => (
       <Navbar />
 
       {/* Hero */}
-      <section className="relative min-h-[600px] flex items-center justify-center overflow-hidden">
+      <section className="relative min-h-[620px] flex items-center overflow-hidden">
         <img src={heroBg} alt="معهد بناء المستقبل المشرق" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />
-        <div className="absolute inset-0 bg-hero-overlay/85" />
-        <div className="relative z-10 text-center text-primary-foreground px-4 py-20 max-w-3xl mx-auto">
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-            className="inline-flex items-center gap-2 bg-primary-foreground/10 backdrop-blur-sm border border-primary-foreground/20 rounded-full px-5 py-2 mb-8 text-sm">
-            <Award className="w-4 h-4" />
-            <span>معتمد من المؤسسة العامة للتدريب التقني والمهني</span>
-          </motion.div>
-          <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.6 }}
-            className="text-4xl md:text-6xl font-bold mb-6 leading-tight">معهد بناء المستقبل المشرق</motion.h1>
-          <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 0.6 }}
-            className="text-lg md:text-xl opacity-90 mb-10 leading-relaxed">
-            نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة.
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
-            className="flex flex-wrap items-center justify-center gap-4 mb-14">
-            <Link to="/courses" className="bg-primary-foreground text-primary font-semibold px-8 py-3 rounded-lg hover:opacity-90 transition-opacity">تصفح الدورات</Link>
-            <Link to="/contact" className="border-2 border-primary-foreground text-primary-foreground font-semibold px-8 py-3 rounded-lg hover:bg-primary-foreground/10 transition-colors">تواصل معنا</Link>
-          </motion.div>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }}
-            className="flex items-center justify-center gap-12 pt-8 border-t border-primary-foreground/20">
-            <div className="text-center"><p className="text-3xl md:text-4xl font-bold">+1000</p><p className="text-sm opacity-80 mt-1">متدرب</p></div>
-            <div className="text-center"><p className="text-3xl md:text-4xl font-bold">+30</p><p className="text-sm opacity-80 mt-1">دورة تدريبية</p></div>
+        <div className="absolute inset-0 gradient-hero opacity-90" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+        <div className="relative z-10 container py-24">
+          <div className="max-w-2xl">
+            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+              className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 mb-6 text-xs text-white/90">
+              <Award className="w-3.5 h-3.5" />
+              <span>معتمد من المؤسسة العامة للتدريب التقني والمهني</span>
+            </motion.div>
+            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.6 }}
+              className="text-4xl md:text-5xl lg:text-6xl font-black text-white mb-5 leading-[1.15]">
+              استثمر في مستقبلك<br />
+              <span className="text-primary-glow">مع التدريب المعتمد</span>
+            </motion.h1>
+            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 0.6 }}
+              className="text-base md:text-lg text-white/75 mb-8 leading-relaxed max-w-lg">
+              نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة.
+            </motion.p>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
+              className="flex flex-wrap items-center gap-3">
+              <Link to="/courses" className="gradient-primary text-white font-semibold px-7 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-lg inline-flex items-center gap-2">
+                تصفح الدورات <ArrowLeft className="w-4 h-4" />
+              </Link>
+              <Link to="/contact" className="border border-white/30 text-white font-medium px-7 py-3 rounded-xl hover:bg-white/10 transition-colors backdrop-blur-sm">تواصل معنا</Link>
+            </motion.div>
+          </div>
+
+          {/* Stats bar */}
+          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
+            className="mt-16 flex items-center gap-8 md:gap-14">
+            {stats.map((s, i) => (
+              <div key={i} className="text-center">
+                <p className="text-2xl md:text-3xl font-black text-white">{s.value}</p>
+                <p className="text-xs text-white/50 mt-0.5">{s.label}</p>
+              </div>
+            ))}
           </motion.div>
         </div>
       </section>
 
-      {/* Services preview */}
-      <section className="py-20 bg-muted">
+      {/* Services */}
+      <section className="py-20 bg-background">
         <div className="container">
-          <motion.p initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-primary font-semibold text-center mb-2">خدماتنا</motion.p>
-          <motion.h2 initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.5 }}
-            className="text-3xl md:text-4xl font-bold text-center text-foreground mb-12">برامج التدريب والحلول</motion.h2>
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-14">
+            <span className="text-primary text-sm font-semibold tracking-wide">خدماتنا</span>
+            <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">برامج تدريب متكاملة</h2>
+            <p className="text-muted-foreground mt-3 max-w-md mx-auto text-sm">نقدم مجموعة متنوعة من البرامج التدريبية المعتمدة لتلبية احتياجاتك</p>
+          </motion.div>
           <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {services.map((s) => (
-              <motion.div key={s.title} variants={fadeUp} className="bg-card rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow group">
-                <div className="w-14 h-14 rounded-xl bg-primary-light flex items-center justify-center mb-5 group-hover:bg-primary transition-colors">
-                  <s.icon className="w-7 h-7 text-primary group-hover:text-primary-foreground transition-colors" />
+              <motion.div key={s.title} variants={fadeUp} className="card-modern p-7 group">
+                <div className="w-12 h-12 rounded-xl bg-primary-light flex items-center justify-center mb-5 group-hover:gradient-primary transition-all duration-300">
+                  <s.icon className="w-6 h-6 text-primary group-hover:text-white transition-colors duration-300" />
                 </div>
                 <h3 className="text-lg font-bold text-card-foreground mb-2">{s.title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">{s.desc}</p>
               </motion.div>
             ))}
           </motion.div>
-          <div className="text-center">
-            <Link to="/services" className="text-primary font-semibold hover:underline">اكتشف المزيد ←</Link>
-          </div>
+          <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mt-10">
+            <Link to="/services" className="text-primary font-semibold text-sm hover:underline inline-flex items-center gap-1">
+              اكتشف المزيد <ArrowLeft className="w-3.5 h-3.5" />
+            </Link>
+          </motion.div>
         </div>
       </section>
 
       {/* Featured courses */}
-      <section className="py-20">
+      <section className="py-20 bg-muted/50">
         <div className="container">
           <div className="flex flex-wrap items-end justify-between mb-12 gap-4">
             <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
-              <p className="text-primary font-semibold mb-2">الدورات المميزة</p>
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground">أحدث البرامج التدريبية</h2>
+              <span className="text-primary text-sm font-semibold tracking-wide">الدورات المميزة</span>
+              <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">أحدث البرامج التدريبية</h2>
             </motion.div>
-            <Link to="/courses" className="text-primary font-semibold hover:underline text-sm">عرض جميع الدورات ←</Link>
+            <Link to="/courses" className="text-primary font-semibold text-sm hover:underline inline-flex items-center gap-1">
+              عرض الكل <ArrowLeft className="w-3.5 h-3.5" />
+            </Link>
           </div>
           <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
             {featuredCourses.map((c) => (
-              <motion.div key={c.id} variants={scaleIn} className="bg-card rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow border">
-                <div className="h-44 bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center p-4">
-                  <span className="text-primary-foreground font-bold text-center">{c.title}</span>
-                </div>
-                <div className="p-5">
-                  <span className="inline-block bg-primary-light text-primary text-xs font-semibold rounded-full px-3 py-1 mb-3">{c.category}</span>
-                  <h3 className="text-base font-bold text-card-foreground mb-4 leading-snug">{c.title}</h3>
-                  <div className="flex items-center justify-between text-sm text-muted-foreground mb-4">
-                    <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {c.duration}</span>
-                    <span className="font-bold text-primary">{c.price}</span>
+              <motion.div key={c.id} variants={scaleIn}>
+                <Link to={`/courses/${c.id}`} className="card-modern block overflow-hidden group">
+                  <div className="h-40 gradient-hero flex items-center justify-center p-5 relative overflow-hidden">
+                    <div className="absolute inset-0 gradient-primary opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <span className="relative text-white font-bold text-center text-sm leading-relaxed">{c.title}</span>
                   </div>
-                  <a href={`https://wa.me/966559469814?text=مرحباً، أود الاستفسار عن دورة: ${c.title}`}
-                    target="_blank" rel="noopener noreferrer"
-                    className="block w-full text-center bg-primary text-primary-foreground py-2.5 rounded-lg font-semibold hover:bg-primary-dark transition-colors text-sm">سجل الآن</a>
+                  <div className="p-5">
+                    <span className="inline-block bg-primary-light text-primary text-[11px] font-semibold rounded-full px-3 py-1 mb-3">{c.category}</span>
+                    <h3 className="text-sm font-bold text-card-foreground mb-3 leading-snug">{c.title}</h3>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
+                      <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {c.duration}</span>
+                      <span className="font-bold text-primary text-sm">{c.price}</span>
+                    </div>
+                    <span className="block w-full text-center gradient-primary text-white py-2.5 rounded-xl font-semibold text-xs opacity-90 group-hover:opacity-100 transition-opacity">
+                      عرض التفاصيل
+                    </span>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Why us */}
+      <section className="py-20 bg-background">
+        <div className="container">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-14">
+            <span className="text-primary text-sm font-semibold">لماذا نحن؟</span>
+            <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">ما يميزنا</h2>
+          </motion.div>
+          <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-4xl mx-auto">
+            {[
+              { icon: Star, text: "معتمد من المؤسسة العامة للتدريب التقني والمهني" },
+              { icon: CheckCircle, text: "مدربون معتمدون ذوو خبرة عالية" },
+              { icon: Award, text: "شهادات معترف بها تعزز سيرتك الذاتية" },
+            ].map((f, i) => (
+              <motion.div key={i} variants={fadeUp} className="flex items-start gap-4 p-5 rounded-2xl bg-muted/50">
+                <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shrink-0">
+                  <f.icon className="w-5 h-5 text-white" />
                 </div>
+                <p className="text-foreground text-sm font-medium leading-relaxed">{f.text}</p>
               </motion.div>
             ))}
           </motion.div>
@@ -110,14 +164,16 @@ const Index = () => (
       </section>
 
       {/* CTA */}
-      <motion.section initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="py-20 bg-primary">
-        <div className="container text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">ابدأ رحلتك نحو مستقبل أفضل</h2>
-          <p className="text-primary-foreground/80 mb-8 max-w-xl mx-auto">سجل الآن واحصل على استشارة مجانية لتحديد البرنامج التدريبي الأنسب لك</p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
+      <motion.section initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
+        className="py-20 gradient-hero relative overflow-hidden">
+        <div className="absolute inset-0 gradient-primary opacity-20" />
+        <div className="container text-center relative z-10">
+          <h2 className="text-3xl md:text-4xl font-black text-white mb-4">ابدأ رحلتك نحو مستقبل أفضل</h2>
+          <p className="text-white/60 mb-8 max-w-xl mx-auto text-sm">سجل الآن واحصل على استشارة مجانية لتحديد البرنامج التدريبي الأنسب لك</p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <a href="https://wa.me/966559469814?text=مرحباً، أود الاستفسار عن البرامج التدريبية" target="_blank" rel="noopener noreferrer"
-              className="bg-primary-foreground text-primary font-semibold px-8 py-3 rounded-lg hover:opacity-90 transition-opacity">سجل الآن</a>
-            <Link to="/contact" className="border-2 border-primary-foreground text-primary-foreground font-semibold px-8 py-3 rounded-lg hover:bg-primary-foreground/10 transition-colors">تواصل معنا</Link>
+              className="bg-white text-foreground font-semibold px-7 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-lg">سجل الآن</a>
+            <Link to="/contact" className="border border-white/30 text-white font-medium px-7 py-3 rounded-xl hover:bg-white/10 transition-colors">تواصل معنا</Link>
           </div>
         </div>
       </motion.section>
