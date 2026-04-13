@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin } from "lucide-react";
 
 const Footer = () => (
@@ -14,10 +15,11 @@ const Footer = () => (
         <div>
           <h4 className="font-bold mb-4">روابط سريعة</h4>
           <ul className="space-y-2 text-sm text-primary-foreground/70">
-            <li><a href="#" className="hover:text-primary-foreground transition-colors">الرئيسية</a></li>
-            <li><a href="#services" className="hover:text-primary-foreground transition-colors">خدماتنا</a></li>
-            <li><a href="#courses" className="hover:text-primary-foreground transition-colors">الدورات</a></li>
-            <li><a href="#why-us" className="hover:text-primary-foreground transition-colors">من نحن</a></li>
+            <li><Link to="/" className="hover:text-primary-foreground transition-colors">الرئيسية</Link></li>
+            <li><Link to="/services" className="hover:text-primary-foreground transition-colors">خدماتنا</Link></li>
+            <li><Link to="/courses" className="hover:text-primary-foreground transition-colors">الدورات</Link></li>
+            <li><Link to="/about" className="hover:text-primary-foreground transition-colors">من نحن</Link></li>
+            <li><Link to="/contact" className="hover:text-primary-foreground transition-colors">تواصل معنا</Link></li>
           </ul>
         </div>
 
