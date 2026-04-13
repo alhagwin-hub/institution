@@ -5,11 +5,13 @@ import { courses, categories } from "@/data/courses";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
 
 const CoursesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCategory = searchParams.get("category") || "الكل";
   const [activeCategory, setActiveCategory] = useState(initialCategory);
+  const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
 
   const filtered = activeCategory === "الكل"
     ? courses
@@ -75,19 +77,23 @@ const CoursesPage = () => {
                   <span className="flex items-center gap-1"><Clock className="w-4 h-4" /> {c.duration}</span>
                   <span className="font-bold text-primary">{c.price}</span>
                 </div>
-                <a
-                  href={`https://wa.me/966559469814?text=مرحباً، أود الاستفسار عن دورة: ${c.title}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  onClick={() => setSelectedCourse(c.title)}
                   className="block w-full text-center bg-primary text-primary-foreground py-2.5 rounded-lg font-semibold hover:bg-primary-dark transition-colors text-sm"
                 >
                   سجل الآن
-                </a>
+                </button>
               </div>
             </div>
           ))}
         </div>
       </div>
+
+      <CourseRegistrationDialog
+        open={!!selectedCourse}
+        onOpenChange={(open) => !open && setSelectedCourse(null)}
+        courseTitle={selectedCourse || ""}
+      />
 
       <Footer />
     </div>
