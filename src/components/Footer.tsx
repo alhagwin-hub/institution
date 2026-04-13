@@ -2,47 +2,67 @@ import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin } from "lucide-react";
 
 const Footer = () => (
-  <footer className="bg-foreground text-primary-foreground py-12">
+  <footer className="gradient-dark text-white pt-16 pb-8">
     <div className="container">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
         <div>
-          <h3 className="text-xl font-bold mb-4">معهد بناء المستقبل المشرق</h3>
-          <p className="text-primary-foreground/70 text-sm leading-relaxed">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
+              <span className="text-white font-bold text-sm font-heading">بم</span>
+            </div>
+            <div className="leading-tight">
+              <p className="font-bold text-white text-sm font-heading">معهد بناء</p>
+              <p className="text-white/50 text-xs">المستقبل المشرق</p>
+            </div>
+          </div>
+          <p className="text-white/60 text-sm leading-relaxed max-w-xs">
             معهد تدريبي معتمد من المؤسسة العامة للتدريب التقني والمهني، نقدم برامج تدريبية احترافية لتأهيل الكوادر الوطنية.
           </p>
         </div>
 
         <div>
-          <h4 className="font-bold mb-4">روابط سريعة</h4>
-          <ul className="space-y-2 text-sm text-primary-foreground/70">
-            <li><Link to="/" className="hover:text-primary-foreground transition-colors">الرئيسية</Link></li>
-            <li><Link to="/services" className="hover:text-primary-foreground transition-colors">خدماتنا</Link></li>
-            <li><Link to="/courses" className="hover:text-primary-foreground transition-colors">الدورات</Link></li>
-            <li><Link to="/about" className="hover:text-primary-foreground transition-colors">من نحن</Link></li>
-            <li><Link to="/contact" className="hover:text-primary-foreground transition-colors">تواصل معنا</Link></li>
+          <h4 className="font-bold mb-5 text-white font-heading">روابط سريعة</h4>
+          <ul className="space-y-3 text-sm text-white/60">
+            {[
+              { label: "الرئيسية", href: "/" },
+              { label: "خدماتنا", href: "/services" },
+              { label: "الدورات", href: "/courses" },
+              { label: "من نحن", href: "/about" },
+              { label: "تواصل معنا", href: "/contact" },
+            ].map((link) => (
+              <li key={link.label}>
+                <Link to={link.href} className="hover:text-white transition-colors duration-200">{link.label}</Link>
+              </li>
+            ))}
           </ul>
         </div>
 
         <div>
-          <h4 className="font-bold mb-4">تواصل معنا</h4>
-          <ul className="space-y-3 text-sm text-primary-foreground/70">
-            <li className="flex items-center gap-2">
-              <Phone className="w-4 h-4 shrink-0" />
+          <h4 className="font-bold mb-5 text-white font-heading">تواصل معنا</h4>
+          <ul className="space-y-4 text-sm text-white/60">
+            <li className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                <Phone className="w-4 h-4 text-primary-glow" />
+              </div>
               <span dir="ltr">+966 55 946 9814</span>
             </li>
-            <li className="flex items-center gap-2">
-              <Mail className="w-4 h-4 shrink-0" />
+            <li className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                <Mail className="w-4 h-4 text-primary-glow" />
+              </div>
               <span>info@bbf-institute.com</span>
             </li>
-            <li className="flex items-center gap-2">
-              <MapPin className="w-4 h-4 shrink-0" />
+            <li className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                <MapPin className="w-4 h-4 text-primary-glow" />
+              </div>
               <span>المملكة العربية السعودية</span>
             </li>
           </ul>
         </div>
       </div>
 
-      <div className="border-t border-primary-foreground/20 mt-10 pt-6 text-center text-sm text-primary-foreground/50">
+      <div className="border-t border-white/10 pt-6 text-center text-xs text-white/40">
         جميع الحقوق محفوظة © {new Date().getFullYear()} معهد بناء المستقبل المشرق
       </div>
     </div>
