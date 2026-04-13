@@ -5,13 +5,11 @@ import { courses, categories } from "@/data/courses";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
 
 const CoursesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCategory = searchParams.get("category") || "الكل";
   const [activeCategory, setActiveCategory] = useState(initialCategory);
-  const [selectedCourse, setSelectedCourse] = useState<string | null>(null);
 
   const filtered = activeCategory === "الكل"
     ? courses
@@ -86,11 +84,6 @@ const CoursesPage = () => {
         </div>
       </div>
 
-      <CourseRegistrationDialog
-        open={!!selectedCourse}
-        onOpenChange={(open) => !open && setSelectedCourse(null)}
-        courseTitle={selectedCourse || ""}
-      />
 
       <Footer />
     </div>
