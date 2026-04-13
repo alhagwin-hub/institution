@@ -5,6 +5,7 @@ import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp, scaleIn } from "@/components/PageTransition";
+import { HeroGeometric } from "@/components/ui/shape-landing-hero";
 import heroBg from "@/assets/hero-bg.jpg";
 import { courses } from "@/data/courses";
 
@@ -28,47 +29,34 @@ const Index = () => (
       <TopBar />
       <Navbar />
 
-      {/* Hero */}
-      <section className="relative min-h-[620px] flex items-center overflow-hidden">
-        <img src={heroBg} alt="معهد بناء المستقبل المشرق" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />
-        <div className="absolute inset-0 gradient-hero opacity-90" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-        <div className="relative z-10 container py-24">
-          <div className="max-w-2xl">
-            <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-              className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 mb-6 text-xs text-white/90">
-              <Award className="w-3.5 h-3.5" />
-              <span>معتمد من المؤسسة العامة للتدريب التقني والمهني</span>
-            </motion.div>
-            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.6 }}
-              className="text-4xl md:text-5xl lg:text-6xl font-black text-white mb-5 leading-[1.15]">
-              استثمر في مستقبلك<br />
-              <span className="text-primary-glow">مع التدريب المعتمد</span>
-            </motion.h1>
-            <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.45, duration: 0.6 }}
-              className="text-base md:text-lg text-white/75 mb-8 leading-relaxed max-w-lg">
-              نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة.
-            </motion.p>
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
-              className="flex flex-wrap items-center gap-3">
-              <Link to="/courses" className="gradient-primary text-white font-semibold px-7 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-lg inline-flex items-center gap-2">
-                تصفح الدورات <ArrowLeft className="w-4 h-4" />
-              </Link>
-              <Link to="/contact" className="border border-white/30 text-white font-medium px-7 py-3 rounded-xl hover:bg-white/10 transition-colors backdrop-blur-sm">تواصل معنا</Link>
-            </motion.div>
-          </div>
+      {/* Hero with shape-landing-hero */}
+      <section className="relative">
+        {/* Background image */}
+        <img src={heroBg} alt="" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />
+        <div className="absolute inset-0 bg-[#030303]/85" />
 
-          {/* Stats bar */}
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }}
-            className="mt-16 flex items-center gap-8 md:gap-14">
+        <HeroGeometric
+          badge="معتمد من المؤسسة العامة للتدريب التقني والمهني"
+          title1="معهد بناء المستقبل المشرق"
+          title2="استثمر في مستقبلك"
+          description="نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة."
+          className="bg-transparent"
+        >
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
+            <Link to="/courses" className="gradient-primary text-white font-semibold px-7 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-lg inline-flex items-center gap-2">
+              تصفح الدورات <ArrowLeft className="w-4 h-4" />
+            </Link>
+            <Link to="/contact" className="border border-white/30 text-white font-medium px-7 py-3 rounded-xl hover:bg-white/10 transition-colors backdrop-blur-sm">تواصل معنا</Link>
+          </div>
+          <div className="flex items-center justify-center gap-8 md:gap-14">
             {stats.map((s, i) => (
               <div key={i} className="text-center">
                 <p className="text-2xl md:text-3xl font-black text-white">{s.value}</p>
                 <p className="text-xs text-white/50 mt-0.5">{s.label}</p>
               </div>
             ))}
-          </motion.div>
-        </div>
+          </div>
+        </HeroGeometric>
       </section>
 
       {/* Services */}
