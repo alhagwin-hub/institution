@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Award, GraduationCap, Languages, Briefcase, Clock, ArrowLeft, Star, CheckCircle } from "lucide-react";
+import { Award, GraduationCap, Languages, Briefcase, Clock, ArrowLeft, Star, CheckCircle, Quote, User } from "lucide-react";
 import { motion } from "framer-motion";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
