@@ -151,6 +151,44 @@ const Index = () => (
         </div>
       </section>
 
+      {/* Testimonials */}
+      <section className="py-20 bg-muted/50">
+        <div className="container">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-14">
+            <span className="text-primary text-sm font-semibold tracking-wide">آراء المتدربين</span>
+            <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">ماذا يقول متدربونا</h2>
+            <p className="text-muted-foreground mt-3 max-w-md mx-auto text-sm">تجارب حقيقية من متدربين استفادوا من برامجنا التدريبية</p>
+          </motion.div>
+          <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {[
+              { name: "أحمد العتيبي", role: "دبلوم إدارة الموارد البشرية", text: "تجربة رائعة، المدربون على مستوى عالٍ من الاحترافية والمحتوى التدريبي مميز جداً. حصلت على شهادة معتمدة ساعدتني في الحصول على وظيفة.", rating: 5 },
+              { name: "نورة الشمري", role: "دورة اللغة الإنجليزية", text: "تطور مستواي في اللغة الإنجليزية بشكل ملحوظ خلال فترة قصيرة. المنهج متميز والبيئة التعليمية محفزة ومشجعة.", rating: 5 },
+              { name: "محمد القحطاني", role: "دبلوم المحاسبة", text: "أنصح الجميع بالتسجيل في معهد بناء المستقبل المشرق. البرامج عملية ومرتبطة بسوق العمل والمدربون يهتمون بكل متدرب.", rating: 5 },
+            ].map((t, i) => (
+              <motion.div key={i} variants={fadeUp} className="card-modern p-6 relative">
+                <Quote className="w-8 h-8 text-primary/15 absolute top-4 left-4" />
+                <div className="flex items-center gap-1 mb-4">
+                  {Array.from({ length: t.rating }).map((_, j) => (
+                    <Star key={j} className="w-4 h-4 fill-accent text-accent" />
+                  ))}
+                </div>
+                <p className="text-muted-foreground text-sm leading-relaxed mb-5">"{t.text}"</p>
+                <div className="flex items-center gap-3 border-t border-border pt-4">
+                  <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center">
+                    <User className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-card-foreground">{t.name}</p>
+                    <p className="text-xs text-muted-foreground">{t.role}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
       {/* CTA */}
       <motion.section initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
         className="py-20 gradient-hero relative overflow-hidden">
