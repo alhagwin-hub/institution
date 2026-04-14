@@ -43,10 +43,13 @@ function ElegantShape({
     >
       <motion.div
         animate={{
-          y: [0, 15, 0],
+          y: [0, -30, 0, 30, 0],
+          x: [0, 15, -15, 10, 0],
+          rotate: [0, 8, -8, 5, 0],
+          scale: [1, 1.08, 0.95, 1.05, 1],
         }}
         transition={{
-          duration: 12,
+          duration: 6,
           repeat: Number.POSITIVE_INFINITY,
           ease: "easeInOut",
         }}
