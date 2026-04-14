@@ -43,10 +43,10 @@ function ElegantShape({
     >
       <motion.div
         animate={{
-          y: [0, -30, 0, 30, 0],
-          x: [0, 15, -15, 10, 0],
-          rotate: [0, 8, -8, 5, 0],
-          scale: [1, 1.08, 0.95, 1.05, 1],
+          y: [0, -10, 0, 10, 0],
+          x: [0, 5, -5, 3, 0],
+          rotate: [0, 3, -3, 2, 0],
+          scale: [1, 1.03, 0.97, 1.02, 1],
         }}
         transition={{
           duration: 6,
