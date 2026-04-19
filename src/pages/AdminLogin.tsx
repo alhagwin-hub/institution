@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Lock } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { Lock, Home } from "lucide-react";
 import { motion } from "framer-motion";
 import { checkAdminPassword } from "@/lib/adminAuth";
 import { toast } from "sonner";
