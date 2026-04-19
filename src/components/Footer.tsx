@@ -8,7 +8,7 @@ const Footer = () => (
       <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
         <div>
           <div className="bg-white/95 rounded-2xl p-3 inline-block mb-5">
-            <img src={logo} alt="معهد بناء المستقبل المشرق" className="h-14 w-auto object-contain" />
+            <img src={logo} alt="معهد بناء المستقبل المشرق" className="h-28 w-auto object-contain" />
           </div>
           <p className="text-white/60 text-sm leading-relaxed max-w-xs">
             معهد تدريبي معتمد من المؤسسة العامة للتدريب التقني والمهني، نقدم برامج تدريبية احترافية لتأهيل الكوادر الوطنية.
