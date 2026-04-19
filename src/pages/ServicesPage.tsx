@@ -5,6 +5,7 @@ import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
+import ShaderHero from "@/components/ui/animated-shader-hero";
 
 const services = [
   { icon: GraduationCap, title: "الدبلومات وبرامج التأهيل", desc: "برامج دبلوم معتمدة ومتكاملة تؤهلك للانضمام إلى سوق العمل بكل ثقة", items: ["دبلوم إدارة الموارد البشرية", "دورة إدخال البيانات ومعالجة النصوص", "برامج تأهيل وتدريب معتمدة", "شهادات معترف بها"], categoryFilter: "دبلومات" },
@@ -21,15 +22,14 @@ const ServicesPage = () => (
       <TopBar />
       <Navbar />
 
-      <section className="gradient-hero py-16 relative overflow-hidden">
-        <div className="absolute inset-0 gradient-primary opacity-10" />
-        <div className="container text-center relative z-10">
+      <ShaderHero minHeightClass="min-h-[280px] md:min-h-[320px]" contentPaddingClass="py-12 md:py-16">
+        <div className="text-center">
           <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
             className="text-3xl md:text-5xl font-black text-white mb-3">خدماتنا وبرامجنا التدريبية</motion.h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}
-            className="text-white/60 text-sm">نقدم مجموعة متنوعة من البرامج والخدمات التدريبية المعتمدة</motion.p>
+            className="text-white/70 text-sm">نقدم مجموعة متنوعة من البرامج والخدمات التدريبية المعتمدة</motion.p>
         </div>
-      </section>
+      </ShaderHero>
 
       <div className="container py-16 flex-1">
         <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
