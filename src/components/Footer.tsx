@@ -62,8 +62,11 @@ const Footer = () => (
         </div>
       </div>
 
-      <div className="border-t border-white/10 pt-6 text-center text-xs text-white/40">
-        جميع الحقوق محفوظة © {new Date().getFullYear()} معهد بناء المستقبل المشرق
+      <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/40">
+        <span>جميع الحقوق محفوظة © {new Date().getFullYear()} معهد بناء المستقبل المشرق</span>
+        <Link to="/admin-login" className="hover:text-white/80 transition-colors">
+          تسجيل الإدارة
+        </Link>
       </div>
     </div>
   </footer>

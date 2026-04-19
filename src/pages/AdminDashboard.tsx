@@ -1,0 +1,81 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { LogOut, BookOpen, Tag, Settings as SettingsIcon } from "lucide-react";
+import { isAdminAuthed, adminLogout } from "@/lib/adminAuth";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import AdminCourses from "@/components/admin/AdminCourses";
+import AdminCategories from "@/components/admin/AdminCategories";
+import AdminSettings from "@/components/admin/AdminSettings";
+import { toast } from "sonner";
+
+const AdminDashboard = () => {
+  const navigate = useNavigate();
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (!isAdminAuthed()) {
+      navigate("/admin-login", { replace: true });
+    } else {
+      setReady(true);
+    }
+  }, [navigate]);
+
+  const handleLogout = () => {
+    adminLogout();
+    toast.success("تم تسجيل الخروج");
+    navigate("/admin-login", { replace: true });
+  };
+
+  if (!ready) return null;
+
+  return (
+    <div className="min-h-screen bg-muted/30">
+      <header className="bg-card border-b border-border sticky top-0 z-30">
+        <div className="container py-4 flex items-center justify-between gap-3">
+          <div>
+            <h1 className="font-black text-lg text-card-foreground">لوحة التحكم</h1>
+            <p className="text-xs text-muted-foreground">إدارة محتوى الموقع</p>
+          </div>
+          <button
+            onClick={handleLogout}
+            className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            خروج
+          </button>
+        </div>
+      </header>
+
+      <main className="container py-8">
+        <Tabs defaultValue="courses" className="w-full">
+          <TabsList className="mb-6 grid w-full grid-cols-3 max-w-lg">
+            <TabsTrigger value="courses" className="gap-2">
+              <BookOpen className="w-4 h-4" />
+              <span className="hidden sm:inline">الدورات</span>
+            </TabsTrigger>
+            <TabsTrigger value="categories" className="gap-2">
+              <Tag className="w-4 h-4" />
+              <span className="hidden sm:inline">التصنيفات</span>
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="gap-2">
+              <SettingsIcon className="w-4 h-4" />
+              <span className="hidden sm:inline">الإعدادات</span>
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="courses">
+            <AdminCourses />
+          </TabsContent>
+          <TabsContent value="categories">
+            <AdminCategories />
+          </TabsContent>
+          <TabsContent value="settings">
+            <AdminSettings />
+          </TabsContent>
+        </Tabs>
+      </main>
+    </div>
+  );
+};
+
+export default AdminDashboard;

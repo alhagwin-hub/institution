@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp, scaleIn } from "@/components/PageTransition";
 import { HeroGeometric } from "@/components/ui/shape-landing-hero";
 import heroBg from "@/assets/hero-bg.jpg";
-import { courses } from "@/data/courses";
+import { useCategories, useCourses, useSiteSettings } from "@/hooks/useCoursesData";
 
 const services = [
   { icon: GraduationCap, title: "الدبلومات وبرامج التأهيل", desc: "برامج دبلوم معتمدة في مختلف التخصصات لتأهيلك لسوق العمل" },
@@ -15,15 +15,22 @@ const services = [
   { icon: Briefcase, title: "التطوير الإداري", desc: "برامج تطوير المهارات الإدارية والقيادية للموظفين" },
 ];
 
-const featuredCourses = courses.slice(0, 4);
-
 const stats = [
   { value: "+1000", label: "متدرب ومتدربة" },
   { value: "+30", label: "دورة تدريبية" },
   { value: "+15", label: "مدرب معتمد" },
 ];
 
-const Index = () => (
+const Index = () => {
+  const { data: courses = [] } = useCourses();
+  const { data: categories = [] } = useCategories();
+  const { data: settings = {} } = useSiteSettings();
+  const featuredCourses = courses.slice(0, 4);
+  const catNameById = new Map(categories.map((c) => [c.id, c.name]));
+  const siteName = settings.site_name || "معهد بناء المستقبل المشرق";
+  const siteTagline = settings.site_tagline || "استثمر في مستقبلك";
+
+  return (
   <PageTransition>
     <div className="min-h-screen">
       <TopBar />
@@ -37,8 +44,8 @@ const Index = () => (
 
         <HeroGeometric
           badge="معتمد من المؤسسة العامة للتدريب التقني والمهني"
-          title1="معهد بناء المستقبل المشرق"
-          title2="استثمر في مستقبلك"
+          title1={siteName}
+          title2={siteTagline}
           description="نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة."
           className="bg-transparent"
         >
@@ -109,7 +116,7 @@ const Index = () => (
                     <span className="relative text-white font-bold text-center text-sm leading-relaxed">{c.title}</span>
                   </div>
                   <div className="p-5">
-                    <span className="inline-block bg-primary-light text-primary text-[11px] font-semibold rounded-full px-3 py-1 mb-3">{c.category}</span>
+                    <span className="inline-block bg-primary-light text-primary text-[11px] font-semibold rounded-full px-3 py-1 mb-3">{catNameById.get(c.category_id || "") || ""}</span>
                     <h3 className="text-sm font-bold text-card-foreground mb-3 leading-snug">{c.title}</h3>
                     <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
                       <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {c.duration}</span>
@@ -207,6 +214,7 @@ const Index = () => (
       <Footer />
     </div>
   </PageTransition>
-);
+  );
+};
 
 export default Index;

@@ -1,13 +1,13 @@
 import { useParams, Link } from "react-router-dom";
-import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft } from "lucide-react";
+import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { courses } from "@/data/courses";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import { useState } from "react";
+import { useCategories, useCourses } from "@/hooks/useCoursesData";
 
 const categoryTopics: Record<string, string[]> = {
   "إدارية": ["المفاهيم الأساسية والإطار النظري", "التخطيط الاستراتيجي وإدارة الأداء", "مهارات التواصل والقيادة الفعالة", "إعداد التقارير والعروض التقديمية", "تطبيقات عملية ودراسات حالة", "التقييم والاختبار النهائي"],
@@ -27,7 +27,18 @@ const courseFeatures = [
 const CourseDetailPage = () => {
   const { id } = useParams();
   const [showRegister, setShowRegister] = useState(false);
-  const course = courses.find((c) => c.id === Number(id));
+  const { data: courses = [], isLoading } = useCourses();
+  const { data: categories = [] } = useCategories();
+  const course = courses.find((c) => c.id === id);
+  const categoryName = categories.find((c) => c.id === course?.category_id)?.name || "";
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   if (!course) {
     return (
@@ -44,7 +55,7 @@ const CourseDetailPage = () => {
     );
   }
 
-  const topics = categoryTopics[course.category] || categoryTopics["إدارية"];
+  const topics = categoryTopics[categoryName] || categoryTopics["إدارية"];
 
   return (
     <PageTransition>
@@ -59,7 +70,7 @@ const CourseDetailPage = () => {
             </Link>
             <div className="flex flex-col lg:flex-row gap-8 items-start">
               <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }} className="flex-1">
-                <span className="inline-block bg-white/15 backdrop-blur-sm text-white text-[11px] font-semibold rounded-full px-3 py-1 mb-4">{course.category}</span>
+                <span className="inline-block bg-white/15 backdrop-blur-sm text-white text-[11px] font-semibold rounded-full px-3 py-1 mb-4">{categoryName}</span>
                 <h1 className="text-3xl md:text-4xl font-black text-white mb-4 leading-snug">{course.title}</h1>
                 <p className="text-white/70 text-sm leading-relaxed mb-6 max-w-lg">{course.description}</p>
                 <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 text-white/80 text-xs">
