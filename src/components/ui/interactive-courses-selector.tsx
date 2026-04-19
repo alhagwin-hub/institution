@@ -81,7 +81,7 @@ const InteractiveCoursesSelector: React.FC<{ limit?: number }> = ({ limit = 5 })
               key={item.id}
               onClick={() => setActiveIndex(index)}
               className={`
-                relative cursor-pointer overflow-hidden rounded-2xl transition-all duration-700 ease-out
+                relative cursor-pointer overflow-hidden transition-all duration-700 ease-out
                 ${isActive ? "flex-[5] md:flex-[6]" : "flex-1"}
                 ${isAnimated ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-8"}
                 min-h-[60px]
