@@ -5,8 +5,7 @@ import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp, scaleIn } from "@/components/PageTransition";
-import { HeroGeometric } from "@/components/ui/shape-landing-hero";
-import heroBg from "@/assets/hero-bg.jpg";
+import ShaderHero from "@/components/ui/animated-shader-hero";
 import { useCategories, useCourses, useSiteSettings } from "@/hooks/useCoursesData";
 
 const services = [
@@ -36,26 +35,34 @@ const Index = () => {
       <TopBar />
       <Navbar />
 
-      {/* Hero with shape-landing-hero */}
-      <section className="relative">
-        {/* Background image */}
-        <img src={heroBg} alt="" className="absolute inset-0 w-full h-full object-cover" width={1920} height={1080} />
-        <div className="absolute inset-0 bg-[#030303]/85" />
+      {/* Hero with animated shader background */}
+      <ShaderHero>
+        <div className="text-center max-w-3xl mx-auto">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 mb-7 animate-fade-in">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary-glow animate-pulse" />
+            <span className="text-white/80 text-[11px] font-medium">معتمد من المؤسسة العامة للتدريب التقني والمهني</span>
+          </div>
 
-        <HeroGeometric
-          badge="معتمد من المؤسسة العامة للتدريب التقني والمهني"
-          title1={siteName}
-          title2={siteTagline}
-          description="نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة."
-          className="bg-transparent"
-        >
-          <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
-            <Link to="/courses" className="gradient-primary text-white font-semibold px-7 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-lg inline-flex items-center gap-2">
+          <h1 className="text-4xl md:text-6xl font-black text-white mb-5 leading-tight tracking-tight animate-fade-in">
+            {siteName}
+          </h1>
+          <p className="text-2xl md:text-4xl font-bold mb-6 leading-tight bg-gradient-to-r from-white via-primary-glow to-white bg-clip-text text-transparent animate-fade-in">
+            {siteTagline}
+          </p>
+          <p className="text-white/70 text-sm md:text-base max-w-xl mx-auto mb-10 leading-relaxed animate-fade-in">
+            نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 mb-12 animate-fade-in">
+            <Link to="/courses" className="gradient-primary text-white font-semibold px-7 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-elevated inline-flex items-center gap-2">
               تصفح الدورات <ArrowLeft className="w-4 h-4" />
             </Link>
-            <Link to="/contact" className="border border-white/30 text-white font-medium px-7 py-3 rounded-xl hover:bg-white/10 transition-colors backdrop-blur-sm">تواصل معنا</Link>
+            <Link to="/contact" className="border border-white/30 text-white font-medium px-7 py-3 rounded-xl hover:bg-white/10 transition-colors backdrop-blur-sm">
+              تواصل معنا
+            </Link>
           </div>
-          <div className="flex items-center justify-center gap-8 md:gap-14">
+
+          <div className="flex items-center justify-center gap-8 md:gap-14 animate-fade-in">
             {stats.map((s, i) => (
               <div key={i} className="text-center">
                 <p className="text-2xl md:text-3xl font-black text-white">{s.value}</p>
@@ -63,8 +70,8 @@ const Index = () => {
               </div>
             ))}
           </div>
-        </HeroGeometric>
-      </section>
+        </div>
+      </ShaderHero>
 
       {/* Services */}
       <section className="py-20 bg-background">
