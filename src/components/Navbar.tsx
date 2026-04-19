@@ -27,11 +27,13 @@ const Navbar = () => {
     <nav className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "glass shadow-sm" : "bg-background/95 backdrop-blur-sm"}`}>
       <div className="container flex items-center justify-between h-16">
         <Link to="/" className="flex items-center gap-2 group">
-          <img
-            src={logo}
-            alt="معهد بناء المستقبل المشرق"
-            className="h-12 w-auto object-contain group-hover:scale-105 transition-transform"
-          />
+          <div className="bg-white/95 rounded-2xl p-2 inline-block shadow-sm">
+            <img
+              src={logo}
+              alt="معهد بناء المستقبل المشرق"
+              className="h-12 w-auto object-contain block group-hover:scale-105 transition-transform"
+            />
+          </div>
         </Link>
 
         <ul className="hidden md:flex items-center gap-0.5">
