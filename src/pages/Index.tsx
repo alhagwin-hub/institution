@@ -7,7 +7,7 @@ import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp, scaleIn } from "@/components/PageTransition";
 import { HeroGeometric } from "@/components/ui/shape-landing-hero";
 import heroBg from "@/assets/hero-bg.jpg";
-import { courses } from "@/data/courses";
+import { useCategories, useCourses, useSiteSettings } from "@/hooks/useCoursesData";
 
 const services = [
   { icon: GraduationCap, title: "الدبلومات وبرامج التأهيل", desc: "برامج دبلوم معتمدة في مختلف التخصصات لتأهيلك لسوق العمل" },
@@ -15,15 +15,22 @@ const services = [
   { icon: Briefcase, title: "التطوير الإداري", desc: "برامج تطوير المهارات الإدارية والقيادية للموظفين" },
 ];
 
-const featuredCourses = courses.slice(0, 4);
-
 const stats = [
   { value: "+1000", label: "متدرب ومتدربة" },
   { value: "+30", label: "دورة تدريبية" },
   { value: "+15", label: "مدرب معتمد" },
 ];
 
-const Index = () => (
+const Index = () => {
+  const { data: courses = [] } = useCourses();
+  const { data: categories = [] } = useCategories();
+  const { data: settings = {} } = useSiteSettings();
+  const featuredCourses = courses.slice(0, 4);
+  const catNameById = new Map(categories.map((c) => [c.id, c.name]));
+  const siteName = settings.site_name || "معهد بناء المستقبل المشرق";
+  const siteTagline = settings.site_tagline || "استثمر في مستقبلك";
+
+  return (
   <PageTransition>
     <div className="min-h-screen">
       <TopBar />
