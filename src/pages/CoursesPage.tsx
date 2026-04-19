@@ -6,6 +6,7 @@ import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
+import ShaderHero from "@/components/ui/animated-shader-hero";
 import { useCategories, useCourses } from "@/hooks/useCoursesData";
 
 const CoursesPage = () => {
@@ -36,9 +37,8 @@ const CoursesPage = () => {
         <TopBar />
         <Navbar />
 
-        <section className="gradient-hero py-16 relative overflow-hidden">
-          <div className="absolute inset-0 gradient-primary opacity-10" />
-          <div className="container text-center relative z-10">
+        <ShaderHero minHeightClass="min-h-[280px] md:min-h-[320px]" contentPaddingClass="py-12 md:py-16">
+          <div className="text-center">
             <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -50,12 +50,12 @@ const CoursesPage = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2 }}
-              className="text-white/60 text-sm"
+              className="text-white/70 text-sm"
             >
               اختر من بين مجموعة متنوعة من الدورات المعتمدة
             </motion.p>
           </div>
-        </section>
+        </ShaderHero>
 
         <div className="container py-8">
           <motion.div
