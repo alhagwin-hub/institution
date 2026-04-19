@@ -3,6 +3,8 @@ import React, { useRef, useEffect, ReactNode } from "react";
 interface ShaderHeroProps {
   children?: ReactNode;
   className?: string;
+  minHeightClass?: string;
+  contentPaddingClass?: string;
 }
 
 const defaultShaderSource = `#version 300 es
@@ -82,7 +84,7 @@ precision highp float;
 in vec4 position;
 void main(){gl_Position=position;}`;
 
-const ShaderHero: React.FC<ShaderHeroProps> = ({ children, className = "" }) => {
+const ShaderHero: React.FC<ShaderHeroProps> = ({ children, className = "", minHeightClass = "min-h-[88vh]", contentPaddingClass = "py-20 md:py-28" }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -153,7 +155,7 @@ const ShaderHero: React.FC<ShaderHeroProps> = ({ children, className = "" }) => 
   }, []);
 
   return (
-    <section className={`relative w-full min-h-[88vh] flex items-center justify-center overflow-hidden ${className}`}>
+    <section className={`relative w-full ${minHeightClass} flex items-center justify-center overflow-hidden ${className}`}>
       <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full"
@@ -164,7 +166,7 @@ const ShaderHero: React.FC<ShaderHeroProps> = ({ children, className = "" }) => 
         background: "radial-gradient(ellipse at center, transparent 40%, hsl(220,40%,8%) 100%)",
         opacity: 0.5,
       }} />
-      <div className="relative z-10 container py-20 md:py-28">{children}</div>
+      <div className={`relative z-10 container ${contentPaddingClass}`}>{children}</div>
     </section>
   );
 };
