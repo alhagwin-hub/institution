@@ -116,7 +116,7 @@ const Index = () => {
                     <span className="relative text-white font-bold text-center text-sm leading-relaxed">{c.title}</span>
                   </div>
                   <div className="p-5">
-                    <span className="inline-block bg-primary-light text-primary text-[11px] font-semibold rounded-full px-3 py-1 mb-3">{c.category}</span>
+                    <span className="inline-block bg-primary-light text-primary text-[11px] font-semibold rounded-full px-3 py-1 mb-3">{catNameById.get(c.category_id || "") || ""}</span>
                     <h3 className="text-sm font-bold text-card-foreground mb-3 leading-snug">{c.title}</h3>
                     <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
                       <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {c.duration}</span>
@@ -214,6 +214,7 @@ const Index = () => {
       <Footer />
     </div>
   </PageTransition>
-);
+  );
+};
 
 export default Index;
