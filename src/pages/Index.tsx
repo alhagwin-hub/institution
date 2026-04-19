@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp, scaleIn } from "@/components/PageTransition";
 import ShaderHero from "@/components/ui/animated-shader-hero";
+import InteractiveCoursesSelector from "@/components/ui/interactive-courses-selector";
 import { useCategories, useCourses, useSiteSettings } from "@/hooks/useCoursesData";
 
 const services = [
@@ -101,41 +102,21 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Featured courses */}
+      {/* Featured courses - interactive selector */}
       <section className="py-20 bg-muted/50">
         <div className="container">
-          <div className="flex flex-wrap items-end justify-between mb-12 gap-4">
+          <div className="flex flex-wrap items-end justify-between mb-10 gap-4">
             <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
               <span className="text-primary text-sm font-semibold tracking-wide">الدورات المميزة</span>
-              <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">أحدث البرامج التدريبية</h2>
+              <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">استكشف برامجنا التدريبية</h2>
+              <p className="text-muted-foreground mt-3 max-w-md text-sm">انقر على أي بطاقة لاستكشاف تفاصيل الدورة</p>
             </motion.div>
             <Link to="/courses" className="text-primary font-semibold text-sm hover:underline inline-flex items-center gap-1">
               عرض الكل <ArrowLeft className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {featuredCourses.map((c) => (
-              <motion.div key={c.id} variants={scaleIn}>
-                <Link to={`/courses/${c.id}`} className="card-modern block overflow-hidden group">
-                  <div className="h-40 gradient-hero flex items-center justify-center p-5 relative overflow-hidden">
-                    <div className="absolute inset-0 gradient-primary opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    <span className="relative text-white font-bold text-center text-sm leading-relaxed">{c.title}</span>
-                  </div>
-                  <div className="p-5">
-                    <span className="inline-block bg-primary-light text-primary text-[11px] font-semibold rounded-full px-3 py-1 mb-3">{catNameById.get(c.category_id || "") || ""}</span>
-                    <h3 className="text-sm font-bold text-card-foreground mb-3 leading-snug">{c.title}</h3>
-                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-4">
-                      <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {c.duration}</span>
-                      <span className="font-bold text-primary text-sm">{c.price}</span>
-                    </div>
-                    <span className="block w-full text-center gradient-primary text-white py-2.5 rounded-xl font-semibold text-xs opacity-90 group-hover:opacity-100 transition-opacity">
-                      عرض التفاصيل
-                    </span>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+            <InteractiveCoursesSelector limit={5} />
           </motion.div>
         </div>
       </section>
