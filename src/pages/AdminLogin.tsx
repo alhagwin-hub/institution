@@ -54,6 +54,13 @@ const AdminLogin = () => {
               دخول
             </button>
           </form>
+          <Link
+            to="/"
+            className="mt-5 flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
+          >
+            <Home className="w-3.5 h-3.5" />
+            العودة للصفحة الرئيسية
+          </Link>
         </motion.div>
       </div>
     </PageTransition>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { LogOut, BookOpen, Tag, Settings as SettingsIcon } from "lucide-react";
+import { useNavigate, Link } from "react-router-dom";
+import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home } from "lucide-react";
 import { isAdminAuthed, adminLogout } from "@/lib/adminAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminCourses from "@/components/admin/AdminCourses";
@@ -23,7 +23,7 @@ const AdminDashboard = () => {
   const handleLogout = () => {
     adminLogout();
     toast.success("تم تسجيل الخروج");
-    navigate("/admin-login", { replace: true });
+    navigate("/", { replace: true });
   };
 
   if (!ready) return null;
@@ -36,13 +36,22 @@ const AdminDashboard = () => {
             <h1 className="font-black text-lg text-card-foreground">لوحة التحكم</h1>
             <p className="text-xs text-muted-foreground">إدارة محتوى الموقع</p>
           </div>
-          <button
-            onClick={handleLogout}
-            className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors"
-          >
-            <LogOut className="w-4 h-4" />
-            خروج
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors"
+            >
+              <Home className="w-4 h-4" />
+              <span className="hidden sm:inline">الصفحة الرئيسية</span>
+            </Link>
+            <button
+              onClick={handleLogout}
+              className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors"
+            >
+              <LogOut className="w-4 h-4" />
+              خروج
+            </button>
+          </div>
         </div>
       </header>
 
