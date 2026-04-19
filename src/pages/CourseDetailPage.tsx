@@ -1,13 +1,13 @@
 import { useParams, Link } from "react-router-dom";
-import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft } from "lucide-react";
+import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { courses } from "@/data/courses";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import { useState } from "react";
+import { useCategories, useCourses } from "@/hooks/useCoursesData";
 
 const categoryTopics: Record<string, string[]> = {
   "إدارية": ["المفاهيم الأساسية والإطار النظري", "التخطيط الاستراتيجي وإدارة الأداء", "مهارات التواصل والقيادة الفعالة", "إعداد التقارير والعروض التقديمية", "تطبيقات عملية ودراسات حالة", "التقييم والاختبار النهائي"],
@@ -27,7 +27,18 @@ const courseFeatures = [
 const CourseDetailPage = () => {
   const { id } = useParams();
   const [showRegister, setShowRegister] = useState(false);
-  const course = courses.find((c) => c.id === Number(id));
+  const { data: courses = [], isLoading } = useCourses();
+  const { data: categories = [] } = useCategories();
+  const course = courses.find((c) => c.id === id);
+  const categoryName = categories.find((c) => c.id === course?.category_id)?.name || "";
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   if (!course) {
     return (
@@ -44,7 +55,7 @@ const CourseDetailPage = () => {
     );
   }
 
-  const topics = categoryTopics[course.category] || categoryTopics["إدارية"];
+  const topics = categoryTopics[categoryName] || categoryTopics["إدارية"];
 
   return (
     <PageTransition>
