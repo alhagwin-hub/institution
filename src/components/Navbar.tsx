@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import logo from "@/assets/logo.png";
 
 const navItems = [
   { label: "الرئيسية", href: "/" },
@@ -25,14 +26,12 @@ const Navbar = () => {
   return (
     <nav className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "glass shadow-sm" : "bg-background/95 backdrop-blur-sm"}`}>
       <div className="container flex items-center justify-between h-16">
-        <Link to="/" className="flex items-center gap-3 group">
-          <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow">
-            <span className="text-white font-bold text-sm font-heading">بم</span>
-          </div>
-          <div className="leading-tight">
-            <p className="font-bold text-foreground text-sm font-heading">معهد بناء</p>
-            <p className="text-muted-foreground text-xs">المستقبل المشرق</p>
-          </div>
+        <Link to="/" className="flex items-center gap-2 group">
+          <img
+            src={logo}
+            alt="معهد بناء المستقبل المشرق"
+            className="h-12 w-auto object-contain group-hover:scale-105 transition-transform"
+          />
         </Link>
 
         <ul className="hidden md:flex items-center gap-0.5">

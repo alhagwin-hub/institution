@@ -1,19 +1,14 @@
 import { Link } from "react-router-dom";
 import { Phone, Mail, MapPin } from "lucide-react";
+import logo from "@/assets/logo.png";
 
 const Footer = () => (
   <footer className="gradient-dark text-white pt-16 pb-8">
     <div className="container">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
         <div>
-          <div className="flex items-center gap-3 mb-5">
-            <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
-              <span className="text-white font-bold text-sm font-heading">بم</span>
-            </div>
-            <div className="leading-tight">
-              <p className="font-bold text-white text-sm font-heading">معهد بناء</p>
-              <p className="text-white/50 text-xs">المستقبل المشرق</p>
-            </div>
+          <div className="bg-white/95 rounded-2xl p-3 inline-block mb-5">
+            <img src={logo} alt="معهد بناء المستقبل المشرق" className="h-14 w-auto object-contain" />
           </div>
           <p className="text-white/60 text-sm leading-relaxed max-w-xs">
             معهد تدريبي معتمد من المؤسسة العامة للتدريب التقني والمهني، نقدم برامج تدريبية احترافية لتأهيل الكوادر الوطنية.
