@@ -44,8 +44,8 @@ const Index = () => {
 
         <HeroGeometric
           badge="معتمد من المؤسسة العامة للتدريب التقني والمهني"
-          title1="معهد بناء المستقبل المشرق"
-          title2="استثمر في مستقبلك"
+          title1={siteName}
+          title2={siteTagline}
           description="نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة."
           className="bg-transparent"
         >
