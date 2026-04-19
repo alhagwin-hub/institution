@@ -70,7 +70,7 @@ const CourseDetailPage = () => {
             </Link>
             <div className="flex flex-col lg:flex-row gap-8 items-start">
               <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }} className="flex-1">
-                <span className="inline-block bg-white/15 backdrop-blur-sm text-white text-[11px] font-semibold rounded-full px-3 py-1 mb-4">{course.category}</span>
+                <span className="inline-block bg-white/15 backdrop-blur-sm text-white text-[11px] font-semibold rounded-full px-3 py-1 mb-4">{categoryName}</span>
                 <h1 className="text-3xl md:text-4xl font-black text-white mb-4 leading-snug">{course.title}</h1>
                 <p className="text-white/70 text-sm leading-relaxed mb-6 max-w-lg">{course.description}</p>
                 <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2 text-white/80 text-xs">
