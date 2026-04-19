@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home } from "lucide-react";
+import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles } from "lucide-react";
 import { isAdminAuthed, adminLogout } from "@/lib/adminAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminCourses from "@/components/admin/AdminCourses";
 import AdminCategories from "@/components/admin/AdminCategories";
 import AdminSettings from "@/components/admin/AdminSettings";
+import AdminHomeSelector from "@/components/admin/AdminHomeSelector";
 import { toast } from "sonner";
 
 const AdminDashboard = () => {
@@ -57,7 +58,7 @@ const AdminDashboard = () => {
 
       <main className="container py-8">
         <Tabs defaultValue="courses" className="w-full">
-          <TabsList className="mb-6 grid w-full grid-cols-3 max-w-lg">
+          <TabsList className="mb-6 grid w-full grid-cols-4 max-w-2xl">
             <TabsTrigger value="courses" className="gap-2">
               <BookOpen className="w-4 h-4" />
               <span className="hidden sm:inline">الدورات</span>
@@ -65,6 +66,10 @@ const AdminDashboard = () => {
             <TabsTrigger value="categories" className="gap-2">
               <Tag className="w-4 h-4" />
               <span className="hidden sm:inline">التصنيفات</span>
+            </TabsTrigger>
+            <TabsTrigger value="home_selector" className="gap-2">
+              <Sparkles className="w-4 h-4" />
+              <span className="hidden sm:inline">المحدد التفاعلي</span>
             </TabsTrigger>
             <TabsTrigger value="settings" className="gap-2">
               <SettingsIcon className="w-4 h-4" />
@@ -77,6 +82,9 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="categories">
             <AdminCategories />
+          </TabsContent>
+          <TabsContent value="home_selector">
+            <AdminHomeSelector />
           </TabsContent>
           <TabsContent value="settings">
             <AdminSettings />
