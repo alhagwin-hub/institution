@@ -48,10 +48,10 @@ const StudentLogin = () => {
               <LogIn className="w-7 h-7 text-white" />
             </div>
             <h1 className="text-xl font-black text-center text-card-foreground mb-1">
-              تسجيل دخول الطالبات
+              تسجيل الدخول
             </h1>
             <p className="text-muted-foreground text-xs text-center mb-6">
-              ادخلي للوصول لحسابك
+              ادخل للوصول لحسابك
             </p>
             <form onSubmit={handleSubmit} className="space-y-3">
               <input
@@ -82,9 +82,9 @@ const StudentLogin = () => {
               </button>
             </form>
             <p className="mt-5 text-center text-xs text-muted-foreground">
-              ليس لديكِ حساب؟{" "}
+              طالب جديد أو زائر؟{" "}
               <Link to="/student/register" className="text-primary font-semibold hover:underline">
-                إنشاء حساب جديد
+                إنشاء حساب
               </Link>
             </p>
           </motion.div>
