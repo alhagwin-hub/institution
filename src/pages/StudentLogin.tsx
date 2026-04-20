@@ -1,19 +1,20 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { LogIn, Loader2 } from "lucide-react";
+import { LogIn, Loader2, Eye, EyeOff, Home } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import PageTransition from "@/components/PageTransition";
-import TopBar from "@/components/TopBar";
-import Navbar from "@/components/Navbar";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
+import { AnimatedCharacters } from "@/components/ui/animated-characters-login";
 
 const StudentLogin = () => {
   const navigate = useNavigate();
   const { user } = useStudentAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [isTyping, setIsTyping] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -35,80 +36,103 @@ const StudentLogin = () => {
 
   return (
     <PageTransition>
-      <div className="min-h-screen flex flex-col">
-        <TopBar />
-        <Navbar />
-        <div className="flex-1 flex items-center justify-center p-4 bg-muted/30 relative overflow-hidden">
-          {/* Animated background shapes */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-            <motion.div
-              className="absolute -top-24 -right-24 w-72 h-72 rounded-full gradient-primary opacity-20 blur-3xl"
-              animate={{ y: [0, 30, 0], x: [0, -20, 0], scale: [1, 1.1, 1] }}
-              transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.div
-              className="absolute -bottom-32 -left-20 w-80 h-80 rounded-full bg-accent opacity-20 blur-3xl"
-              animate={{ y: [0, -40, 0], x: [0, 30, 0], scale: [1, 1.15, 1] }}
-              transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.div
-              className="absolute top-1/3 left-1/4 w-40 h-40 rounded-3xl gradient-primary opacity-10 blur-2xl"
-              animate={{ rotate: [0, 180, 360], y: [0, 20, 0] }}
-              transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-            />
-            <motion.div
-              className="absolute top-10 left-10 w-16 h-16 rounded-2xl border-2 border-primary/30"
-              animate={{ rotate: [0, 360], y: [0, -15, 0] }}
-              transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-            />
-            <motion.div
-              className="absolute bottom-16 right-12 w-12 h-12 rounded-full border-2 border-accent/40"
-              animate={{ y: [0, 20, 0], scale: [1, 1.2, 1] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            />
+      <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-background overflow-hidden" dir="ltr">
+        {/* Left: animated characters */}
+        <div className="hidden lg:flex relative items-end justify-center bg-gradient-to-br from-muted/40 via-background to-muted/30 overflow-hidden">
+          <div className="absolute top-8 left-8 flex items-center gap-2">
+            <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center">
+              <LogIn className="w-5 h-5 text-white" />
+            </div>
+            <span className="font-black text-foreground">تسجيل الدخول</span>
           </div>
 
+          <AnimatedCharacters
+            isTyping={isTyping}
+            isPasswordVisible={showPassword}
+            passwordLength={password.length}
+          />
+
+          {/* Decorative dots */}
+          <div className="absolute top-1/4 right-12 w-3 h-3 rounded-full bg-primary/40" />
+          <div className="absolute top-1/3 left-16 w-2 h-2 rounded-full bg-foreground/20" />
+          <div className="absolute bottom-1/3 right-20 w-2 h-2 rounded-full bg-foreground/20" />
+        </div>
+
+        {/* Right: login form */}
+        <div className="flex items-center justify-center p-6 lg:p-12" dir="rtl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="card-modern p-8 w-full max-w-md relative z-10 backdrop-blur-sm"
+            className="w-full max-w-sm"
           >
-            <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center mb-5 mx-auto">
-              <LogIn className="w-7 h-7 text-white" />
+            {/* Mobile logo */}
+            <div className="lg:hidden flex items-center gap-2 justify-center mb-8">
+              <div className="w-11 h-11 rounded-2xl gradient-primary flex items-center justify-center">
+                <LogIn className="w-6 h-6 text-white" />
+              </div>
+              <span className="font-black text-lg text-foreground">تسجيل الدخول</span>
             </div>
-            <h1 className="text-xl font-black text-center text-card-foreground mb-1">
-              تسجيل الدخول
-            </h1>
-            <p className="text-muted-foreground text-xs text-center mb-6">
-              ادخل للوصول لحسابك
-            </p>
-            <form onSubmit={handleSubmit} className="space-y-3">
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="البريد الإلكتروني"
-                required
-                autoComplete="email"
-                className="input-base"
-              />
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="كلمة السر"
-                required
-                autoComplete="current-password"
-                className="input-base"
-              />
+
+            <div className="text-center lg:text-right mb-8">
+              <h1 className="text-2xl md:text-3xl font-black text-foreground mb-2">
+                مرحباً بعودتك
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                ادخل للوصول لحسابك
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="text-xs font-semibold text-foreground block mb-2">
+                  البريد الإلكتروني
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="email@example.com"
+                  required
+                  autoComplete="email"
+                  className="w-full h-12 px-4 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-foreground block mb-2">
+                  كلمة السر
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    onFocus={() => setIsTyping(true)}
+                    onBlur={() => setIsTyping(false)}
+                    placeholder="••••••••"
+                    required
+                    autoComplete="current-password"
+                    className="w-full h-12 px-4 pl-11 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+              </div>
+
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || !email || !password}
                 className="w-full gradient-primary text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                دخول
+                {loading ? "جاري الدخول..." : "دخول"}
               </button>
+
               <div className="text-center">
                 <Link
                   to="/student/forgot-password"
@@ -118,12 +142,21 @@ const StudentLogin = () => {
                 </Link>
               </div>
             </form>
-            <p className="mt-5 text-center text-xs text-muted-foreground">
+
+            <p className="mt-6 text-center text-xs text-muted-foreground">
               طالب جديد أو زائر؟{" "}
               <Link to="/student/register" className="text-primary font-semibold hover:underline">
                 إنشاء حساب
               </Link>
             </p>
+
+            <Link
+              to="/"
+              className="mt-4 flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
+            >
+              <Home className="w-3.5 h-3.5" />
+              العودة للصفحة الرئيسية
+            </Link>
           </motion.div>
         </div>
       </div>
