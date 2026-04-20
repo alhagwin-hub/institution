@@ -112,13 +112,14 @@ const StudentDashboard = () => {
                   {profile?.full_name || "الزائر/ـة"}
                 </h1>
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
-                  {profile?.user_type && (
+                  {profile?.gender && (
                     <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-primary/10 text-primary">
-                      {(() => {
-                        const g = profile?.gender;
-                        if (profile.user_type === "student") return g === "female" ? "طالبة" : "طالب";
-                        return g === "female" ? "زائرة" : "زائر";
-                      })()}
+                      {profile.gender === "female" ? "أنثى" : "ذكر"}
+                    </span>
+                  )}
+                  {profile?.user_type && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-accent/10 text-accent">
+                      {profile.user_type === "student" ? "طالب/ـة" : "زائر/ـة"}
                     </span>
                   )}
                   {profile?.phone && (
