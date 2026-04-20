@@ -33,6 +33,21 @@ const AdminUsers = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | "student" | "visitor">("all");
   const [search, setSearch] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDelete = async (userId: string, name: string) => {
+    setDeletingId(userId);
+    const { error } = await supabase.functions.invoke("delete-user", {
+      body: { user_id: userId },
+    });
+    setDeletingId(null);
+    if (error) {
+      toast.error("فشل حذف المستخدم");
+      return;
+    }
+    toast.success(`تم حذف ${name}`);
+    setProfiles((prev) => prev.filter((p) => p.user_id !== userId));
+  };
 
   const load = async () => {
     setLoading(true);
