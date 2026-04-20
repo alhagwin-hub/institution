@@ -147,32 +147,34 @@ const StudentRegister = () => {
                       {g.label}
                     </button>
                   ))}
-              </div>
-
-              {/* User Type */}
-              <div>
-                <label className="text-xs font-semibold text-foreground block mb-2">النوع</label>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { v: "visitor", label: "زائر/ـة" },
-                    { v: "student", label: "طالب/ـة" },
-                  ].map((t) => (
-                    <button
-                      key={t.v}
-                      type="button"
-                      onClick={() => setUserType(t.v as "visitor" | "student")}
-                      className={`py-2.5 rounded-xl text-sm font-semibold border transition-colors ${
-                        userType === t.v
-                          ? "gradient-primary text-white border-transparent"
-                          : "border-border text-foreground hover:bg-muted"
-                      }`}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
                 </div>
               </div>
-              </div>
+
+              {/* User Type - appears after gender is selected */}
+              {gender && (
+                <div>
+                  <label className="text-xs font-semibold text-foreground block mb-2">النوع</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { v: "visitor", label: gender === "female" ? "زائرة" : "زائر" },
+                      { v: "student", label: gender === "female" ? "طالبة" : "طالب" },
+                    ].map((t) => (
+                      <button
+                        key={t.v}
+                        type="button"
+                        onClick={() => setUserType(t.v as "visitor" | "student")}
+                        className={`py-2.5 rounded-xl text-sm font-semibold border transition-colors ${
+                          userType === t.v
+                            ? "gradient-primary text-white border-transparent"
+                            : "border-border text-foreground hover:bg-muted"
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Course / Diploma */}
               <div>
