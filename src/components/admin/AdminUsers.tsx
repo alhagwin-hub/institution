@@ -162,8 +162,42 @@ const AdminUsers = () => {
                       )}
                     </div>
                   </div>
-                  <div className="text-[10px] text-muted-foreground sm:text-left">
-                    {new Date(p.created_at).toLocaleDateString("ar-SA")}
+                  <div className="flex items-center gap-3 sm:flex-col sm:items-end">
+                    <div className="text-[10px] text-muted-foreground">
+                      {new Date(p.created_at).toLocaleDateString("ar-SA")}
+                    </div>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <button
+                          disabled={deletingId === p.user_id}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg text-destructive border border-destructive/30 hover:bg-destructive/10 transition-colors disabled:opacity-50"
+                        >
+                          {deletingId === p.user_id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-3.5 h-3.5" />
+                          )}
+                          حذف
+                        </button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent dir="rtl">
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>تأكيد حذف المستخدم</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            سيتم حذف <span className="font-bold text-foreground">{p.full_name}</span> نهائياً مع كل بياناته (الاهتمامات والآراء). يستطيع التسجيل من جديد بنفس البريد لاحقاً.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter className="gap-2">
+                          <AlertDialogCancel>إلغاء</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDelete(p.user_id, p.full_name)}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          >
+                            حذف نهائي
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </div>
               );
