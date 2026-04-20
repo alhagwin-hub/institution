@@ -213,7 +213,8 @@ const AdminCourseInterests = () => {
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
