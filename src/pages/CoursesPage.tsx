@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { Clock, ArrowLeft, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -11,8 +10,7 @@ import { useCategories, useCourses } from "@/hooks/useCoursesData";
 
 const CoursesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialCategory = searchParams.get("category") || "الكل";
-  const [activeCategory, setActiveCategory] = useState(initialCategory);
+  const activeCategory = searchParams.get("category") || "الكل";
 
   const { data: categories = [], isLoading: catLoading } = useCategories();
   const { data: courses = [], isLoading: coursesLoading } = useCourses();
@@ -26,7 +24,6 @@ const CoursesPage = () => {
       : courses.filter((c) => catNameById.get(c.category_id || "") === activeCategory);
 
   const handleCategory = (cat: string) => {
-    setActiveCategory(cat);
     if (cat === "الكل") setSearchParams({});
     else setSearchParams({ category: cat });
   };

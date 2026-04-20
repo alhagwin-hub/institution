@@ -122,7 +122,7 @@ const Navbar = () => {
                     <li key={cat.id}>
                       <NavigationMenuLink asChild>
                         <Link
-                          to={`/courses?category=${cat.id}`}
+                          to={`/courses?category=${encodeURIComponent(cat.name)}`}
                           className="flex items-center gap-2 rounded-md p-2.5 text-sm hover:bg-muted transition-colors"
                         >
                           <Layers className="w-4 h-4 text-primary shrink-0" />
@@ -293,7 +293,7 @@ const Navbar = () => {
               {categories.slice(0, 5).map((cat) => (
                 <MobileLink
                   key={cat.id}
-                  to={`/courses?category=${cat.id}`}
+                  to={`/courses?category=${encodeURIComponent(cat.name)}`}
                   onClose={() => setMobileOpen(false)}
                   indent
                 >
