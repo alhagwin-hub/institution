@@ -155,9 +155,23 @@ const Navbar = () => {
                       >
                         <Award className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                         <div>
-                          <div className="text-sm font-semibold">
-                            البرامج التدريبية
+                          <div className="text-sm font-semibold">جميع خدماتنا</div>
+                          <div className="text-xs text-muted-foreground mt-0.5">
+                            تعرّف على كل ما يقدمه المعهد
                           </div>
+                        </div>
+                      </Link>
+                    </NavigationMenuLink>
+                  </li>
+                  <li>
+                    <NavigationMenuLink asChild>
+                      <Link
+                        to="/courses"
+                        className="flex items-start gap-3 rounded-md p-3 hover:bg-muted transition-colors"
+                      >
+                        <Briefcase className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                        <div>
+                          <div className="text-sm font-semibold">البرامج التدريبية</div>
                           <div className="text-xs text-muted-foreground mt-0.5">
                             دورات معتمدة بشهادات احترافية
                           </div>
@@ -168,34 +182,14 @@ const Navbar = () => {
                   <li>
                     <NavigationMenuLink asChild>
                       <Link
-                        to="/services"
-                        className="flex items-start gap-3 rounded-md p-3 hover:bg-muted transition-colors"
-                      >
-                        <Briefcase className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                        <div>
-                          <div className="text-sm font-semibold">
-                            الاستشارات المهنية
-                          </div>
-                          <div className="text-xs text-muted-foreground mt-0.5">
-                            توجيه مهني وتأهيل لسوق العمل
-                          </div>
-                        </div>
-                      </Link>
-                    </NavigationMenuLink>
-                  </li>
-                  <li>
-                    <NavigationMenuLink asChild>
-                      <Link
-                        to="/services"
+                        to="/contact"
                         className="flex items-start gap-3 rounded-md p-3 hover:bg-muted transition-colors"
                       >
                         <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                         <div>
-                          <div className="text-sm font-semibold">
-                            ورش العمل المتخصصة
-                          </div>
+                          <div className="text-sm font-semibold">احجز استشارة</div>
                           <div className="text-xs text-muted-foreground mt-0.5">
-                            ورش قصيرة بمهارات عملية
+                            تواصل معنا لخدمة مخصصة
                           </div>
                         </div>
                       </Link>
@@ -232,22 +226,22 @@ const Navbar = () => {
                   <li>
                     <NavigationMenuLink asChild>
                       <Link
-                        to="/about"
+                        to="/contact"
                         className="flex items-center gap-3 rounded-md p-2.5 text-sm hover:bg-muted transition-colors"
                       >
-                        <Users className="w-4 h-4 text-primary shrink-0" />
-                        <span>فريق العمل</span>
+                        <Phone className="w-4 h-4 text-primary shrink-0" />
+                        <span>تواصل معنا</span>
                       </Link>
                     </NavigationMenuLink>
                   </li>
                   <li>
                     <NavigationMenuLink asChild>
                       <Link
-                        to="/contact"
+                        to={studentLink.href}
                         className="flex items-center gap-3 rounded-md p-2.5 text-sm hover:bg-muted transition-colors"
                       >
-                        <Phone className="w-4 h-4 text-primary shrink-0" />
-                        <span>تواصل معنا</span>
+                        <Users className="w-4 h-4 text-primary shrink-0" />
+                        <span>{studentLink.label}</span>
                       </Link>
                     </NavigationMenuLink>
                   </li>
