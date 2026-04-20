@@ -34,7 +34,7 @@ const AddTestimonial = () => {
     queryFn: async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("full_name")
+        .select("full_name, gender, enrolled_course_title")
         .eq("user_id", user!.id)
         .maybeSingle();
       return data;
@@ -51,9 +51,11 @@ const AddTestimonial = () => {
     }
     if (!user) return;
     setSubmitting(true);
+    const fallbackName = profile?.gender === "male" ? "طالب" : "طالبة";
     const { error } = await supabase.from("testimonials").insert({
       user_id: user.id,
-      full_name: profile?.full_name || "طالبة",
+      full_name: profile?.full_name || fallbackName,
+      course_title: profile?.enrolled_course_title || null,
       rating: parsed.data.rating,
       comment: parsed.data.comment,
       status: "pending",
