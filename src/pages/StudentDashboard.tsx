@@ -123,9 +123,9 @@ const StudentDashboard = () => {
                 <GraduationCap className="w-7 h-7 text-white" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">مرحباً بك</p>
+                <p className="text-xs text-muted-foreground">{t.welcome}</p>
                 <h1 className="text-xl md:text-2xl font-black text-card-foreground">
-                  {profile?.full_name || "الزائر/ـة"}
+                  {profile?.full_name || t.guest}
                 </h1>
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
                   {profile?.gender && (
