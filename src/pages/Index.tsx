@@ -1,15 +1,16 @@
 import { Link } from "react-router-dom";
-import { Award, GraduationCap, Languages, Briefcase, Clock, ArrowLeft, Star, CheckCircle, Quote, User } from "lucide-react";
+import { Award, GraduationCap, Languages, Briefcase, Star, CheckCircle, Quote, User, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import PageTransition, { staggerContainer, fadeUp, scaleIn } from "@/components/PageTransition";
-import ShaderHero from "@/components/ui/animated-shader-hero";
+import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
+import { HeroSection } from "@/components/ui/hero-section-2";
 import InteractiveCoursesSelector from "@/components/ui/interactive-courses-selector";
 import { useCategories, useCourses, useSiteSettings } from "@/hooks/useCoursesData";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import heroInstitute from "@/assets/hero-institute.jpg";
 
 const services = [
   { icon: GraduationCap, title: "الدبلومات وبرامج التأهيل", desc: "برامج دبلوم معتمدة في مختلف التخصصات لتأهيلك لسوق العمل" },
@@ -51,39 +52,26 @@ const Index = () => {
       <TopBar />
       <Navbar />
 
-      {/* Hero with animated shader background */}
-      <ShaderHero>
-        <div className="text-center max-w-3xl mx-auto">
-
-          <h1 className="text-4xl md:text-6xl font-black text-white mb-5 leading-tight tracking-tight animate-fade-in">
-            {siteName}
-          </h1>
-          <p className="text-2xl md:text-4xl font-bold mb-6 leading-tight bg-gradient-to-r from-white via-primary-glow to-white bg-clip-text text-transparent animate-fade-in">
-            {siteTagline}
-          </p>
-          <p className="text-white/70 text-sm md:text-base max-w-xl mx-auto mb-10 leading-relaxed animate-fade-in">
-            نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 mb-12 animate-fade-in">
-            <Link to="/courses" className="gradient-primary text-white font-semibold px-7 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-elevated inline-flex items-center gap-2">
-              تصفح الدورات <ArrowLeft className="w-4 h-4" />
-            </Link>
-            <Link to="/contact" className="border border-white/30 text-white font-medium px-7 py-3 rounded-xl hover:bg-white/10 transition-colors backdrop-blur-sm">
-              تواصل معنا
-            </Link>
-          </div>
-
-          <div className="flex items-center justify-center gap-8 md:gap-14 animate-fade-in">
-            {stats.map((s, i) => (
-              <div key={i} className="text-center">
-                <p className="text-2xl md:text-3xl font-black text-white">{s.value}</p>
-                <p className="text-xs text-white/50 mt-0.5">{s.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </ShaderHero>
+      {/* Hero */}
+      <HeroSection
+        slogan={siteTagline}
+        title={
+          <>
+            {siteName.split(" ").slice(0, -1).join(" ")}{" "}
+            <span className="text-primary">
+              {siteName.split(" ").slice(-1)}
+            </span>
+          </>
+        }
+        subtitle="نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة."
+        callToAction={{ text: "تصفح الدورات", href: "/courses" }}
+        backgroundImage={heroInstitute}
+        contactInfo={{
+          website: "buildbright.sa",
+          phone: "+966 55 946 9814",
+          address: "المملكة العربية السعودية",
+        }}
+      />
 
       {/* Services */}
       <section className="py-20">
