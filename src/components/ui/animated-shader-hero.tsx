@@ -50,10 +50,10 @@ float clouds(vec2 p) {
   return t;
 }
 vec3 brandPalette(float t) {
-  vec3 deep   = vec3(0.047, 0.094, 0.196);
-  vec3 mid    = vec3(0.078, 0.345, 0.745);
-  vec3 primary= vec3(0.075, 0.486, 0.973);
-  vec3 glow   = vec3(0.200, 0.800, 1.000);
+  vec3 deep   = vec3(0.020, 0.090, 0.110);
+  vec3 mid    = vec3(0.040, 0.290, 0.330);
+  vec3 primary= vec3(0.075, 0.560, 0.620);
+  vec3 glow   = vec3(0.180, 0.880, 0.900);
   vec3 c = mix(deep, mid, smoothstep(0.0, 0.4, t));
   c = mix(c, primary, smoothstep(0.4, 0.75, t));
   c = mix(c, glow, smoothstep(0.75, 1.0, t));
@@ -75,7 +75,7 @@ void main(void) {
     vec3 cloudCol = brandPalette(bg * 0.6);
     col = mix(col, cloudCol * 0.55, d * 0.85);
   }
-  col = mix(col, vec3(0.020, 0.055, 0.110), 0.25);
+  col = mix(col, vec3(0.015, 0.060, 0.075), 0.25);
   O=vec4(col,1);
 }`;
 
@@ -159,11 +159,11 @@ const ShaderHero: React.FC<ShaderHeroProps> = ({ children, className = "", minHe
       <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full"
-        style={{ background: "linear-gradient(135deg, hsl(220,40%,12%) 0%, hsl(215,60%,20%) 50%, hsl(200,80%,25%) 100%)" }}
+        style={{ background: "linear-gradient(135deg, hsl(190,60%,10%) 0%, hsl(185,65%,18%) 50%, hsl(178,70%,26%) 100%)" }}
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-[hsl(220,40%,8%)]/40 via-transparent to-[hsl(220,40%,8%)]/70 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[hsl(190,60%,7%)]/40 via-transparent to-[hsl(190,60%,7%)]/70 pointer-events-none" />
       <div className="absolute inset-0 pointer-events-none" style={{
-        background: "radial-gradient(ellipse at center, transparent 40%, hsl(220,40%,8%) 100%)",
+        background: "radial-gradient(ellipse at center, transparent 40%, hsl(190,60%,7%) 100%)",
         opacity: 0.5,
       }} />
       <div className={`relative z-10 container ${contentPaddingClass}`}>{children}</div>
