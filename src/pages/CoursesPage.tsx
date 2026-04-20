@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useSearchParams, Link } from "react-router-dom";
 import { Clock, ArrowLeft, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
