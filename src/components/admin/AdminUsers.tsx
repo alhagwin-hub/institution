@@ -1,0 +1,166 @@
+import { useEffect, useMemo, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Loader2, Users, Search, Phone, BookOpen } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+
+interface ProfileRow {
+  id: string;
+  user_id: string;
+  full_name: string;
+  phone: string;
+  gender: string | null;
+  user_type: string | null;
+  enrolled_course_title: string | null;
+  enrolled_course_id: string | null;
+  created_at: string;
+}
+
+const AdminUsers = () => {
+  const [profiles, setProfiles] = useState<ProfileRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<"all" | "student" | "visitor">("all");
+  const [search, setSearch] = useState("");
+
+  const load = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id,user_id,full_name,phone,gender,user_type,enrolled_course_title,enrolled_course_id,created_at")
+      .order("created_at", { ascending: false });
+
+    if (!error && data) setProfiles(data as ProfileRow[]);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const counts = useMemo(() => {
+    const students = profiles.filter((p) => p.user_type === "student").length;
+    return {
+      all: profiles.length,
+      student: students,
+      visitor: profiles.length - students,
+    };
+  }, [profiles]);
+
+  const filtered = useMemo(() => {
+    return profiles.filter((p) => {
+      const isStudent = p.user_type === "student";
+      if (filter === "student" && !isStudent) return false;
+      if (filter === "visitor" && isStudent) return false;
+      if (search.trim()) {
+        const q = search.trim().toLowerCase();
+        return (
+          p.full_name?.toLowerCase().includes(q) ||
+          p.phone?.toLowerCase().includes(q) ||
+          (p.enrolled_course_title || "").toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [profiles, filter, search]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {(["all", "student", "visitor"] as const).map((key) => {
+          const labels = { all: "كل المستخدمين", student: "الطلاب", visitor: "الزوار" };
+          const isActive = filter === key;
+          return (
+            <button
+              key={key}
+              onClick={() => setFilter(key)}
+              className={`p-4 rounded-2xl border text-right transition-all ${
+                isActive
+                  ? "border-primary bg-primary/5 shadow-sm"
+                  : "border-border bg-card hover:border-primary/50"
+              }`}
+            >
+              <div className="flex items-center justify-between mb-1">
+                <span className="text-xs font-semibold text-muted-foreground">{labels[key]}</span>
+                <Users className="w-4 h-4 text-primary" />
+              </div>
+              <span className="text-2xl font-black text-foreground">{counts[key]}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Search */}
+      <div className="relative">
+        <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+        <Input
+          placeholder="ابحث بالاسم أو الجوال أو الدورة..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pr-10"
+        />
+      </div>
+
+      {/* List */}
+      {filtered.length === 0 ? (
+        <div className="text-center py-12 text-muted-foreground text-sm">لا يوجد مستخدمون</div>
+      ) : (
+        <div className="bg-card rounded-2xl border border-border overflow-hidden">
+          <div className="divide-y divide-border">
+            {filtered.map((p) => {
+              const isStudent = p.user_type === "student";
+              return (
+                <div
+                  key={p.id}
+                  className="p-4 flex flex-col sm:flex-row sm:items-center gap-3 hover:bg-muted/30 transition-colors"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-bold text-foreground">{p.full_name || "—"}</h3>
+                      <Badge
+                        variant={isStudent ? "default" : "secondary"}
+                        className={isStudent ? "bg-primary text-primary-foreground" : ""}
+                      >
+                        {isStudent ? "طالب" : "زائر"}
+                      </Badge>
+                      {p.gender && (
+                        <span className="text-[10px] text-muted-foreground border border-border rounded-full px-2 py-0.5">
+                          {p.gender === "male" ? "ذكر" : p.gender === "female" ? "أنثى" : p.gender}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-4 mt-1.5 text-xs text-muted-foreground flex-wrap">
+                      <span className="flex items-center gap-1.5" dir="ltr">
+                        <Phone className="w-3.5 h-3.5" />
+                        {p.phone || "—"}
+                      </span>
+                      {p.enrolled_course_title && (
+                        <span className="flex items-center gap-1.5">
+                          <BookOpen className="w-3.5 h-3.5" />
+                          {p.enrolled_course_title}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="text-[10px] text-muted-foreground sm:text-left">
+                    {new Date(p.created_at).toLocaleDateString("ar-SA")}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AdminUsers;
