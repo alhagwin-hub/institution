@@ -59,26 +59,26 @@ const AdminDashboard = () => {
 
       <main className="container py-8">
         <Tabs defaultValue="courses" className="w-full">
-          <TabsList className="mb-6 grid w-full grid-cols-5 max-w-3xl">
-            <TabsTrigger value="courses" className="gap-2">
+          <TabsList className="mb-6 flex flex-wrap w-full h-auto gap-1 max-w-4xl">
+            <TabsTrigger value="courses" className="gap-2 flex-1 min-w-[110px]">
               <BookOpen className="w-4 h-4" />
-              <span className="hidden sm:inline">الدورات</span>
+              <span>الدورات</span>
             </TabsTrigger>
-            <TabsTrigger value="categories" className="gap-2">
+            <TabsTrigger value="categories" className="gap-2 flex-1 min-w-[110px]">
               <Tag className="w-4 h-4" />
-              <span className="hidden sm:inline">التصنيفات</span>
+              <span>التصنيفات</span>
             </TabsTrigger>
-            <TabsTrigger value="home_selector" className="gap-2">
+            <TabsTrigger value="home_selector" className="gap-2 flex-1 min-w-[140px]">
               <Sparkles className="w-4 h-4" />
-              <span className="hidden sm:inline">المحدد التفاعلي</span>
+              <span>المحدد التفاعلي</span>
             </TabsTrigger>
-            <TabsTrigger value="about_images" className="gap-2">
+            <TabsTrigger value="about_images" className="gap-2 flex-1 min-w-[130px]">
               <ImageIcon className="w-4 h-4" />
-              <span className="hidden sm:inline">صور من نحن</span>
+              <span>صور من نحن</span>
             </TabsTrigger>
-            <TabsTrigger value="settings" className="gap-2">
+            <TabsTrigger value="settings" className="gap-2 flex-1 min-w-[110px]">
               <SettingsIcon className="w-4 h-4" />
-              <span className="hidden sm:inline">الإعدادات</span>
+              <span>الإعدادات</span>
             </TabsTrigger>
           </TabsList>
 
