@@ -179,7 +179,7 @@ const StudentDashboard = () => {
 
           {/* My course interests */}
           <div className="mb-8">
-            <h2 className="text-lg font-bold text-foreground mb-3">الدورات التي تهمك</h2>
+            <h2 className="text-lg font-bold text-foreground mb-3">{t.interestsTitle}</h2>
             {interests && interests.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {interests.map((it: any) => (
