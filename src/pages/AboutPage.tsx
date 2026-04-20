@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import ShaderHero from "@/components/ui/animated-shader-hero";
+import { VerticalImageStack } from "@/components/ui/vertical-image-stack";
 
 const features = [
   { icon: ShieldCheck, title: "معتمد رسمياً", desc: "معتمد من المؤسسة العامة للتدريب التقني والمهني" },
@@ -32,29 +33,44 @@ const AboutPage = () => (
       </ShaderHero>
 
       <div className="container py-16 flex-1">
-        <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
-          className="max-w-3xl mx-auto text-center mb-16">
-          <h2 className="text-2xl md:text-3xl font-black text-foreground mb-5">معهد بناء المستقبل المشرق</h2>
-          <p className="text-muted-foreground leading-relaxed mb-4 text-sm">
-            معهد تدريبي معتمد من المؤسسة العامة للتدريب التقني والمهني، نسعى إلى تأهيل الكوادر الوطنية بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل.
-          </p>
-          <p className="text-muted-foreground leading-relaxed text-sm">
-            نقدم مجموعة متكاملة من البرامج التدريبية المعتمدة تشمل الدبلومات، دورات اللغة الإنجليزية، برامج الأطفال، الحاسب الآلي، الشهادات الاحترافية، والبرامج الإدارية.
-          </p>
-        </motion.div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center mb-16">
+          {/* Left: vertical image stack */}
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="order-2 lg:order-1"
+          >
+            <VerticalImageStack />
+          </motion.div>
 
-        <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
-          className="flex items-center justify-center gap-12 md:gap-20 mb-16">
-          {[
-            { value: "+1000", label: "متدرب" },
-            { value: "+30", label: "دورة تدريبية" },
-          ].map((s, i) => (
-            <div key={i} className="text-center">
-              <p className="text-4xl font-black text-gradient">{s.value}</p>
-              <p className="text-muted-foreground mt-1 text-sm">{s.label}</p>
+          {/* Right: text + stats */}
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="order-1 lg:order-2 text-center lg:text-right"
+          >
+            <h2 className="text-2xl md:text-3xl font-black text-foreground mb-5">معهد بناء المستقبل المشرق</h2>
+            <p className="text-muted-foreground leading-relaxed mb-4 text-sm">
+              معهد تدريبي معتمد من المؤسسة العامة للتدريب التقني والمهني، نسعى إلى تأهيل الكوادر الوطنية بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل.
+            </p>
+            <p className="text-muted-foreground leading-relaxed text-sm mb-8">
+              نقدم مجموعة متكاملة من البرامج التدريبية المعتمدة تشمل الدبلومات، دورات اللغة الإنجليزية، برامج الأطفال، الحاسب الآلي، الشهادات الاحترافية، والبرامج الإدارية.
+            </p>
+            <div className="flex items-center justify-center lg:justify-start gap-12">
+              {[
+                { value: "+1000", label: "متدرب" },
+                { value: "+30", label: "دورة تدريبية" },
+              ].map((s, i) => (
+                <div key={i} className="text-center">
+                  <p className="text-4xl font-black text-gradient">{s.value}</p>
+                  <p className="text-muted-foreground mt-1 text-sm">{s.label}</p>
+                </div>
+              ))}
             </div>
-          ))}
-        </motion.div>
+          </motion.div>
+        </div>
 
         <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-10">
           <span className="text-primary text-sm font-semibold">مميزاتنا</span>
