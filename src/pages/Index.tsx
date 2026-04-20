@@ -32,7 +32,7 @@ const Index = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("testimonials")
-        .select("id, full_name, comment, rating")
+        .select("id, full_name, comment, rating, course_title")
         .eq("status", "approved")
         .order("created_at", { ascending: false })
         .limit(6);
@@ -172,7 +172,7 @@ const Index = () => {
           <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
             {(publicTestimonials.length > 0
-              ? publicTestimonials.map((t) => ({ name: t.full_name, role: "متدربة في المعهد", text: t.comment, rating: t.rating }))
+              ? publicTestimonials.map((t) => ({ name: t.full_name, role: t.course_title || "متدرب/ـة في المعهد", text: t.comment, rating: t.rating }))
               : [
                   { name: "أحمد العتيبي", role: "دبلوم إدارة الموارد البشرية", text: "تجربة رائعة، المدربون على مستوى عالٍ من الاحترافية والمحتوى التدريبي مميز جداً. حصلت على شهادة معتمدة ساعدتني في الحصول على وظيفة.", rating: 5 },
                   { name: "نورة الشمري", role: "دورة اللغة الإنجليزية", text: "تطور مستواي في اللغة الإنجليزية بشكل ملحوظ خلال فترة قصيرة. المنهج متميز والبيئة التعليمية محفزة ومشجعة.", rating: 5 },

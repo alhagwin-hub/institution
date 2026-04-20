@@ -191,7 +191,10 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          enrolled_course_id: string | null
+          enrolled_course_title: string | null
           full_name: string
+          gender: string | null
           id: string
           phone: string
           updated_at: string
@@ -199,7 +202,10 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          enrolled_course_id?: string | null
+          enrolled_course_title?: string | null
           full_name: string
+          gender?: string | null
           id?: string
           phone: string
           updated_at?: string
@@ -207,13 +213,24 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          enrolled_course_id?: string | null
+          enrolled_course_title?: string | null
           full_name?: string
+          gender?: string | null
           id?: string
           phone?: string
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_enrolled_course_id_fkey"
+            columns: ["enrolled_course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       site_settings: {
         Row: {
@@ -236,6 +253,7 @@ export type Database = {
       testimonials: {
         Row: {
           comment: string
+          course_title: string | null
           created_at: string
           full_name: string
           id: string
@@ -246,6 +264,7 @@ export type Database = {
         }
         Insert: {
           comment: string
+          course_title?: string | null
           created_at?: string
           full_name: string
           id?: string
@@ -256,6 +275,7 @@ export type Database = {
         }
         Update: {
           comment?: string
+          course_title?: string | null
           created_at?: string
           full_name?: string
           id?: string

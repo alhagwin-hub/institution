@@ -8,29 +8,36 @@ import { toast } from "sonner";
 import PageTransition from "@/components/PageTransition";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
+import { useCourses } from "@/hooks/useCoursesData";
 
 const schema = z.object({
   fullName: z.string().trim().min(2, "الاسم قصير جداً").max(100),
   phone: z.string().trim().regex(/^[0-9+\-\s]{8,20}$/, "رقم جوال غير صحيح"),
   email: z.string().trim().email("بريد إلكتروني غير صحيح").max(255),
   password: z.string().min(6, "كلمة السر 6 أحرف على الأقل").max(72),
+  gender: z.union([z.literal("male"), z.literal("female")], { message: "اختاري الجنس" }),
+  courseId: z.string().min(1, "اختاري الدورة أو الدبلوم"),
 });
 
 const StudentRegister = () => {
   const navigate = useNavigate();
+  const { data: courses = [] } = useCourses();
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [gender, setGender] = useState<"male" | "female" | "">("");
+  const [courseId, setCourseId] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = schema.safeParse({ fullName, phone, email, password });
+    const parsed = schema.safeParse({ fullName, phone, email, password, gender, courseId });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
       return;
     }
+    const selectedCourse = courses.find((c) => c.id === parsed.data.courseId);
     setLoading(true);
     const { error } = await supabase.auth.signUp({
       email: parsed.data.email,
@@ -40,6 +47,9 @@ const StudentRegister = () => {
         data: {
           full_name: parsed.data.fullName,
           phone: parsed.data.phone,
+          gender: parsed.data.gender,
+          enrolled_course_id: parsed.data.courseId,
+          enrolled_course_title: selectedCourse?.title ?? "",
         },
       },
     });
@@ -67,10 +77,10 @@ const StudentRegister = () => {
               <GraduationCap className="w-7 h-7 text-white" />
             </div>
             <h1 className="text-xl font-black text-center text-card-foreground mb-1">
-              إنشاء حساب طالبة
+              إنشاء حساب طالب/ـة
             </h1>
             <p className="text-muted-foreground text-xs text-center mb-6">
-              سجلي للوصول لحسابك واستكشاف الدورات
+              سجّل/ـي للوصول لحسابك واستكشاف الدورات
             </p>
             <form onSubmit={handleSubmit} className="space-y-3">
               <input
@@ -112,6 +122,51 @@ const StudentRegister = () => {
                 autoComplete="new-password"
                 className="input-base"
               />
+
+              {/* Gender */}
+              <div>
+                <label className="text-xs font-semibold text-foreground block mb-2">الجنس</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { v: "male", label: "ذكر" },
+                    { v: "female", label: "أنثى" },
+                  ].map((g) => (
+                    <button
+                      key={g.v}
+                      type="button"
+                      onClick={() => setGender(g.v as "male" | "female")}
+                      className={`py-2.5 rounded-xl text-sm font-semibold border transition-colors ${
+                        gender === g.v
+                          ? "gradient-primary text-white border-transparent"
+                          : "border-border text-foreground hover:bg-muted"
+                      }`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Course / Diploma */}
+              <div>
+                <label className="text-xs font-semibold text-foreground block mb-2">
+                  الدورة أو الدبلوم
+                </label>
+                <select
+                  value={courseId}
+                  onChange={(e) => setCourseId(e.target.value)}
+                  required
+                  className="input-base"
+                >
+                  <option value="">اختر/ـي الدورة أو الدبلوم</option>
+                  {courses.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <button
                 type="submit"
                 disabled={loading}
