@@ -241,7 +241,7 @@ const StudentDashboard = () => {
               </div>
             ) : (
               <div className="card-modern p-6 text-center text-sm text-muted-foreground">
-                لم تضيفي رأياً بعد. <Link to="/student/testimonial" className="text-primary font-semibold">أضيفي رأيك الآن</Link>
+                {t.noReviews} <Link to="/student/testimonial" className="text-primary font-semibold">{t.addReviewNow}</Link>
               </div>
             )}
           </div>
