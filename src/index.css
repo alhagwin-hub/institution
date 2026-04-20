@@ -6,8 +6,8 @@
 
 @layer base {
   :root {
-    /* Background: light blue gradient (#f0fdff → #e0f7fa) base */
-    --background: 187 100% 97%;
+    /* Background: clean neutral white */
+    --background: 0 0% 100%;
     --foreground: 220 39% 11%; /* gray-900 #111827 */
 
     --card: 0 0% 100%;
@@ -76,8 +76,7 @@
   }
 
   body {
-    @apply text-foreground font-body antialiased;
-    background: linear-gradient(180deg, hsl(187, 100%, 97%) 0%, hsl(187, 70%, 94%) 100%);
+    @apply bg-background text-foreground font-body antialiased;
     min-height: 100vh;
   }
 
