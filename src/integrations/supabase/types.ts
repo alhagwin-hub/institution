@@ -199,6 +199,7 @@ export type Database = {
           phone: string
           updated_at: string
           user_id: string
+          user_type: string | null
         }
         Insert: {
           created_at?: string
@@ -210,6 +211,7 @@ export type Database = {
           phone: string
           updated_at?: string
           user_id: string
+          user_type?: string | null
         }
         Update: {
           created_at?: string
@@ -221,6 +223,7 @@ export type Database = {
           phone?: string
           updated_at?: string
           user_id?: string
+          user_type?: string | null
         }
         Relationships: [
           {
