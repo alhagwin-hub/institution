@@ -98,6 +98,10 @@ const AdminDashboard = () => {
               <Tag className="w-4 h-4" />
               <span>التصنيفات</span>
             </TabsTrigger>
+            <TabsTrigger value="hero" className="gap-2 flex-1 min-w-[130px]">
+              <Layout className="w-4 h-4" />
+              <span>صور الهيرو</span>
+            </TabsTrigger>
             <TabsTrigger value="home_selector" className="gap-2 flex-1 min-w-[140px]">
               <Sparkles className="w-4 h-4" />
               <span>المحدد التفاعلي</span>
@@ -125,6 +129,9 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="categories">
             <AdminCategories />
+          </TabsContent>
+          <TabsContent value="hero">
+            <AdminHeroImages />
           </TabsContent>
           <TabsContent value="home_selector">
             <AdminHomeSelector />
