@@ -107,13 +107,24 @@ const StudentDashboard = () => {
                 <GraduationCap className="w-7 h-7 text-white" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">مرحباً بكِ</p>
+                <p className="text-xs text-muted-foreground">مرحباً بك</p>
                 <h1 className="text-xl md:text-2xl font-black text-card-foreground">
-                  {profile?.full_name || "طالبة"}
+                  {profile?.full_name || "الزائر/ـة"}
                 </h1>
-                {profile?.phone && (
-                  <p className="text-xs text-muted-foreground mt-0.5">{profile.phone}</p>
-                )}
+                <div className="flex items-center gap-2 mt-1 flex-wrap">
+                  {profile?.user_type && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-primary/10 text-primary">
+                      {(() => {
+                        const g = profile?.gender;
+                        if (profile.user_type === "student") return g === "female" ? "طالبة" : "طالب";
+                        return g === "female" ? "زائرة" : "زائر";
+                      })()}
+                    </span>
+                  )}
+                  {profile?.phone && (
+                    <p className="text-xs text-muted-foreground">{profile.phone}</p>
+                  )}
+                </div>
               </div>
             </div>
             <button
