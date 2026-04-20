@@ -69,6 +69,22 @@ const StudentDashboard = () => {
 
   if (loading || !user) return null;
 
+  const isFemale = profile?.gender === "female";
+  const t = {
+    welcome: isFemale ? "مرحباً بكِ" : "مرحباً بك",
+    guest: isFemale ? "الزائرة" : "الزائر",
+    browseTitle: isFemale ? "تصفحي الدورات" : "تصفح الدورات",
+    browseDesc: isFemale ? "سجلي اهتمامك بأي دورة تناسبك" : "سجل اهتمامك بأي دورة تناسبك",
+    addReviewTitle: isFemale ? "أضيفي رأيك" : "أضف رأيك",
+    addReviewDesc: isFemale ? "شاركي تجربتك مع المعهد بتقييم وتعليق" : "شارك تجربتك مع المعهد بتقييم وتعليق",
+    interestsTitle: isFemale ? "الدورات التي تهمكِ" : "الدورات التي تهمك",
+    noInterests: isFemale ? "لم تسجلي اهتماماً بأي دورة بعد." : "لم تسجل اهتماماً بأي دورة بعد.",
+    browseLink: isFemale ? "تصفحي الدورات" : "تصفح الدورات",
+    myReviews: isFemale ? "آرائي" : "آرائي",
+    noReviews: isFemale ? "لم تضيفي رأياً بعد." : "لم تضف رأياً بعد.",
+    addReviewNow: isFemale ? "أضيفي رأيك الآن" : "أضف رأيك الآن",
+  };
+
   const statusLabel: Record<string, string> = {
     new: "جديد",
     contacted: "تم التواصل",
