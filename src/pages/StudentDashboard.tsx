@@ -217,7 +217,7 @@ const StudentDashboard = () => {
 
           {/* My testimonials */}
           <div>
-            <h2 className="text-lg font-bold text-foreground mb-3">آرائي</h2>
+            <h2 className="text-lg font-bold text-foreground mb-3">{t.myReviews}</h2>
             {testimonials && testimonials.length > 0 ? (
               <div className="space-y-3">
                 {testimonials.map((t: any) => (
