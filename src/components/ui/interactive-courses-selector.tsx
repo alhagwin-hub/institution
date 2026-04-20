@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { GraduationCap, Languages, Baby, Monitor, Award, Briefcase, BookOpen, Clock, ArrowLeft, Loader2 } from "lucide-react";
-import { useCourses, useCategories } from "@/hooks/useCoursesData";
+import { useCourses, useCategories, useHomeSelectorItems } from "@/hooks/useCoursesData";
 
 const iconForCategory = (name: string) => {
   if (!name) return BookOpen;
@@ -26,12 +26,37 @@ const fallbackImages = [
 const InteractiveCoursesSelector: React.FC<{ limit?: number }> = ({ limit = 5 }) => {
   const { data: courses = [], isLoading } = useCourses();
   const { data: categories = [] } = useCategories();
+  const { data: selectorItems = [] } = useHomeSelectorItems();
   const [activeIndex, setActiveIndex] = useState(0);
   const [animated, setAnimated] = useState<number[]>([]);
 
   const catNameById = useMemo(() => new Map(categories.map((c) => [c.id, c.name])), [categories]);
+  const courseById = useMemo(() => new Map(courses.map((c) => [c.id, c])), [courses]);
 
   const items = useMemo(() => {
+    const configured = selectorItems
+      .map((it, i) => {
+        const c = courseById.get(it.course_id || "");
+        if (!c) return null;
+        const catName = catNameById.get(c.category_id || "") || "";
+        return {
+          id: c.id,
+          title: c.title,
+          description: c.description || catName || "برنامج تدريبي معتمد",
+          image: it.custom_image_url || c.image_url || fallbackImages[i % fallbackImages.length],
+          Icon: iconForCategory(catName),
+          category: catName,
+          duration: c.duration,
+          price: c.price,
+        };
+      })
+      .filter(Boolean) as Array<{
+        id: string; title: string; description: string; image: string;
+        Icon: typeof BookOpen; category: string; duration: string | null; price: string | null;
+      }>;
+
+    if (configured.length > 0) return configured;
+
     return courses.slice(0, limit).map((c, i) => {
       const catName = catNameById.get(c.category_id || "") || "";
       return {
@@ -45,7 +70,7 @@ const InteractiveCoursesSelector: React.FC<{ limit?: number }> = ({ limit = 5 })
         price: c.price,
       };
     });
-  }, [courses, catNameById, limit]);
+  }, [courses, catNameById, courseById, selectorItems, limit]);
 
   useEffect(() => {
     setAnimated([]);

@@ -57,3 +57,23 @@ export const useSiteSettings = () =>
       return map;
     },
   });
+
+export type DBHomeSelectorItem = {
+  id: string;
+  course_id: string | null;
+  custom_image_url: string | null;
+  sort_order: number;
+};
+
+export const useHomeSelectorItems = () =>
+  useQuery({
+    queryKey: ["home_selector_items"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("home_selector_items")
+        .select("*")
+        .order("sort_order", { ascending: true });
+      if (error) throw error;
+      return data as DBHomeSelectorItem[];
+    },
+  });
