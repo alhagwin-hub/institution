@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList, Loader2 } from "lucide-react";
+import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList, Loader2, Layout } from "lucide-react";
 import { isCurrentUserAdmin, adminLogout } from "@/lib/adminAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminCourses from "@/components/admin/AdminCourses";
@@ -10,6 +10,7 @@ import AdminHomeSelector from "@/components/admin/AdminHomeSelector";
 import AdminAboutImages from "@/components/admin/AdminAboutImages";
 import AdminTestimonials from "@/components/admin/AdminTestimonials";
 import AdminCourseInterests from "@/components/admin/AdminCourseInterests";
+import AdminHeroImages from "@/components/admin/AdminHeroImages";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -97,6 +98,10 @@ const AdminDashboard = () => {
               <Tag className="w-4 h-4" />
               <span>التصنيفات</span>
             </TabsTrigger>
+            <TabsTrigger value="hero" className="gap-2 flex-1 min-w-[130px]">
+              <Layout className="w-4 h-4" />
+              <span>صور الهيرو</span>
+            </TabsTrigger>
             <TabsTrigger value="home_selector" className="gap-2 flex-1 min-w-[140px]">
               <Sparkles className="w-4 h-4" />
               <span>المحدد التفاعلي</span>
@@ -124,6 +129,9 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="categories">
             <AdminCategories />
+          </TabsContent>
+          <TabsContent value="hero">
+            <AdminHeroImages />
           </TabsContent>
           <TabsContent value="home_selector">
             <AdminHomeSelector />

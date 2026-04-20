@@ -5,7 +5,7 @@ import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
-import { HeroSection } from "@/components/ui/hero-section-2";
+import { FinancialHero } from "@/components/ui/hero-section";
 import InteractiveCoursesSelector from "@/components/ui/interactive-courses-selector";
 import { useCategories, useCourses, useSiteSettings } from "@/hooks/useCoursesData";
 import { useQuery } from "@tanstack/react-query";
@@ -39,6 +39,9 @@ const Index = () => {
   void courses; void categories;
   const siteName = settings.site_name || "معهد بناء المستقبل المشرق";
   const siteTagline = settings.site_tagline || "استثمر في مستقبلك";
+  void siteTagline;
+  const heroImg1 = settings.hero_image_1 || heroInstitute;
+  const heroImg2 = settings.hero_image_2 || heroInstitute;
 
   return (
   <PageTransition>
@@ -47,8 +50,7 @@ const Index = () => {
       <Navbar />
 
       {/* Hero */}
-      <HeroSection
-        slogan={siteTagline}
+      <FinancialHero
         title={
           <>
             {siteName.split(" ").slice(0, -1).join(" ")}{" "}
@@ -57,14 +59,11 @@ const Index = () => {
             </span>
           </>
         }
-        subtitle="نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة."
-        callToAction={{ text: "تصفح الدورات", href: "/courses" }}
-        backgroundImage={heroInstitute}
-        contactInfo={{
-          website: "buildbright.sa",
-          phone: "+966 55 946 9814",
-          address: "المملكة العربية السعودية",
-        }}
+        description="نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة."
+        buttonText="تصفح الدورات"
+        buttonLink="/courses"
+        imageUrl1={heroImg1}
+        imageUrl2={heroImg2}
       />
 
       {/* Services */}
