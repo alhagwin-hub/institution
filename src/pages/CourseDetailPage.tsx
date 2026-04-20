@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import TopBar from "@/components/TopBar";
@@ -8,6 +8,8 @@ import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import { useState } from "react";
 import { useCategories, useCourses } from "@/hooks/useCoursesData";
+import { useStudentAuth } from "@/contexts/StudentAuthContext";
+import { toast } from "sonner";
 
 const categoryTopics: Record<string, string[]> = {
   "إدارية": ["المفاهيم الأساسية والإطار النظري", "التخطيط الاستراتيجي وإدارة الأداء", "مهارات التواصل والقيادة الفعالة", "إعداد التقارير والعروض التقديمية", "تطبيقات عملية ودراسات حالة", "التقييم والاختبار النهائي"],
