@@ -1,53 +1,72 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { useStudentAuth } from "@/contexts/StudentAuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { LogIn, Loader2, CheckCircle2 } from "lucide-react";
 
 interface CourseRegistrationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  courseId?: string;
   courseTitle: string;
 }
 
-const CourseRegistrationDialog = ({ open, onOpenChange, courseTitle }: CourseRegistrationDialogProps) => {
+const CourseRegistrationDialog = ({ open, onOpenChange, courseId, courseTitle }: CourseRegistrationDialogProps) => {
   const { toast } = useToast();
+  const { user, loading: authLoading } = useStudentAuth();
   const [loading, setLoading] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "", email: "", nationalId: "" });
+  const [profile, setProfile] = useState<{ full_name: string; phone: string } | null>(null);
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!open || !user) {
+      setProfile(null);
+      setAlreadyRegistered(false);
+      return;
+    }
+    (async () => {
+      const { data: p } = await supabase
+        .from("profiles")
+        .select("full_name, phone")
+        .eq("user_id", user.id)
+        .maybeSingle();
+      setProfile(p);
+      if (courseId) {
+        const { data: existing } = await supabase
+          .from("course_interests")
+          .select("id")
+          .eq("user_id", user.id)
+          .eq("course_id", courseId)
+          .maybeSingle();
+        setAlreadyRegistered(!!existing);
+      }
+    })();
+  }, [open, user, courseId]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!form.name.trim() || !form.phone.trim() || !form.email.trim() || !form.nationalId.trim()) {
-      toast({ title: "خطأ", description: "يرجى تعبئة جميع الحقول", variant: "destructive" });
-      return;
-    }
-
-    if (!/^[0-9]{10}$/.test(form.phone)) {
-      toast({ title: "خطأ", description: "يرجى إدخال رقم جوال صحيح (10 أرقام)", variant: "destructive" });
-      return;
-    }
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
-      toast({ title: "خطأ", description: "يرجى إدخال بريد إلكتروني صحيح", variant: "destructive" });
-      return;
-    }
-
-    if (!/^[0-9]{10}$/.test(form.nationalId)) {
-      toast({ title: "خطأ", description: "يرجى إدخال رقم هوية صحيح (10 أرقام)", variant: "destructive" });
-      return;
-    }
-
+    if (!user || !profile || !courseId) return;
     setLoading(true);
-
-    const message = `مرحباً، أود التسجيل في دورة: ${courseTitle}%0Aالاسم: ${encodeURIComponent(form.name)}%0Aالجوال: ${form.phone}%0Aالبريد: ${encodeURIComponent(form.email)}%0Aرقم الهوية: ${form.nationalId}`;
-    window.open(`https://wa.me/966559469814?text=${message}`, "_blank");
-
-    toast({ title: "تم الإرسال", description: "تم إرسال طلب التسجيل بنجاح عبر الواتساب" });
-    setForm({ name: "", phone: "", email: "", nationalId: "" });
+    const { error } = await supabase.from("course_interests").insert({
+      user_id: user.id,
+      course_id: courseId,
+      full_name: profile.full_name,
+      phone: profile.phone,
+      status: "new",
+    });
     setLoading(false);
-    onOpenChange(false);
+    if (error) {
+      toast({ title: "خطأ", description: error.message, variant: "destructive" });
+      return;
+    }
+    toast({ title: "تم التسجيل", description: "سيتم التواصل معكِ قريباً" });
+    setAlreadyRegistered(true);
+    setTimeout(() => onOpenChange(false), 1500);
   };
 
   return (
@@ -57,55 +76,73 @@ const CourseRegistrationDialog = ({ open, onOpenChange, courseTitle }: CourseReg
           <DialogTitle className="text-right text-xl">التسجيل في الدورة</DialogTitle>
           <p className="text-sm text-muted-foreground text-right mt-1">{courseTitle}</p>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 mt-2">
-          <div className="space-y-2">
-            <Label htmlFor="name">الاسم الكامل</Label>
-            <Input
-              id="name"
-              placeholder="أدخل اسمك الكامل"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
+
+        {authLoading ? (
+          <div className="py-10 flex justify-center">
+            <Loader2 className="w-6 h-6 animate-spin text-primary" />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="phone">رقم الجوال</Label>
-            <Input
-              id="phone"
-              type="tel"
-              placeholder="05XXXXXXXX"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              dir="ltr"
-              className="text-right"
-            />
+        ) : !user ? (
+          <div className="py-6 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-primary-light flex items-center justify-center mx-auto mb-4">
+              <LogIn className="w-7 h-7 text-primary" />
+            </div>
+            <h3 className="font-bold text-card-foreground mb-2">سجلي دخولك أولاً</h3>
+            <p className="text-sm text-muted-foreground mb-5">
+              للتسجيل في الدورات يجب إنشاء حساب أو تسجيل الدخول
+            </p>
+            <div className="flex gap-2">
+              <Link
+                to="/student/login"
+                onClick={() => onOpenChange(false)}
+                className="flex-1 gradient-primary text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity"
+              >
+                تسجيل دخول
+              </Link>
+              <Link
+                to="/student/register"
+                onClick={() => onOpenChange(false)}
+                className="flex-1 border border-border text-foreground font-bold py-3 rounded-xl text-sm hover:bg-muted transition-colors"
+              >
+                إنشاء حساب
+              </Link>
+            </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="email">البريد الإلكتروني</Label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="example@email.com"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              dir="ltr"
-              className="text-right"
-            />
+        ) : alreadyRegistered ? (
+          <div className="py-8 text-center">
+            <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+              <CheckCircle2 className="w-7 h-7 text-green-600" />
+            </div>
+            <h3 className="font-bold text-card-foreground mb-2">سجلتِ في هذه الدورة بالفعل</h3>
+            <p className="text-sm text-muted-foreground mb-5">سيتم التواصل معكِ قريباً</p>
+            <Link
+              to="/student/dashboard"
+              onClick={() => onOpenChange(false)}
+              className="inline-block gradient-primary text-white font-bold px-6 py-2.5 rounded-xl text-sm hover:opacity-90 transition-opacity"
+            >
+              لوحة الطالبة
+            </Link>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="nationalId">رقم الهوية</Label>
-            <Input
-              id="nationalId"
-              placeholder="أدخل رقم الهوية (10 أرقام)"
-              value={form.nationalId}
-              onChange={(e) => setForm({ ...form, nationalId: e.target.value })}
-              dir="ltr"
-              className="text-right"
-            />
-          </div>
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "جاري الإرسال..." : "إرسال طلب التسجيل"}
-          </Button>
-        </form>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+            <div className="space-y-2">
+              <Label>الاسم الكامل</Label>
+              <Input value={profile?.full_name || ""} disabled />
+            </div>
+            <div className="space-y-2">
+              <Label>رقم الجوال</Label>
+              <Input value={profile?.phone || ""} disabled dir="ltr" className="text-right" />
+            </div>
+            <p className="text-xs text-muted-foreground">
+              لتعديل بياناتك ادخلي{" "}
+              <Link to="/student/dashboard" onClick={() => onOpenChange(false)} className="text-primary font-semibold hover:underline">
+                لوحة الطالبة
+              </Link>
+            </p>
+            <Button type="submit" className="w-full" disabled={loading || !profile}>
+              {loading ? "جاري التسجيل..." : "تأكيد التسجيل"}
+            </Button>
+          </form>
+        )}
       </DialogContent>
     </Dialog>
   );
