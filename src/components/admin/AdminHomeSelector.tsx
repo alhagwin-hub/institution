@@ -96,12 +96,23 @@ const AdminHomeSelector = () => {
   });
 
   const reorderMut = useMutation({
-    mutationFn: async ({ id, sort_order }: { id: string; sort_order: number }) => {
-      const { error } = await supabase
-        .from("home_selector_items")
-        .update({ sort_order })
-        .eq("id", id);
-      if (error) throw error;
+    mutationFn: async (ordered: SelectorItem[]) => {
+      // Two-phase update to avoid any unique/transient conflicts:
+      // 1) push all to negative temp values, 2) set final 1..N order
+      for (let i = 0; i < ordered.length; i++) {
+        const { error } = await supabase
+          .from("home_selector_items")
+          .update({ sort_order: -(i + 1) })
+          .eq("id", ordered[i].id);
+        if (error) throw error;
+      }
+      for (let i = 0; i < ordered.length; i++) {
+        const { error } = await supabase
+          .from("home_selector_items")
+          .update({ sort_order: i + 1 })
+          .eq("id", ordered[i].id);
+        if (error) throw error;
+      }
     },
     onSuccess: invalidate,
     onError: (e: Error) => toast.error(e.message),
@@ -144,11 +155,11 @@ const AdminHomeSelector = () => {
 
   const move = (idx: number, dir: -1 | 1) => {
     if (!items) return;
-    const target = items[idx + dir];
-    const current = items[idx];
-    if (!target || !current) return;
-    reorderMut.mutate({ id: current.id, sort_order: target.sort_order });
-    reorderMut.mutate({ id: target.id, sort_order: current.sort_order });
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= items.length) return;
+    const next = [...items];
+    [next[idx], next[newIdx]] = [next[newIdx], next[idx]];
+    reorderMut.mutate(next);
   };
 
   return (
