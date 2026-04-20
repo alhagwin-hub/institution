@@ -77,10 +77,10 @@ const StudentRegister = () => {
               <GraduationCap className="w-7 h-7 text-white" />
             </div>
             <h1 className="text-xl font-black text-center text-card-foreground mb-1">
-              إنشاء حساب طالب/ـة
+              طالب جديد أو زائر
             </h1>
             <p className="text-muted-foreground text-xs text-center mb-6">
-              سجّل/ـي للوصول لحسابك واستكشاف الدورات
+              أنشئ حسابك للوصول لحسابك واستكشاف الدورات
             </p>
             <form onSubmit={handleSubmit} className="space-y-3">
               <input
