@@ -86,7 +86,7 @@ const Index = () => {
       </ShaderHero>
 
       {/* Services */}
-      <section className="py-20 bg-background">
+      <section className="py-20">
         <div className="container">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-14">
             <span className="text-primary text-sm font-semibold tracking-wide">خدماتنا</span>
