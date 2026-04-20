@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 type Interest = {
   id: string;
+  user_id: string;
   full_name: string;
   phone: string;
   status: string;
@@ -13,6 +14,19 @@ type Interest = {
   created_at: string;
   course_id: string;
   courses: { title: string; image_url: string | null } | null;
+};
+
+const USER_TYPE_LABEL: Record<string, string> = {
+  visitor_male: "زائر",
+  visitor_female: "زائرة",
+  student_male: "طالب",
+  student_female: "طالبة",
+};
+
+const userTypeLabel = (gender: string | null, type: string | null) => {
+  if (!type) return null;
+  const key = `${type}_${gender || "male"}`;
+  return USER_TYPE_LABEL[key] || (type === "student" ? "طالب/ـة" : "زائر/ـة");
 };
 
 const STATUSES = ["new", "contacted", "enrolled", "cancelled"] as const;
@@ -44,6 +58,22 @@ const AdminCourseInterests = () => {
       return data as Interest[];
     },
   });
+
+  const userIds = Array.from(new Set((items || []).map((i) => i.user_id))).filter(Boolean);
+  const { data: profiles } = useQuery({
+    queryKey: ["admin-interest-profiles", userIds.join(",")],
+    queryFn: async () => {
+      if (userIds.length === 0) return [];
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("user_id, gender, user_type")
+        .in("user_id", userIds);
+      if (error) throw error;
+      return data;
+    },
+    enabled: userIds.length > 0,
+  });
+  const profileByUser = new Map((profiles || []).map((p: any) => [p.user_id, p]));
 
   const updateStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
