@@ -162,8 +162,8 @@ const StudentDashboard = () => {
               <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                 <BookOpen className="w-6 h-6 text-white" />
               </div>
-              <h3 className="font-bold text-card-foreground mb-1">تصفحي الدورات</h3>
-              <p className="text-xs text-muted-foreground">سجلي اهتمامك بأي دورة تناسبك</p>
+              <h3 className="font-bold text-card-foreground mb-1">{t.browseTitle}</h3>
+              <p className="text-xs text-muted-foreground">{t.browseDesc}</p>
             </Link>
             <Link
               to="/student/testimonial"
@@ -172,8 +172,8 @@ const StudentDashboard = () => {
               <div className="w-12 h-12 rounded-xl bg-accent flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                 <MessageSquarePlus className="w-6 h-6 text-white" />
               </div>
-              <h3 className="font-bold text-card-foreground mb-1">أضيفي رأيك</h3>
-              <p className="text-xs text-muted-foreground">شاركي تجربتك مع المعهد بتقييم وتعليق</p>
+              <h3 className="font-bold text-card-foreground mb-1">{t.addReviewTitle}</h3>
+              <p className="text-xs text-muted-foreground">{t.addReviewDesc}</p>
             </Link>
           </div>
 
