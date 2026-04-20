@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles } from "lucide-react";
+import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon } from "lucide-react";
 import { isAdminAuthed, adminLogout } from "@/lib/adminAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminCourses from "@/components/admin/AdminCourses";
 import AdminCategories from "@/components/admin/AdminCategories";
 import AdminSettings from "@/components/admin/AdminSettings";
 import AdminHomeSelector from "@/components/admin/AdminHomeSelector";
+import AdminAboutImages from "@/components/admin/AdminAboutImages";
 import { toast } from "sonner";
 
 const AdminDashboard = () => {
@@ -58,7 +59,7 @@ const AdminDashboard = () => {
 
       <main className="container py-8">
         <Tabs defaultValue="courses" className="w-full">
-          <TabsList className="mb-6 grid w-full grid-cols-4 max-w-2xl">
+          <TabsList className="mb-6 grid w-full grid-cols-5 max-w-3xl">
             <TabsTrigger value="courses" className="gap-2">
               <BookOpen className="w-4 h-4" />
               <span className="hidden sm:inline">الدورات</span>
@@ -70,6 +71,10 @@ const AdminDashboard = () => {
             <TabsTrigger value="home_selector" className="gap-2">
               <Sparkles className="w-4 h-4" />
               <span className="hidden sm:inline">المحدد التفاعلي</span>
+            </TabsTrigger>
+            <TabsTrigger value="about_images" className="gap-2">
+              <ImageIcon className="w-4 h-4" />
+              <span className="hidden sm:inline">صور من نحن</span>
             </TabsTrigger>
             <TabsTrigger value="settings" className="gap-2">
               <SettingsIcon className="w-4 h-4" />
@@ -85,6 +90,9 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="home_selector">
             <AdminHomeSelector />
+          </TabsContent>
+          <TabsContent value="about_images">
+            <AdminAboutImages />
           </TabsContent>
           <TabsContent value="settings">
             <AdminSettings />

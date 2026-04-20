@@ -110,7 +110,6 @@ export function VerticalImageStack({ images = defaultImages }: { images?: StackI
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 ring-1 ring-foreground/5 rounded-3xl pointer-events-none" />
-                <div className="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-background/80 to-transparent pointer-events-none" />
               </div>
             </motion.div>
           );
