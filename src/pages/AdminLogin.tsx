@@ -30,10 +30,10 @@ const AdminLogin = () => {
 
   return (
     <PageTransition>
-      <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-background overflow-hidden">
+      <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-background overflow-hidden" dir="ltr">
         {/* Left: animated characters */}
         <div className="hidden lg:flex relative items-end justify-center bg-gradient-to-br from-muted/40 via-background to-muted/30 overflow-hidden">
-          <div className="absolute top-8 right-8 flex items-center gap-2">
+          <div className="absolute top-8 left-8 flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center">
               <Lock className="w-5 h-5 text-white" />
             </div>
@@ -47,13 +47,13 @@ const AdminLogin = () => {
           />
 
           {/* Decorative dots */}
-          <div className="absolute top-1/4 left-12 w-3 h-3 rounded-full bg-primary/40" />
-          <div className="absolute top-1/3 right-16 w-2 h-2 rounded-full bg-foreground/20" />
-          <div className="absolute bottom-1/3 left-20 w-2 h-2 rounded-full bg-foreground/20" />
+          <div className="absolute top-1/4 right-12 w-3 h-3 rounded-full bg-primary/40" />
+          <div className="absolute top-1/3 left-16 w-2 h-2 rounded-full bg-foreground/20" />
+          <div className="absolute bottom-1/3 right-20 w-2 h-2 rounded-full bg-foreground/20" />
         </div>
 
         {/* Right: login form */}
-        <div className="flex items-center justify-center p-6 lg:p-12">
+        <div className="flex items-center justify-center p-6 lg:p-12" dir="rtl">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
