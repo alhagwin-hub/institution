@@ -1,17 +1,24 @@
-// Client-side admin gate. Note: this is NOT secure server-side.
-// Anyone with browser dev tools can bypass it. Use a real auth system for production.
-const ADMIN_PASSWORD = "119237@";
-const STORAGE_KEY = "bbf_admin_authed";
+import { supabase } from "@/integrations/supabase/client";
 
-export const checkAdminPassword = (password: string): boolean => {
-  if (password === ADMIN_PASSWORD) {
-    sessionStorage.setItem(STORAGE_KEY, "1");
-    return true;
-  }
-  return false;
+/**
+ * Server-side admin check using the user_roles table.
+ * Returns true only if the currently signed-in user has the 'admin' role.
+ */
+export const isCurrentUserAdmin = async (): Promise<boolean> => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return false;
+
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", user.id)
+    .eq("role", "admin")
+    .maybeSingle();
+
+  if (error) return false;
+  return !!data;
 };
 
-export const isAdminAuthed = (): boolean =>
-  sessionStorage.getItem(STORAGE_KEY) === "1";
-
-export const adminLogout = () => sessionStorage.removeItem(STORAGE_KEY);
+export const adminLogout = async () => {
+  await supabase.auth.signOut();
+};

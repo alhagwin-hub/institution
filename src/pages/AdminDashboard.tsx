@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList } from "lucide-react";
-import { isAdminAuthed, adminLogout } from "@/lib/adminAuth";
+import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList, Loader2 } from "lucide-react";
+import { isCurrentUserAdmin, adminLogout } from "@/lib/adminAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminCourses from "@/components/admin/AdminCourses";
 import AdminCategories from "@/components/admin/AdminCategories";
@@ -11,26 +11,53 @@ import AdminAboutImages from "@/components/admin/AdminAboutImages";
 import AdminTestimonials from "@/components/admin/AdminTestimonials";
 import AdminCourseInterests from "@/components/admin/AdminCourseInterests";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    if (!isAdminAuthed()) {
-      navigate("/admin-login", { replace: true });
-    } else {
-      setReady(true);
-    }
+    let mounted = true;
+
+    const verify = async () => {
+      const ok = await isCurrentUserAdmin();
+      if (!mounted) return;
+      if (!ok) {
+        navigate("/admin-login", { replace: true });
+      } else {
+        setReady(true);
+      }
+    };
+
+    verify();
+
+    // Re-verify on auth state changes (logout, token refresh, etc.)
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        navigate("/admin-login", { replace: true });
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, [navigate]);
 
-  const handleLogout = () => {
-    adminLogout();
+  const handleLogout = async () => {
+    await adminLogout();
     toast.success("تم تسجيل الخروج");
     navigate("/", { replace: true });
   };
 
-  if (!ready) return null;
+  if (!ready) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-muted/30">

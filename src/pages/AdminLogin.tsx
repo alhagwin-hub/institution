@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Lock, Home, Eye, EyeOff } from "lucide-react";
 import { motion } from "framer-motion";
-import { checkAdminPassword } from "@/lib/adminAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { isCurrentUserAdmin } from "@/lib/adminAuth";
 import { toast } from "sonner";
 import PageTransition from "@/components/PageTransition";
 import { AnimatedCharacters } from "@/components/ui/animated-characters-login";
 
 const AdminLogin = () => {
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
@@ -17,14 +19,29 @@ const AdminLogin = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    await new Promise((r) => setTimeout(r, 250));
-    if (checkAdminPassword(password)) {
-      toast.success("تم تسجيل الدخول بنجاح");
-      navigate("/admin");
-    } else {
-      toast.error("كلمة السر غير صحيحة");
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      toast.error("بيانات الدخول غير صحيحة");
       setPassword("");
+      setIsLoading(false);
+      return;
     }
+
+    const isAdmin = await isCurrentUserAdmin();
+    if (!isAdmin) {
+      await supabase.auth.signOut();
+      toast.error("هذا الحساب لا يملك صلاحيات الإدارة");
+      setIsLoading(false);
+      return;
+    }
+
+    toast.success("تم تسجيل الدخول بنجاح");
+    navigate("/admin");
     setIsLoading(false);
   };
 
@@ -46,7 +63,6 @@ const AdminLogin = () => {
             passwordLength={password.length}
           />
 
-          {/* Decorative dots */}
           <div className="absolute top-1/4 right-12 w-3 h-3 rounded-full bg-primary/40" />
           <div className="absolute top-1/3 left-16 w-2 h-2 rounded-full bg-foreground/20" />
           <div className="absolute bottom-1/3 right-20 w-2 h-2 rounded-full bg-foreground/20" />
@@ -59,7 +75,6 @@ const AdminLogin = () => {
             animate={{ opacity: 1, y: 0 }}
             className="w-full max-w-sm"
           >
-            {/* Mobile logo */}
             <div className="lg:hidden flex items-center gap-2 justify-center mb-8">
               <div className="w-11 h-11 rounded-2xl gradient-primary flex items-center justify-center">
                 <Lock className="w-6 h-6 text-white" />
@@ -72,11 +87,27 @@ const AdminLogin = () => {
                 مرحباً بعودتك
               </h1>
               <p className="text-sm text-muted-foreground">
-                أدخل كلمة السر للوصول للوحة التحكم
+                أدخل بيانات الإدارة للوصول للوحة التحكم
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
+              <div>
+                <label className="text-xs font-semibold text-foreground block mb-2">
+                  البريد الإلكتروني
+                </label>
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@example.com"
+                  required
+                  autoComplete="email"
+                  className="w-full h-12 px-4 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  dir="ltr"
+                />
+              </div>
+
               <div>
                 <label className="text-xs font-semibold text-foreground block mb-2">
                   كلمة السر
@@ -89,9 +120,10 @@ const AdminLogin = () => {
                     onFocus={() => setIsTyping(true)}
                     onBlur={() => setIsTyping(false)}
                     placeholder="••••••••"
-                    autoFocus
-                    autoComplete="off"
+                    required
+                    autoComplete="current-password"
                     className="w-full h-12 px-4 pl-11 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    dir="ltr"
                   />
                   <button
                     type="button"
@@ -105,7 +137,7 @@ const AdminLogin = () => {
 
               <button
                 type="submit"
-                disabled={isLoading || !password}
+                disabled={isLoading || !password || !email}
                 className="w-full gradient-primary text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {isLoading ? "جاري الدخول..." : "دخول"}
