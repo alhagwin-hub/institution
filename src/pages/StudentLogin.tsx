@@ -80,6 +80,14 @@ const StudentLogin = () => {
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                 دخول
               </button>
+              <div className="text-center">
+                <Link
+                  to="/student/forgot-password"
+                  className="text-xs text-primary font-semibold hover:underline"
+                >
+                  نسيت كلمة السر؟
+                </Link>
+              </div>
             </form>
             <p className="mt-5 text-center text-xs text-muted-foreground">
               طالب جديد أو زائر؟{" "}
