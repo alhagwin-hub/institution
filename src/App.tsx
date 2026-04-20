@@ -26,6 +26,7 @@ import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
 import Terms from "./pages/Terms.tsx";
 import WhatsAppButton from "./components/WhatsAppButton.tsx";
 import InstallAppBanner from "./components/InstallAppBanner.tsx";
+import GeometricBackground from "./components/ui/geometric-background.tsx";
 
 const queryClient = new QueryClient();
 
@@ -65,6 +66,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <StudentAuthProvider>
+            <GeometricBackground />
             <AnimatedRoutes />
             <WhatsAppButton />
             <InstallAppBanner />

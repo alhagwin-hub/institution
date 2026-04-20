@@ -76,7 +76,8 @@
   }
 
   body {
-    @apply bg-background text-foreground font-body antialiased;
+    @apply text-foreground font-body antialiased;
+    background: transparent;
     min-height: 100vh;
   }
 
