@@ -52,44 +52,44 @@ const AboutPage = () => {
         </ShaderHero>
 
         <div className="container py-16 flex-1">
-          {/* About text + stats (full width) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="max-w-3xl mx-auto text-center mb-14"
-          >
-            <h2 className="text-2xl md:text-3xl font-black text-foreground mb-5">معهد بناء المستقبل المشرق</h2>
-            <p className="text-muted-foreground leading-relaxed mb-4 text-sm">
-              معهد تدريبي معتمد من المؤسسة العامة للتدريب التقني والمهني، نسعى إلى تأهيل الكوادر الوطنية بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل.
-            </p>
-            <p className="text-muted-foreground leading-relaxed text-sm mb-8">
-              نقدم مجموعة متكاملة من البرامج التدريبية المعتمدة تشمل الدبلومات، دورات اللغة الإنجليزية، برامج الأطفال، الحاسب الآلي، الشهادات الاحترافية، والبرامج الإدارية.
-            </p>
-            <div className="flex items-center justify-center gap-12">
-              {[
-                { value: "+1000", label: "متدرب" },
-                { value: "+30", label: "دورة تدريبية" },
-              ].map((s, i) => (
-                <div key={i} className="text-center">
-                  <p className="text-4xl font-black text-gradient">{s.value}</p>
-                  <p className="text-muted-foreground mt-1 text-sm">{s.label}</p>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* Vertical image stack BELOW the about section */}
-          {stackImages && stackImages.length > 0 && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center mb-16">
+            {/* Left: text + stats */}
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="mb-16"
+              className="order-2 lg:order-1 text-center lg:text-right"
             >
-              <VerticalImageStack images={stackImages} />
+              <h2 className="text-2xl md:text-3xl font-black text-foreground mb-5">معهد بناء المستقبل المشرق</h2>
+              <p className="text-muted-foreground leading-relaxed mb-4 text-sm">
+                معهد تدريبي معتمد من المؤسسة العامة للتدريب التقني والمهني، نسعى إلى تأهيل الكوادر الوطنية بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل.
+              </p>
+              <p className="text-muted-foreground leading-relaxed text-sm mb-8">
+                نقدم مجموعة متكاملة من البرامج التدريبية المعتمدة تشمل الدبلومات، دورات اللغة الإنجليزية، برامج الأطفال، الحاسب الآلي، الشهادات الاحترافية، والبرامج الإدارية.
+              </p>
+              <div className="flex items-center justify-center lg:justify-start gap-12">
+                {[
+                  { value: "+1000", label: "متدرب" },
+                  { value: "+30", label: "دورة تدريبية" },
+                ].map((s, i) => (
+                  <div key={i} className="text-center">
+                    <p className="text-4xl font-black text-gradient">{s.value}</p>
+                    <p className="text-muted-foreground mt-1 text-sm">{s.label}</p>
+                  </div>
+                ))}
+              </div>
             </motion.div>
-          )}
+
+            {/* Right: vertical image stack */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="order-1 lg:order-2"
+            >
+              <VerticalImageStack images={stackImages && stackImages.length > 0 ? stackImages : undefined} />
+            </motion.div>
+          </div>
 
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-10">
             <span className="text-primary text-sm font-semibold">مميزاتنا</span>
