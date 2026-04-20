@@ -172,7 +172,7 @@ const ShaderHero: React.FC<ShaderHeroProps> = ({ children, className = "", minHe
         alt=""
         aria-hidden="true"
         loading="lazy"
-        className="absolute inset-0 w-full h-full object-cover opacity-60 md:opacity-70 pointer-events-none select-none z-[5]"
+        className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none select-none z-[5]"
       />
       <div className={`relative z-10 container ${contentPaddingClass}`}>{children}</div>
     </section>
