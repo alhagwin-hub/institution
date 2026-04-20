@@ -1,8 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Users, Search, Phone, BookOpen } from "lucide-react";
+import { Loader2, Users, Search, Phone, BookOpen, Trash2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface ProfileRow {
   id: string;
@@ -21,6 +33,21 @@ const AdminUsers = () => {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<"all" | "student" | "visitor">("all");
   const [search, setSearch] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDelete = async (userId: string, name: string) => {
+    setDeletingId(userId);
+    const { error } = await supabase.functions.invoke("delete-user", {
+      body: { user_id: userId },
+    });
+    setDeletingId(null);
+    if (error) {
+      toast.error("فشل حذف المستخدم");
+      return;
+    }
+    toast.success(`تم حذف ${name}`);
+    setProfiles((prev) => prev.filter((p) => p.user_id !== userId));
+  };
 
   const load = async () => {
     setLoading(true);
@@ -150,8 +177,42 @@ const AdminUsers = () => {
                       )}
                     </div>
                   </div>
-                  <div className="text-[10px] text-muted-foreground sm:text-left">
-                    {new Date(p.created_at).toLocaleDateString("ar-SA")}
+                  <div className="flex items-center gap-3 sm:flex-col sm:items-end">
+                    <div className="text-[10px] text-muted-foreground">
+                      {new Date(p.created_at).toLocaleDateString("ar-SA")}
+                    </div>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <button
+                          disabled={deletingId === p.user_id}
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg text-destructive border border-destructive/30 hover:bg-destructive/10 transition-colors disabled:opacity-50"
+                        >
+                          {deletingId === p.user_id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-3.5 h-3.5" />
+                          )}
+                          حذف
+                        </button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent dir="rtl">
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>تأكيد حذف المستخدم</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            سيتم حذف <span className="font-bold text-foreground">{p.full_name}</span> نهائياً مع كل بياناته (الاهتمامات والآراء). يستطيع التسجيل من جديد بنفس البريد لاحقاً.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter className="gap-2">
+                          <AlertDialogCancel>إلغاء</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDelete(p.user_id, p.full_name)}
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          >
+                            حذف نهائي
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </div>
               );
