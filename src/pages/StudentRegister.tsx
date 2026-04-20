@@ -28,12 +28,13 @@ const StudentRegister = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [gender, setGender] = useState<"male" | "female" | "">("");
+  const [userType, setUserType] = useState<"visitor" | "student" | "">("");
   const [courseId, setCourseId] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = schema.safeParse({ fullName, phone, email, password, gender, courseId });
+    const parsed = schema.safeParse({ fullName, phone, email, password, gender, userType, courseId });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
       return;
@@ -49,6 +50,7 @@ const StudentRegister = () => {
           full_name: parsed.data.fullName,
           phone: parsed.data.phone,
           gender: parsed.data.gender,
+          user_type: parsed.data.userType,
           enrolled_course_id: parsed.data.courseId,
           enrolled_course_title: selectedCourse?.title ?? "",
         },
