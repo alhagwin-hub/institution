@@ -60,12 +60,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    if (user_id === user.id) {
-      return new Response(JSON.stringify({ error: "Cannot delete your own admin account" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    // Note: admins are allowed to delete their own account if they choose to.
 
     // Cleanup related data first (RLS bypassed by service role)
     await admin.from("course_interests").delete().eq("user_id", user_id);
