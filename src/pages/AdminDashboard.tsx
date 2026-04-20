@@ -78,6 +78,14 @@ const AdminDashboard = () => {
               <ImageIcon className="w-4 h-4" />
               <span>صور من نحن</span>
             </TabsTrigger>
+            <TabsTrigger value="testimonials" className="gap-2 flex-1 min-w-[120px]">
+              <MessageSquare className="w-4 h-4" />
+              <span>الآراء</span>
+            </TabsTrigger>
+            <TabsTrigger value="interests" className="gap-2 flex-1 min-w-[140px]">
+              <ClipboardList className="w-4 h-4" />
+              <span>طلبات الدورات</span>
+            </TabsTrigger>
             <TabsTrigger value="settings" className="gap-2 flex-1 min-w-[110px]">
               <SettingsIcon className="w-4 h-4" />
               <span>الإعدادات</span>
@@ -95,6 +103,12 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="about_images">
             <AdminAboutImages />
+          </TabsContent>
+          <TabsContent value="testimonials">
+            <AdminTestimonials />
+          </TabsContent>
+          <TabsContent value="interests">
+            <AdminCourseInterests />
           </TabsContent>
           <TabsContent value="settings">
             <AdminSettings />

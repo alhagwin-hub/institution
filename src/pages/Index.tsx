@@ -8,6 +8,8 @@ import PageTransition, { staggerContainer, fadeUp, scaleIn } from "@/components/
 import ShaderHero from "@/components/ui/animated-shader-hero";
 import InteractiveCoursesSelector from "@/components/ui/interactive-courses-selector";
 import { useCategories, useCourses, useSiteSettings } from "@/hooks/useCoursesData";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const services = [
   { icon: GraduationCap, title: "الدبلومات وبرامج التأهيل", desc: "برامج دبلوم معتمدة في مختلف التخصصات لتأهيلك لسوق العمل" },
