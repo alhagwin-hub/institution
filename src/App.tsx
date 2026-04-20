@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
+import { HelmetProvider } from "react-helmet-async";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -21,6 +22,8 @@ import StudentThanks from "./pages/StudentThanks.tsx";
 import AddTestimonial from "./pages/AddTestimonial.tsx";
 import StudentForgotPassword from "./pages/StudentForgotPassword.tsx";
 import StudentResetPassword from "./pages/StudentResetPassword.tsx";
+import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
+import Terms from "./pages/Terms.tsx";
 import WhatsAppButton from "./components/WhatsAppButton.tsx";
 import InstallAppBanner from "./components/InstallAppBanner.tsx";
 
@@ -46,6 +49,8 @@ const AnimatedRoutes = () => {
         <Route path="/student/testimonial" element={<AddTestimonial />} />
         <Route path="/student/forgot-password" element={<StudentForgotPassword />} />
         <Route path="/student/reset-password" element={<StudentResetPassword />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AnimatePresence>
@@ -53,19 +58,21 @@ const AnimatedRoutes = () => {
 };
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <StudentAuthProvider>
-          <AnimatedRoutes />
-          <WhatsAppButton />
-          <InstallAppBanner />
-        </StudentAuthProvider>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+  <HelmetProvider>
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <StudentAuthProvider>
+            <AnimatedRoutes />
+            <WhatsAppButton />
+            <InstallAppBanner />
+          </StudentAuthProvider>
+        </BrowserRouter>
+      </TooltipProvider>
+    </QueryClientProvider>
+  </HelmetProvider>
 );
 
 export default App;
