@@ -11,6 +11,7 @@ type Testimonial = {
   comment: string;
   status: string;
   created_at: string;
+  course_title: string | null;
 };
 
 const AdminTestimonials = () => {
@@ -109,6 +110,9 @@ const AdminTestimonials = () => {
               <div className="flex items-start justify-between mb-2">
                 <div>
                   <p className="font-bold text-sm text-card-foreground">{t.full_name}</p>
+                  {t.course_title && (
+                    <p className="text-[11px] text-primary font-semibold mt-0.5">{t.course_title}</p>
+                  )}
                   <div className="flex gap-0.5 mt-1">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Star
