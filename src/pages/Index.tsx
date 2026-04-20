@@ -18,11 +18,6 @@ const services = [
   { icon: Briefcase, title: "التطوير الإداري", desc: "برامج تطوير المهارات الإدارية والقيادية للموظفين" },
 ];
 
-const stats = [
-  { value: "+1000", label: "متدرب ومتدربة" },
-  { value: "+30", label: "دورة تدريبية" },
-  { value: "+15", label: "مدرب معتمد" },
-];
 
 const Index = () => {
   const { data: courses = [] } = useCourses();
@@ -41,8 +36,7 @@ const Index = () => {
       return data ?? [];
     },
   });
-  const featuredCourses = courses.slice(0, 4);
-  const catNameById = new Map(categories.map((c) => [c.id, c.name]));
+  void courses; void categories;
   const siteName = settings.site_name || "معهد بناء المستقبل المشرق";
   const siteTagline = settings.site_tagline || "استثمر في مستقبلك";
 
