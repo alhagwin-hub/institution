@@ -166,14 +166,6 @@ const ShaderHero: React.FC<ShaderHeroProps> = ({ children, className = "", minHe
         background: "radial-gradient(ellipse at center, transparent 40%, hsl(220,40%,8%) 100%)",
         opacity: 0.5,
       }} />
-      {/* شعار المعهد يغطّي كامل أبعاد الهيرو */}
-      <img
-        src="/logo.png"
-        alt=""
-        aria-hidden="true"
-        loading="lazy"
-        className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none select-none z-[5]"
-      />
       <div className={`relative z-10 container ${contentPaddingClass}`}>{children}</div>
     </section>
   );
