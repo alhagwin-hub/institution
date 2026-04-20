@@ -15,8 +15,9 @@ const schema = z.object({
   phone: z.string().trim().regex(/^[0-9+\-\s]{8,20}$/, "رقم جوال غير صحيح"),
   email: z.string().trim().email("بريد إلكتروني غير صحيح").max(255),
   password: z.string().min(6, "كلمة السر 6 أحرف على الأقل").max(72),
-  gender: z.union([z.literal("male"), z.literal("female")], { message: "اختاري الجنس" }),
-  courseId: z.string().min(1, "اختاري الدورة أو الدبلوم"),
+  gender: z.union([z.literal("male"), z.literal("female")], { message: "اختر/ـي الجنس" }),
+  userType: z.union([z.literal("visitor"), z.literal("student")], { message: "اختر/ـي النوع" }),
+  courseId: z.string().min(1, "اختر/ـي الدورة أو الدبلوم"),
 });
 
 const StudentRegister = () => {
@@ -27,12 +28,13 @@ const StudentRegister = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [gender, setGender] = useState<"male" | "female" | "">("");
+  const [userType, setUserType] = useState<"visitor" | "student" | "">("");
   const [courseId, setCourseId] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = schema.safeParse({ fullName, phone, email, password, gender, courseId });
+    const parsed = schema.safeParse({ fullName, phone, email, password, gender, userType, courseId });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
       return;
@@ -48,6 +50,7 @@ const StudentRegister = () => {
           full_name: parsed.data.fullName,
           phone: parsed.data.phone,
           gender: parsed.data.gender,
+          user_type: parsed.data.userType,
           enrolled_course_id: parsed.data.courseId,
           enrolled_course_title: selectedCourse?.title ?? "",
         },
@@ -144,7 +147,31 @@ const StudentRegister = () => {
                       {g.label}
                     </button>
                   ))}
+              </div>
+
+              {/* User Type */}
+              <div>
+                <label className="text-xs font-semibold text-foreground block mb-2">النوع</label>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    { v: "visitor", label: "زائر/ـة" },
+                    { v: "student", label: "طالب/ـة" },
+                  ].map((t) => (
+                    <button
+                      key={t.v}
+                      type="button"
+                      onClick={() => setUserType(t.v as "visitor" | "student")}
+                      className={`py-2.5 rounded-xl text-sm font-semibold border transition-colors ${
+                        userType === t.v
+                          ? "gradient-primary text-white border-transparent"
+                          : "border-border text-foreground hover:bg-muted"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
                 </div>
+              </div>
               </div>
 
               {/* Course / Diploma */}

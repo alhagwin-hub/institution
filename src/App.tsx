@@ -19,6 +19,8 @@ import StudentRegister from "./pages/StudentRegister.tsx";
 import StudentDashboard from "./pages/StudentDashboard.tsx";
 import StudentThanks from "./pages/StudentThanks.tsx";
 import AddTestimonial from "./pages/AddTestimonial.tsx";
+import StudentForgotPassword from "./pages/StudentForgotPassword.tsx";
+import StudentResetPassword from "./pages/StudentResetPassword.tsx";
 import WhatsAppButton from "./components/WhatsAppButton.tsx";
 
 const queryClient = new QueryClient();
@@ -41,6 +43,8 @@ const AnimatedRoutes = () => {
         <Route path="/student/dashboard" element={<StudentDashboard />} />
         <Route path="/student/thanks" element={<StudentThanks />} />
         <Route path="/student/testimonial" element={<AddTestimonial />} />
+        <Route path="/student/forgot-password" element={<StudentForgotPassword />} />
+        <Route path="/student/reset-password" element={<StudentResetPassword />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AnimatePresence>

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 type Interest = {
   id: string;
+  user_id: string;
   full_name: string;
   phone: string;
   status: string;
@@ -13,6 +14,19 @@ type Interest = {
   created_at: string;
   course_id: string;
   courses: { title: string; image_url: string | null } | null;
+};
+
+const USER_TYPE_LABEL: Record<string, string> = {
+  visitor_male: "زائر",
+  visitor_female: "زائرة",
+  student_male: "طالب",
+  student_female: "طالبة",
+};
+
+const userTypeLabel = (gender: string | null, type: string | null) => {
+  if (!type) return null;
+  const key = `${type}_${gender || "male"}`;
+  return USER_TYPE_LABEL[key] || (type === "student" ? "طالب/ـة" : "زائر/ـة");
 };
 
 const STATUSES = ["new", "contacted", "enrolled", "cancelled"] as const;
@@ -44,6 +58,22 @@ const AdminCourseInterests = () => {
       return data as Interest[];
     },
   });
+
+  const userIds = Array.from(new Set((items || []).map((i) => i.user_id))).filter(Boolean);
+  const { data: profiles } = useQuery({
+    queryKey: ["admin-interest-profiles", userIds.join(",")],
+    queryFn: async () => {
+      if (userIds.length === 0) return [];
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("user_id, gender, user_type")
+        .in("user_id", userIds);
+      if (error) throw error;
+      return data;
+    },
+    enabled: userIds.length > 0,
+  });
+  const profileByUser = new Map((profiles || []).map((p: any) => [p.user_id, p]));
 
   const updateStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
@@ -116,7 +146,10 @@ const AdminCourseInterests = () => {
         </p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filtered.map((it) => (
+          {filtered.map((it) => {
+            const prof = profileByUser.get(it.user_id);
+            const typeLbl = userTypeLabel(prof?.gender ?? null, prof?.user_type ?? null);
+            return (
             <div key={it.id} className="bg-card rounded-2xl border border-border p-4">
               <div className="flex items-start gap-3 mb-3">
                 {it.courses?.image_url && (
@@ -130,7 +163,14 @@ const AdminCourseInterests = () => {
                   <p className="font-bold text-sm text-card-foreground line-clamp-1">
                     {it.courses?.title || "دورة محذوفة"}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{it.full_name}</p>
+                  <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                    <p className="text-xs text-muted-foreground">{it.full_name}</p>
+                    {typeLbl && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-primary/10 text-primary">
+                        {typeLbl}
+                      </span>
+                    )}
+                  </div>
                   <a
                     href={`tel:${it.phone}`}
                     className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-1"
@@ -173,7 +213,8 @@ const AdminCourseInterests = () => {
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
