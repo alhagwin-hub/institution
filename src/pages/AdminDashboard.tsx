@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon } from "lucide-react";
+import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList } from "lucide-react";
 import { isAdminAuthed, adminLogout } from "@/lib/adminAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminCourses from "@/components/admin/AdminCourses";
@@ -8,6 +8,8 @@ import AdminCategories from "@/components/admin/AdminCategories";
 import AdminSettings from "@/components/admin/AdminSettings";
 import AdminHomeSelector from "@/components/admin/AdminHomeSelector";
 import AdminAboutImages from "@/components/admin/AdminAboutImages";
+import AdminTestimonials from "@/components/admin/AdminTestimonials";
+import AdminCourseInterests from "@/components/admin/AdminCourseInterests";
 import { toast } from "sonner";
 
 const AdminDashboard = () => {
