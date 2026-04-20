@@ -8,8 +8,10 @@ import { toast } from "sonner";
 import PageTransition from "@/components/PageTransition";
 import { AnimatedCharacters } from "@/components/ui/animated-characters-login";
 
+const ADMIN_EMAIL_DOMAIN = "admin.local";
+
 const AdminLogin = () => {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
@@ -19,6 +21,9 @@ const AdminLogin = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+
+    const cleanUser = username.trim().toLowerCase();
+    const email = cleanUser.includes("@") ? cleanUser : `${cleanUser}@${ADMIN_EMAIL_DOMAIN}`;
 
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -94,15 +99,15 @@ const AdminLogin = () => {
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label className="text-xs font-semibold text-foreground block mb-2">
-                  البريد الإلكتروني
+                  اسم المستخدم
                 </label>
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@example.com"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="admin"
                   required
-                  autoComplete="email"
+                  autoComplete="username"
                   className="w-full h-12 px-4 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   dir="ltr"
                 />
@@ -137,7 +142,7 @@ const AdminLogin = () => {
 
               <button
                 type="submit"
-                disabled={isLoading || !password || !email}
+                disabled={isLoading || !password || !username}
                 className="w-full gradient-primary text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {isLoading ? "جاري الدخول..." : "دخول"}
