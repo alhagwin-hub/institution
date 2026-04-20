@@ -22,6 +22,7 @@ import AddTestimonial from "./pages/AddTestimonial.tsx";
 import StudentForgotPassword from "./pages/StudentForgotPassword.tsx";
 import StudentResetPassword from "./pages/StudentResetPassword.tsx";
 import WhatsAppButton from "./components/WhatsAppButton.tsx";
+import InstallAppBanner from "./components/InstallAppBanner.tsx";
 
 const queryClient = new QueryClient();
 
@@ -60,6 +61,7 @@ const App = () => (
         <StudentAuthProvider>
           <AnimatedRoutes />
           <WhatsAppButton />
+          <InstallAppBanner />
         </StudentAuthProvider>
       </BrowserRouter>
     </TooltipProvider>
