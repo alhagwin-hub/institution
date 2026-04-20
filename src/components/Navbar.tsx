@@ -259,12 +259,6 @@ const Navbar = () => {
               {studentLink.label}
             </Link>
           </Button>
-          <Link
-            to="/courses"
-            className="gradient-primary text-white px-5 py-2 rounded-xl text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm"
-          >
-            ابدأ الآن
-          </Link>
         </div>
 
         {/* قائمة الجوال — Popover */}
@@ -322,13 +316,6 @@ const Navbar = () => {
               >
                 <studentLink.icon className="w-4 h-4" />
                 {studentLink.label}
-              </Link>
-              <Link
-                to="/courses"
-                onClick={() => setMobileOpen(false)}
-                className="block text-center gradient-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold mx-1"
-              >
-                ابدأ الآن
               </Link>
             </div>
           </PopoverContent>
