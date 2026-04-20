@@ -15,7 +15,7 @@ const schema = z.object({
   phone: z.string().trim().regex(/^[0-9+\-\s]{8,20}$/, "رقم جوال غير صحيح"),
   email: z.string().trim().email("بريد إلكتروني غير صحيح").max(255),
   password: z.string().min(6, "كلمة السر 6 أحرف على الأقل").max(72),
-  gender: z.union([z.literal("male"), z.literal("female")], { errorMap: () => ({ message: "اختاري الجنس" }) }),
+  gender: z.union([z.literal("male"), z.literal("female")], { message: "اختاري الجنس" }),
   courseId: z.string().min(1, "اختاري الدورة أو الدبلوم"),
 });
 
