@@ -210,7 +210,7 @@ const StudentDashboard = () => {
               </div>
             ) : (
               <div className="card-modern p-6 text-center text-sm text-muted-foreground">
-                لم تسجلي اهتماماً بأي دورة بعد. <Link to="/courses" className="text-primary font-semibold">تصفحي الدورات</Link>
+                {t.noInterests} <Link to="/courses" className="text-primary font-semibold">{t.browseLink}</Link>
               </div>
             )}
           </div>
