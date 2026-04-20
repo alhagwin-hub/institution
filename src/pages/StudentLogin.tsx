@@ -1,0 +1,97 @@
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { LogIn, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import PageTransition from "@/components/PageTransition";
+import TopBar from "@/components/TopBar";
+import Navbar from "@/components/Navbar";
+import { useStudentAuth } from "@/contexts/StudentAuthContext";
+
+const StudentLogin = () => {
+  const navigate = useNavigate();
+  const { user } = useStudentAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (user) navigate("/student/dashboard", { replace: true });
+  }, [user, navigate]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) {
+      toast.error(error.message.includes("Invalid") ? "البريد أو كلمة السر غير صحيحة" : error.message);
+      return;
+    }
+    toast.success("تم تسجيل الدخول");
+    navigate("/student/dashboard", { replace: true });
+  };
+
+  return (
+    <PageTransition>
+      <div className="min-h-screen flex flex-col">
+        <TopBar />
+        <Navbar />
+        <div className="flex-1 flex items-center justify-center p-4 bg-muted/30">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="card-modern p-8 w-full max-w-md"
+          >
+            <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center mb-5 mx-auto">
+              <LogIn className="w-7 h-7 text-white" />
+            </div>
+            <h1 className="text-xl font-black text-center text-card-foreground mb-1">
+              تسجيل دخول الطالبات
+            </h1>
+            <p className="text-muted-foreground text-xs text-center mb-6">
+              ادخلي للوصول لحسابك
+            </p>
+            <form onSubmit={handleSubmit} className="space-y-3">
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="البريد الإلكتروني"
+                required
+                autoComplete="email"
+                className="input-base"
+              />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="كلمة السر"
+                required
+                autoComplete="current-password"
+                className="input-base"
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full gradient-primary text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity disabled:opacity-50 inline-flex items-center justify-center gap-2"
+              >
+                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                دخول
+              </button>
+            </form>
+            <p className="mt-5 text-center text-xs text-muted-foreground">
+              ليس لديكِ حساب؟{" "}
+              <Link to="/student/register" className="text-primary font-semibold hover:underline">
+                إنشاء حساب جديد
+              </Link>
+            </p>
+          </motion.div>
+        </div>
+      </div>
+    </PageTransition>
+  );
+};
+
+export default StudentLogin;

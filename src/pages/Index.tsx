@@ -8,6 +8,8 @@ import PageTransition, { staggerContainer, fadeUp, scaleIn } from "@/components/
 import ShaderHero from "@/components/ui/animated-shader-hero";
 import InteractiveCoursesSelector from "@/components/ui/interactive-courses-selector";
 import { useCategories, useCourses, useSiteSettings } from "@/hooks/useCoursesData";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 const services = [
   { icon: GraduationCap, title: "الدبلومات وبرامج التأهيل", desc: "برامج دبلوم معتمدة في مختلف التخصصات لتأهيلك لسوق العمل" },
@@ -156,11 +158,14 @@ const Index = () => {
           </motion.div>
           <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {[
-              { name: "أحمد العتيبي", role: "دبلوم إدارة الموارد البشرية", text: "تجربة رائعة، المدربون على مستوى عالٍ من الاحترافية والمحتوى التدريبي مميز جداً. حصلت على شهادة معتمدة ساعدتني في الحصول على وظيفة.", rating: 5 },
-              { name: "نورة الشمري", role: "دورة اللغة الإنجليزية", text: "تطور مستواي في اللغة الإنجليزية بشكل ملحوظ خلال فترة قصيرة. المنهج متميز والبيئة التعليمية محفزة ومشجعة.", rating: 5 },
-              { name: "محمد القحطاني", role: "دبلوم المحاسبة", text: "أنصح الجميع بالتسجيل في معهد بناء المستقبل المشرق. البرامج عملية ومرتبطة بسوق العمل والمدربون يهتمون بكل متدرب.", rating: 5 },
-            ].map((t, i) => (
+            {(publicTestimonials.length > 0
+              ? publicTestimonials.map((t) => ({ name: t.full_name, role: "متدربة في المعهد", text: t.comment, rating: t.rating }))
+              : [
+                  { name: "أحمد العتيبي", role: "دبلوم إدارة الموارد البشرية", text: "تجربة رائعة، المدربون على مستوى عالٍ من الاحترافية والمحتوى التدريبي مميز جداً. حصلت على شهادة معتمدة ساعدتني في الحصول على وظيفة.", rating: 5 },
+                  { name: "نورة الشمري", role: "دورة اللغة الإنجليزية", text: "تطور مستواي في اللغة الإنجليزية بشكل ملحوظ خلال فترة قصيرة. المنهج متميز والبيئة التعليمية محفزة ومشجعة.", rating: 5 },
+                  { name: "محمد القحطاني", role: "دبلوم المحاسبة", text: "أنصح الجميع بالتسجيل في معهد بناء المستقبل المشرق. البرامج عملية ومرتبطة بسوق العمل والمدربون يهتمون بكل متدرب.", rating: 5 },
+                ]
+            ).map((t, i) => (
               <motion.div key={i} variants={fadeUp} className="card-modern p-6 relative">
                 <Quote className="w-8 h-8 text-primary/15 absolute top-4 left-4" />
                 <div className="flex items-center gap-1 mb-4">

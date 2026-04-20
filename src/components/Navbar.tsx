@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Menu, X, GraduationCap, LogIn } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import logo from "@/assets/logo.png";
+import { useStudentAuth } from "@/contexts/StudentAuthContext";
 
 const navItems = [
   { label: "الرئيسية", href: "/" },
@@ -16,12 +17,17 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const { user } = useStudentAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const studentLink = user
+    ? { href: "/student/dashboard", label: "لوحتي", icon: GraduationCap }
+    : { href: "/student/login", label: "تسجيل دخول", icon: LogIn };
 
   return (
     <nav className={`sticky top-0 z-50 transition-all duration-300 ${scrolled ? "glass shadow-sm" : "bg-background/95 backdrop-blur-sm"}`}>
@@ -53,7 +59,14 @@ const Navbar = () => {
           ))}
         </ul>
 
-        <div className="hidden md:block">
+        <div className="hidden md:flex items-center gap-2">
+          <Link
+            to={studentLink.href}
+            className="inline-flex items-center gap-1.5 border border-border text-foreground px-4 py-2 rounded-xl text-xs font-semibold hover:bg-muted transition-colors"
+          >
+            <studentLink.icon className="w-3.5 h-3.5" />
+            {studentLink.label}
+          </Link>
           <Link
             to="/courses"
             className="gradient-primary text-white px-5 py-2 rounded-xl text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm"
@@ -92,7 +105,17 @@ const Navbar = () => {
                   </Link>
                 </li>
               ))}
-              <li className="mt-2">
+              <li>
+                <Link
+                  to={studentLink.href}
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center gap-2 px-4 py-3 rounded-xl text-sm font-medium border border-border"
+                >
+                  <studentLink.icon className="w-4 h-4" />
+                  {studentLink.label}
+                </Link>
+              </li>
+              <li className="mt-1">
                 <Link to="/courses" onClick={() => setIsOpen(false)}
                   className="block text-center gradient-primary text-white px-4 py-3 rounded-xl text-sm font-semibold">
                   ابدأ الآن

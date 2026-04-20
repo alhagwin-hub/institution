@@ -139,7 +139,7 @@ const CourseDetailPage = () => {
           </div>
         </div>
 
-        <CourseRegistrationDialog open={showRegister} onOpenChange={setShowRegister} courseTitle={course.title} />
+        <CourseRegistrationDialog open={showRegister} onOpenChange={setShowRegister} courseId={course.id} courseTitle={course.title} />
         <Footer />
       </div>
     </PageTransition>

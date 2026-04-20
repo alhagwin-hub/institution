@@ -4,6 +4,7 @@ import { AnimatePresence } from "framer-motion";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { StudentAuthProvider } from "@/contexts/StudentAuthContext";
 import Index from "./pages/Index.tsx";
 import CoursesPage from "./pages/CoursesPage.tsx";
 import ServicesPage from "./pages/ServicesPage.tsx";
@@ -13,6 +14,11 @@ import CourseDetailPage from "./pages/CourseDetailPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import AdminLogin from "./pages/AdminLogin.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
+import StudentLogin from "./pages/StudentLogin.tsx";
+import StudentRegister from "./pages/StudentRegister.tsx";
+import StudentDashboard from "./pages/StudentDashboard.tsx";
+import StudentThanks from "./pages/StudentThanks.tsx";
+import AddTestimonial from "./pages/AddTestimonial.tsx";
 import WhatsAppButton from "./components/WhatsAppButton.tsx";
 
 const queryClient = new QueryClient();
@@ -30,6 +36,11 @@ const AnimatedRoutes = () => {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/student/login" element={<StudentLogin />} />
+        <Route path="/student/register" element={<StudentRegister />} />
+        <Route path="/student/dashboard" element={<StudentDashboard />} />
+        <Route path="/student/thanks" element={<StudentThanks />} />
+        <Route path="/student/testimonial" element={<AddTestimonial />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AnimatePresence>
@@ -42,8 +53,10 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <AnimatedRoutes />
-        <WhatsAppButton />
+        <StudentAuthProvider>
+          <AnimatedRoutes />
+          <WhatsAppButton />
+        </StudentAuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

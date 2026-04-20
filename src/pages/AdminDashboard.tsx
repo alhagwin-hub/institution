@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon } from "lucide-react";
+import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList } from "lucide-react";
 import { isAdminAuthed, adminLogout } from "@/lib/adminAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminCourses from "@/components/admin/AdminCourses";
@@ -8,6 +8,8 @@ import AdminCategories from "@/components/admin/AdminCategories";
 import AdminSettings from "@/components/admin/AdminSettings";
 import AdminHomeSelector from "@/components/admin/AdminHomeSelector";
 import AdminAboutImages from "@/components/admin/AdminAboutImages";
+import AdminTestimonials from "@/components/admin/AdminTestimonials";
+import AdminCourseInterests from "@/components/admin/AdminCourseInterests";
 import { toast } from "sonner";
 
 const AdminDashboard = () => {
@@ -76,6 +78,14 @@ const AdminDashboard = () => {
               <ImageIcon className="w-4 h-4" />
               <span>صور من نحن</span>
             </TabsTrigger>
+            <TabsTrigger value="testimonials" className="gap-2 flex-1 min-w-[120px]">
+              <MessageSquare className="w-4 h-4" />
+              <span>الآراء</span>
+            </TabsTrigger>
+            <TabsTrigger value="interests" className="gap-2 flex-1 min-w-[140px]">
+              <ClipboardList className="w-4 h-4" />
+              <span>طلبات الدورات</span>
+            </TabsTrigger>
             <TabsTrigger value="settings" className="gap-2 flex-1 min-w-[110px]">
               <SettingsIcon className="w-4 h-4" />
               <span>الإعدادات</span>
@@ -93,6 +103,12 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="about_images">
             <AdminAboutImages />
+          </TabsContent>
+          <TabsContent value="testimonials">
+            <AdminTestimonials />
+          </TabsContent>
+          <TabsContent value="interests">
+            <AdminCourseInterests />
           </TabsContent>
           <TabsContent value="settings">
             <AdminSettings />
