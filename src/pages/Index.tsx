@@ -54,10 +54,6 @@ const Index = () => {
       {/* Hero with animated shader background */}
       <ShaderHero>
         <div className="text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 mb-7 animate-fade-in">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary-glow animate-pulse" />
-            <span className="text-white/80 text-[11px] font-medium">معتمد من المؤسسة العامة للتدريب التقني والمهني</span>
-          </div>
 
           <h1 className="text-4xl md:text-6xl font-black text-white mb-5 leading-tight tracking-tight animate-fade-in">
             {siteName}
