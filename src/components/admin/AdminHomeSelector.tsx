@@ -20,6 +20,15 @@ type SelectorItem = {
 
 type Course = { id: string; title: string; image_url: string | null };
 
+const fallbackImages = [
+  "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1200&q=80",
+  "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80",
+  "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&w=1200&q=80",
+  "https://images.unsplash.com/photo-1531545514256-b1400bc00f31?auto=format&fit=crop&w=1200&q=80",
+  "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=1200&q=80",
+  "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1200&q=80",
+];
+
 const AdminHomeSelector = () => {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -188,18 +197,14 @@ const AdminHomeSelector = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5">
           {items?.map((item, idx) => {
             const course = courseMap.get(item.course_id || "");
-            const displayImg = item.custom_image_url || course?.image_url;
+            const displayImg = item.custom_image_url || course?.image_url || fallbackImages[idx % fallbackImages.length];
             return (
               <div
                 key={item.id}
                 className="bg-card rounded-2xl border border-border overflow-hidden"
               >
                 <div className="relative w-full h-40 bg-muted">
-                  {displayImg ? (
-                    <img src={displayImg} alt="" className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full gradient-hero" />
-                  )}
+                  <img src={displayImg} alt="" className="w-full h-full object-cover" />
                   <div className="absolute top-2 right-2 flex gap-1">
                     <label className="bg-background/90 backdrop-blur rounded-lg p-2 cursor-pointer hover:bg-background">
                       {uploading ? (
