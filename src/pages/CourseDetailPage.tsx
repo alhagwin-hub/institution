@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import TopBar from "@/components/TopBar";
@@ -8,8 +8,6 @@ import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import { useState } from "react";
 import { useCategories, useCourses } from "@/hooks/useCoursesData";
-import { useStudentAuth } from "@/contexts/StudentAuthContext";
-import { toast } from "sonner";
 
 const categoryTopics: Record<string, string[]> = {
   "إدارية": ["المفاهيم الأساسية والإطار النظري", "التخطيط الاستراتيجي وإدارة الأداء", "مهارات التواصل والقيادة الفعالة", "إعداد التقارير والعروض التقديمية", "تطبيقات عملية ودراسات حالة", "التقييم والاختبار النهائي"],
@@ -28,21 +26,11 @@ const courseFeatures = [
 
 const CourseDetailPage = () => {
   const { id } = useParams();
-  const navigate = useNavigate();
-  const { user } = useStudentAuth();
   const [showRegister, setShowRegister] = useState(false);
   const { data: courses = [], isLoading } = useCourses();
   const { data: categories = [] } = useCategories();
   const course = courses.find((c) => c.id === id);
   const categoryName = categories.find((c) => c.id === course?.category_id)?.name || "";
-
-  const handleWhatsApp = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!user) {
-      e.preventDefault();
-      toast.error("يجب تسجيل الدخول أولاً للاستفسار عبر واتساب");
-      navigate(`/student/login?redirect=/courses/${id}`);
-    }
-  };
 
   if (isLoading) {
     return (
@@ -97,10 +85,7 @@ const CourseDetailPage = () => {
                   <p className="text-3xl font-black text-gradient">{course.price}</p>
                 </div>
                 <button onClick={() => setShowRegister(true)}
-                  className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm mb-3">سجل الآن</button>
-                <a href={`https://wa.me/966559469814?text=${encodeURIComponent(`مرحباً، أود الاستفسار عن دورة: ${course.title}`)}`}
-                  target="_blank" rel="noopener noreferrer" onClick={handleWhatsApp}
-                  className="block w-full text-center border-2 border-primary text-primary py-3 rounded-xl font-bold text-sm hover:bg-primary-light transition-colors">استفسار عبر واتساب</a>
+                  className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm">سجل الآن</button>
                 <div className="mt-5 space-y-3">
                   {courseFeatures.map((f, i) => (
                     <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
