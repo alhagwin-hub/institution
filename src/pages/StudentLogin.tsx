@@ -38,11 +38,40 @@ const StudentLogin = () => {
       <div className="min-h-screen flex flex-col">
         <TopBar />
         <Navbar />
-        <div className="flex-1 flex items-center justify-center p-4 bg-muted/30">
+        <div className="flex-1 flex items-center justify-center p-4 bg-muted/30 relative overflow-hidden">
+          {/* Animated background shapes */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+            <motion.div
+              className="absolute -top-24 -right-24 w-72 h-72 rounded-full gradient-primary opacity-20 blur-3xl"
+              animate={{ y: [0, 30, 0], x: [0, -20, 0], scale: [1, 1.1, 1] }}
+              transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+            />
+            <motion.div
+              className="absolute -bottom-32 -left-20 w-80 h-80 rounded-full bg-accent opacity-20 blur-3xl"
+              animate={{ y: [0, -40, 0], x: [0, 30, 0], scale: [1, 1.15, 1] }}
+              transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+            />
+            <motion.div
+              className="absolute top-1/3 left-1/4 w-40 h-40 rounded-3xl gradient-primary opacity-10 blur-2xl"
+              animate={{ rotate: [0, 180, 360], y: [0, 20, 0] }}
+              transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
+            />
+            <motion.div
+              className="absolute top-10 left-10 w-16 h-16 rounded-2xl border-2 border-primary/30"
+              animate={{ rotate: [0, 360], y: [0, -15, 0] }}
+              transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+            />
+            <motion.div
+              className="absolute bottom-16 right-12 w-12 h-12 rounded-full border-2 border-accent/40"
+              animate={{ y: [0, 20, 0], scale: [1, 1.2, 1] }}
+              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </div>
+
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="card-modern p-8 w-full max-w-md"
+            className="card-modern p-8 w-full max-w-md relative z-10 backdrop-blur-sm"
           >
             <div className="w-14 h-14 rounded-2xl gradient-primary flex items-center justify-center mb-5 mx-auto">
               <LogIn className="w-7 h-7 text-white" />
