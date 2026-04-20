@@ -99,7 +99,7 @@ const CourseDetailPage = () => {
                 <button onClick={() => setShowRegister(true)}
                   className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm mb-3">سجل الآن</button>
                 <a href={`https://wa.me/966559469814?text=${encodeURIComponent(`مرحباً، أود الاستفسار عن دورة: ${course.title}`)}`}
-                  target="_blank" rel="noopener noreferrer"
+                  target="_blank" rel="noopener noreferrer" onClick={handleWhatsApp}
                   className="block w-full text-center border-2 border-primary text-primary py-3 rounded-xl font-bold text-sm hover:bg-primary-light transition-colors">استفسار عبر واتساب</a>
                 <div className="mt-5 space-y-3">
                   {courseFeatures.map((f, i) => (
