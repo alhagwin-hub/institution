@@ -57,10 +57,10 @@ export function VerticalImageStack({ images = defaultImages }: { images?: StackI
     if (diff < -total / 2) diff += total;
 
     if (diff === 0) return { y: 0, scale: 1, opacity: 1, zIndex: 5, rotateX: 0 };
-    if (diff === -1) return { y: -110, scale: 0.85, opacity: 0.55, zIndex: 4, rotateX: 8 };
-    if (diff === -2) return { y: -190, scale: 0.72, opacity: 0.28, zIndex: 3, rotateX: 14 };
-    if (diff === 1) return { y: 110, scale: 0.85, opacity: 0.55, zIndex: 4, rotateX: -8 };
-    if (diff === 2) return { y: 190, scale: 0.72, opacity: 0.28, zIndex: 3, rotateX: -14 };
+    if (diff === -1) return { y: -110, scale: 0.85, opacity: 1, zIndex: 4, rotateX: 8 };
+    if (diff === -2) return { y: -190, scale: 0.72, opacity: 1, zIndex: 3, rotateX: 14 };
+    if (diff === 1) return { y: 110, scale: 0.85, opacity: 1, zIndex: 4, rotateX: -8 };
+    if (diff === 2) return { y: 190, scale: 0.72, opacity: 1, zIndex: 3, rotateX: -14 };
     return { y: diff > 0 ? 280 : -280, scale: 0.6, opacity: 0, zIndex: 0, rotateX: diff > 0 ? -18 : 18 };
   };
 
