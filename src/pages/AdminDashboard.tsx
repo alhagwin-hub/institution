@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList, Loader2, Layout } from "lucide-react";
+import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList, Loader2, Layout, Users } from "lucide-react";
 import { isCurrentUserAdmin, adminLogout } from "@/lib/adminAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminCourses from "@/components/admin/AdminCourses";
@@ -11,6 +11,7 @@ import AdminAboutImages from "@/components/admin/AdminAboutImages";
 import AdminTestimonials from "@/components/admin/AdminTestimonials";
 import AdminCourseInterests from "@/components/admin/AdminCourseInterests";
 import AdminHeroImages from "@/components/admin/AdminHeroImages";
+import AdminUsers from "@/components/admin/AdminUsers";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -118,6 +119,10 @@ const AdminDashboard = () => {
               <ClipboardList className="w-4 h-4" />
               <span>طلبات الدورات</span>
             </TabsTrigger>
+            <TabsTrigger value="users" className="gap-2 flex-1 min-w-[120px]">
+              <Users className="w-4 h-4" />
+              <span>المستخدمون</span>
+            </TabsTrigger>
             <TabsTrigger value="settings" className="gap-2 flex-1 min-w-[110px]">
               <SettingsIcon className="w-4 h-4" />
               <span>الإعدادات</span>
@@ -144,6 +149,9 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="interests">
             <AdminCourseInterests />
+          </TabsContent>
+          <TabsContent value="users">
+            <AdminUsers />
           </TabsContent>
           <TabsContent value="settings">
             <AdminSettings />
