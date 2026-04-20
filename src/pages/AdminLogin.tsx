@@ -8,8 +8,10 @@ import { toast } from "sonner";
 import PageTransition from "@/components/PageTransition";
 import { AnimatedCharacters } from "@/components/ui/animated-characters-login";
 
+const ADMIN_EMAIL_DOMAIN = "admin.local";
+
 const AdminLogin = () => {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
@@ -19,6 +21,9 @@ const AdminLogin = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+
+    const cleanUser = username.trim().toLowerCase();
+    const email = cleanUser.includes("@") ? cleanUser : `${cleanUser}@${ADMIN_EMAIL_DOMAIN}`;
 
     const { error } = await supabase.auth.signInWithPassword({
       email,
