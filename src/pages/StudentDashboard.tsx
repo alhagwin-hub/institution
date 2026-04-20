@@ -69,6 +69,22 @@ const StudentDashboard = () => {
 
   if (loading || !user) return null;
 
+  const isFemale = profile?.gender === "female";
+  const t = {
+    welcome: isFemale ? "مرحباً بكِ" : "مرحباً بك",
+    guest: isFemale ? "الزائرة" : "الزائر",
+    browseTitle: isFemale ? "تصفحي الدورات" : "تصفح الدورات",
+    browseDesc: isFemale ? "سجلي اهتمامك بأي دورة تناسبك" : "سجل اهتمامك بأي دورة تناسبك",
+    addReviewTitle: isFemale ? "أضيفي رأيك" : "أضف رأيك",
+    addReviewDesc: isFemale ? "شاركي تجربتك مع المعهد بتقييم وتعليق" : "شارك تجربتك مع المعهد بتقييم وتعليق",
+    interestsTitle: isFemale ? "الدورات التي تهمكِ" : "الدورات التي تهمك",
+    noInterests: isFemale ? "لم تسجلي اهتماماً بأي دورة بعد." : "لم تسجل اهتماماً بأي دورة بعد.",
+    browseLink: isFemale ? "تصفحي الدورات" : "تصفح الدورات",
+    myReviews: isFemale ? "آرائي" : "آرائي",
+    noReviews: isFemale ? "لم تضيفي رأياً بعد." : "لم تضف رأياً بعد.",
+    addReviewNow: isFemale ? "أضيفي رأيك الآن" : "أضف رأيك الآن",
+  };
+
   const statusLabel: Record<string, string> = {
     new: "جديد",
     contacted: "تم التواصل",
@@ -107,9 +123,9 @@ const StudentDashboard = () => {
                 <GraduationCap className="w-7 h-7 text-white" />
               </div>
               <div>
-                <p className="text-xs text-muted-foreground">مرحباً بك</p>
+                <p className="text-xs text-muted-foreground">{t.welcome}</p>
                 <h1 className="text-xl md:text-2xl font-black text-card-foreground">
-                  {profile?.full_name || "الزائر/ـة"}
+                  {profile?.full_name || t.guest}
                 </h1>
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
                   {profile?.gender && (
@@ -146,8 +162,8 @@ const StudentDashboard = () => {
               <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                 <BookOpen className="w-6 h-6 text-white" />
               </div>
-              <h3 className="font-bold text-card-foreground mb-1">تصفحي الدورات</h3>
-              <p className="text-xs text-muted-foreground">سجلي اهتمامك بأي دورة تناسبك</p>
+              <h3 className="font-bold text-card-foreground mb-1">{t.browseTitle}</h3>
+              <p className="text-xs text-muted-foreground">{t.browseDesc}</p>
             </Link>
             <Link
               to="/student/testimonial"
@@ -156,14 +172,14 @@ const StudentDashboard = () => {
               <div className="w-12 h-12 rounded-xl bg-accent flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
                 <MessageSquarePlus className="w-6 h-6 text-white" />
               </div>
-              <h3 className="font-bold text-card-foreground mb-1">أضيفي رأيك</h3>
-              <p className="text-xs text-muted-foreground">شاركي تجربتك مع المعهد بتقييم وتعليق</p>
+              <h3 className="font-bold text-card-foreground mb-1">{t.addReviewTitle}</h3>
+              <p className="text-xs text-muted-foreground">{t.addReviewDesc}</p>
             </Link>
           </div>
 
           {/* My course interests */}
           <div className="mb-8">
-            <h2 className="text-lg font-bold text-foreground mb-3">الدورات التي تهمك</h2>
+            <h2 className="text-lg font-bold text-foreground mb-3">{t.interestsTitle}</h2>
             {interests && interests.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {interests.map((it: any) => (
@@ -194,14 +210,14 @@ const StudentDashboard = () => {
               </div>
             ) : (
               <div className="card-modern p-6 text-center text-sm text-muted-foreground">
-                لم تسجلي اهتماماً بأي دورة بعد. <Link to="/courses" className="text-primary font-semibold">تصفحي الدورات</Link>
+                {t.noInterests} <Link to="/courses" className="text-primary font-semibold">{t.browseLink}</Link>
               </div>
             )}
           </div>
 
           {/* My testimonials */}
           <div>
-            <h2 className="text-lg font-bold text-foreground mb-3">آرائي</h2>
+            <h2 className="text-lg font-bold text-foreground mb-3">{t.myReviews}</h2>
             {testimonials && testimonials.length > 0 ? (
               <div className="space-y-3">
                 {testimonials.map((t: any) => (
@@ -225,7 +241,7 @@ const StudentDashboard = () => {
               </div>
             ) : (
               <div className="card-modern p-6 text-center text-sm text-muted-foreground">
-                لم تضيفي رأياً بعد. <Link to="/student/testimonial" className="text-primary font-semibold">أضيفي رأيك الآن</Link>
+                {t.noReviews} <Link to="/student/testimonial" className="text-primary font-semibold">{t.addReviewNow}</Link>
               </div>
             )}
           </div>
