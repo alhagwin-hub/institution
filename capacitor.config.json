@@ -1,0 +1,15 @@
+{
+  "appId": "app.lovable.e9abca9410d8455c85222e35cfc41645",
+  "appName": "معهد بناء المستقبل المشرق",
+  "webDir": "dist",
+  "server": {
+    "url": "https://e9abca94-10d8-455c-8522-2e35cfc41645.lovableproject.com?forceHideBadge=true",
+    "cleartext": true
+  },
+  "ios": {
+    "contentInset": "always"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
