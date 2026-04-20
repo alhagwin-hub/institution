@@ -28,11 +28,21 @@ const courseFeatures = [
 
 const CourseDetailPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useStudentAuth();
   const [showRegister, setShowRegister] = useState(false);
   const { data: courses = [], isLoading } = useCourses();
   const { data: categories = [] } = useCategories();
   const course = courses.find((c) => c.id === id);
   const categoryName = categories.find((c) => c.id === course?.category_id)?.name || "";
+
+  const handleWhatsApp = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!user) {
+      e.preventDefault();
+      toast.error("يجب تسجيل الدخول أولاً للاستفسار عبر واتساب");
+      navigate(`/student/login?redirect=/courses/${id}`);
+    }
+  };
 
   if (isLoading) {
     return (
