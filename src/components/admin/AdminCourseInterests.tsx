@@ -146,7 +146,10 @@ const AdminCourseInterests = () => {
         </p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {filtered.map((it) => (
+          {filtered.map((it) => {
+            const prof = profileByUser.get(it.user_id);
+            const typeLbl = userTypeLabel(prof?.gender ?? null, prof?.user_type ?? null);
+            return (
             <div key={it.id} className="bg-card rounded-2xl border border-border p-4">
               <div className="flex items-start gap-3 mb-3">
                 {it.courses?.image_url && (
@@ -160,7 +163,14 @@ const AdminCourseInterests = () => {
                   <p className="font-bold text-sm text-card-foreground line-clamp-1">
                     {it.courses?.title || "دورة محذوفة"}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{it.full_name}</p>
+                  <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                    <p className="text-xs text-muted-foreground">{it.full_name}</p>
+                    {typeLbl && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-primary/10 text-primary">
+                        {typeLbl}
+                      </span>
+                    )}
+                  </div>
                   <a
                     href={`tel:${it.phone}`}
                     className="inline-flex items-center gap-1 text-xs text-primary hover:underline mt-1"
