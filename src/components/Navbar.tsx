@@ -317,13 +317,6 @@ const Navbar = () => {
                 <studentLink.icon className="w-4 h-4" />
                 {studentLink.label}
               </Link>
-              <Link
-                to="/courses"
-                onClick={() => setMobileOpen(false)}
-                className="block text-center gradient-primary text-white px-4 py-2.5 rounded-lg text-sm font-semibold mx-1"
-              >
-                ابدأ الآن
-              </Link>
             </div>
           </PopoverContent>
         </Popover>
