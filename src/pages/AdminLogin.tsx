@@ -142,7 +142,7 @@ const AdminLogin = () => {
 
               <button
                 type="submit"
-                disabled={isLoading || !password || !email}
+                disabled={isLoading || !password || !username}
                 className="w-full gradient-primary text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity disabled:opacity-50"
               >
                 {isLoading ? "جاري الدخول..." : "دخول"}
