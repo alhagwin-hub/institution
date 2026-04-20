@@ -99,15 +99,15 @@ const AdminLogin = () => {
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
                 <label className="text-xs font-semibold text-foreground block mb-2">
-                  البريد الإلكتروني
+                  اسم المستخدم
                 </label>
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@example.com"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="admin"
                   required
-                  autoComplete="email"
+                  autoComplete="username"
                   className="w-full h-12 px-4 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   dir="ltr"
                 />
