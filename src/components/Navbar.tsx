@@ -293,7 +293,7 @@ const Navbar = () => {
               {categories.slice(0, 5).map((cat) => (
                 <MobileLink
                   key={cat.id}
-                  to={`/courses?category=${cat.id}`}
+                  to={`/courses?category=${encodeURIComponent(cat.name)}`}
                   onClose={() => setMobileOpen(false)}
                   indent
                 >
