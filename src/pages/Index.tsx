@@ -27,6 +27,19 @@ const Index = () => {
   const { data: courses = [] } = useCourses();
   const { data: categories = [] } = useCategories();
   const { data: settings = {} } = useSiteSettings();
+  const { data: publicTestimonials = [] } = useQuery({
+    queryKey: ["public-testimonials"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("testimonials")
+        .select("id, full_name, comment, rating")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(6);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
   const featuredCourses = courses.slice(0, 4);
   const catNameById = new Map(categories.map((c) => [c.id, c.name]));
   const siteName = settings.site_name || "معهد بناء المستقبل المشرق";
