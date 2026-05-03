@@ -30,6 +30,7 @@ type Course = {
   price: string | null;
   description: string | null;
   image_url: string | null;
+  manual_payment_url: string | null;
   sort_order: number;
 };
 
@@ -40,6 +41,7 @@ const empty = {
   price: "",
   description: "",
   image_url: "",
+  manual_payment_url: "",
   sort_order: 0,
 };
 
@@ -86,6 +88,7 @@ const AdminCourses = () => {
         price: form.price || null,
         description: form.description || null,
         image_url: form.image_url || null,
+        manual_payment_url: form.manual_payment_url || null,
         sort_order: form.sort_order,
       };
       if (editing) {
@@ -137,6 +140,7 @@ const AdminCourses = () => {
       price: c.price || "",
       description: c.description || "",
       image_url: c.image_url || "",
+      manual_payment_url: c.manual_payment_url || "",
       sort_order: c.sort_order,
     });
     setOpen(true);
@@ -275,6 +279,15 @@ const AdminCourses = () => {
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 rows={3}
                 className="input-base"
+              />
+            </Field>
+            <Field label="رابط الدفع اليدوي">
+              <input
+                value={form.manual_payment_url}
+                onChange={(e) => setForm({ ...form, manual_payment_url: e.target.value })}
+                className="input-base"
+                dir="ltr"
+                placeholder="https://..."
               />
             </Field>
             <Field label="الترتيب">
