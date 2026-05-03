@@ -31,6 +31,15 @@ const CourseDetailPage = () => {
   const { data: categories = [] } = useCategories();
   const course = courses.find((c) => c.id === id);
   const categoryName = categories.find((c) => c.id === course?.category_id)?.name || "";
+  const hasManualPaymentUrl = !!course?.manual_payment_url?.trim();
+
+  const handleCourseAction = () => {
+    if (course?.manual_payment_url) {
+      window.open(course.manual_payment_url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    setShowRegister(true);
+  };
 
   if (isLoading) {
     return (
@@ -84,8 +93,8 @@ const CourseDetailPage = () => {
                   <p className="text-muted-foreground text-xs mb-1">رسوم الدورة</p>
                   <p className="text-3xl font-black text-gradient">{course.price}</p>
                 </div>
-                <button onClick={() => setShowRegister(true)}
-                  className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm">سجل الآن</button>
+                <button onClick={handleCourseAction}
+                  className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm">{hasManualPaymentUrl ? "ادفع الآن" : "سجل الآن"}</button>
                 <div className="mt-5 space-y-3">
                   {courseFeatures.map((f, i) => (
                     <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -128,9 +137,9 @@ const CourseDetailPage = () => {
               className="bg-primary-light border border-primary/10 rounded-2xl p-8 text-center">
               <h3 className="text-lg font-bold text-card-foreground mb-2">مستعد للتسجيل؟</h3>
               <p className="text-muted-foreground mb-5 text-sm">سجل الآن وابدأ رحلتك التعليمية معنا</p>
-              <button onClick={() => setShowRegister(true)}
+              <button onClick={handleCourseAction}
                 className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
-                سجل الآن <ArrowLeft className="w-3.5 h-3.5" />
+                {hasManualPaymentUrl ? "ادفع الآن" : "سجل الآن"} <ArrowLeft className="w-3.5 h-3.5" />
               </button>
             </motion.div>
           </div>
