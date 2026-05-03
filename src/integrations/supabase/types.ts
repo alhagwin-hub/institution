@@ -114,6 +114,7 @@ export type Database = {
           duration: string | null
           id: string
           image_url: string | null
+          manual_payment_url: string | null
           price: string | null
           sort_order: number
           title: string
@@ -126,6 +127,7 @@ export type Database = {
           duration?: string | null
           id?: string
           image_url?: string | null
+          manual_payment_url?: string | null
           price?: string | null
           sort_order?: number
           title: string
@@ -138,6 +140,7 @@ export type Database = {
           duration?: string | null
           id?: string
           image_url?: string | null
+          manual_payment_url?: string | null
           price?: string | null
           sort_order?: number
           title?: string
