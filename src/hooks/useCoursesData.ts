@@ -15,6 +15,7 @@ export type DBCourse = {
   price: string | null;
   description: string | null;
   image_url: string | null;
+  manual_payment_url: string | null;
   sort_order: number;
 };
 
