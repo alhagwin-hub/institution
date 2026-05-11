@@ -156,6 +156,66 @@ export type Database = {
           },
         ]
       }
+      enrollment_forms: {
+        Row: {
+          agreed: boolean | null
+          course_id: string | null
+          course_title: string | null
+          created_at: string | null
+          date_of_birth: string | null
+          education_level: string | null
+          email: string | null
+          full_name_ar: string | null
+          full_name_en: string | null
+          id: string
+          national_id: string | null
+          nationality: string | null
+          paid_amount: string | null
+          payment_status: string | null
+          phone: string | null
+          program_start_date: string | null
+          user_id: string | null
+        }
+        Insert: {
+          agreed?: boolean | null
+          course_id?: string | null
+          course_title?: string | null
+          created_at?: string | null
+          date_of_birth?: string | null
+          education_level?: string | null
+          email?: string | null
+          full_name_ar?: string | null
+          full_name_en?: string | null
+          id?: string
+          national_id?: string | null
+          nationality?: string | null
+          paid_amount?: string | null
+          payment_status?: string | null
+          phone?: string | null
+          program_start_date?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          agreed?: boolean | null
+          course_id?: string | null
+          course_title?: string | null
+          created_at?: string | null
+          date_of_birth?: string | null
+          education_level?: string | null
+          email?: string | null
+          full_name_ar?: string | null
+          full_name_en?: string | null
+          id?: string
+          national_id?: string | null
+          nationality?: string | null
+          paid_amount?: string | null
+          payment_status?: string | null
+          phone?: string | null
+          program_start_date?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       home_selector_items: {
         Row: {
           course_id: string | null
