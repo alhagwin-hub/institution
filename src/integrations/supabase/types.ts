@@ -193,36 +193,57 @@ export type Database = {
       }
       profiles: {
         Row: {
+          agreed_to_terms: boolean
           created_at: string
+          date_of_birth: string | null
+          education_level: string | null
           enrolled_course_id: string | null
           enrolled_course_title: string | null
           full_name: string
+          full_name_ar: string | null
+          full_name_en: string | null
           gender: string | null
           id: string
+          national_id: string | null
+          nationality: string | null
           phone: string
           updated_at: string
           user_id: string
           user_type: string | null
         }
         Insert: {
+          agreed_to_terms?: boolean
           created_at?: string
+          date_of_birth?: string | null
+          education_level?: string | null
           enrolled_course_id?: string | null
           enrolled_course_title?: string | null
           full_name: string
+          full_name_ar?: string | null
+          full_name_en?: string | null
           gender?: string | null
           id?: string
+          national_id?: string | null
+          nationality?: string | null
           phone: string
           updated_at?: string
           user_id: string
           user_type?: string | null
         }
         Update: {
+          agreed_to_terms?: boolean
           created_at?: string
+          date_of_birth?: string | null
+          education_level?: string | null
           enrolled_course_id?: string | null
           enrolled_course_title?: string | null
           full_name?: string
+          full_name_ar?: string | null
+          full_name_en?: string | null
           gender?: string | null
           id?: string
+          national_id?: string | null
+          nationality?: string | null
           phone?: string
           updated_at?: string
           user_id?: string
