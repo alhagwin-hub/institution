@@ -1,4 +1,4 @@
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import TopBar from "@/components/TopBar";
@@ -26,6 +26,7 @@ const courseFeatures = [
 
 const CourseDetailPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [showRegister, setShowRegister] = useState(false);
   const { data: courses = [], isLoading } = useCourses();
   const { data: categories = [] } = useCategories();
@@ -34,11 +35,7 @@ const CourseDetailPage = () => {
   const hasManualPaymentUrl = !!course?.manual_payment_url?.trim();
 
   const handleCourseAction = () => {
-    if (course?.manual_payment_url) {
-      window.open(course.manual_payment_url, "_blank", "noopener,noreferrer");
-      return;
-    }
-    setShowRegister(true);
+    if (course) navigate(`/courses/${course.id}/enroll`);
   };
 
   if (isLoading) {
