@@ -129,7 +129,24 @@ const EnrollmentFormPage = () => {
               </p>
             )}
 
-            {done ? (
+            {authLoading ? (
+              <div className="py-10 flex justify-center">
+                <Loader2 className="w-6 h-6 animate-spin text-primary" />
+              </div>
+            ) : !user ? (
+              <div className="text-center py-10">
+                <h2 className="font-black text-lg mb-2">سجّل دخولك للمتابعة</h2>
+                <p className="text-sm text-muted-foreground mb-6">
+                  يجب تسجيل الدخول لتعبئة استمارة التسجيل وحفظ بياناتك بأمان.
+                </p>
+                <Link
+                  to="/student/login"
+                  className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 inline-flex items-center gap-2"
+                >
+                  تسجيل الدخول
+                </Link>
+              </div>
+            ) : done ? (
               <div className="text-center py-10">
                 <CheckCircle2 className="w-14 h-14 text-primary mx-auto mb-3" />
                 <h2 className="font-black text-lg mb-2">تم استلام بياناتك بنجاح</h2>
