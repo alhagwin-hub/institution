@@ -9,6 +9,7 @@ import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
 import { supabase } from "@/integrations/supabase/client";
 import { useCourses } from "@/hooks/useCoursesData";
+import { useStudentAuth } from "@/contexts/StudentAuthContext";
 
 const initial = {
   full_name_ar: "",
@@ -27,6 +28,7 @@ const EnrollmentFormPage = () => {
   const navigate = useNavigate();
   const { data: courses = [] } = useCourses();
   const course = courses.find((c) => c.id === id);
+  const { user, loading: authLoading } = useStudentAuth();
 
   const [form, setForm] = useState(initial);
   const [agreed, setAgreed] = useState(false);
@@ -42,14 +44,18 @@ const EnrollmentFormPage = () => {
       toast.error("يجب الإقرار بصحة البيانات");
       return;
     }
+    if (!user) {
+      toast.error("يجب تسجيل الدخول أولاً");
+      navigate("/student/login");
+      return;
+    }
     setLoading(true);
-    const { data: { user } } = await supabase.auth.getUser();
     const { error } = await supabase.from("enrollment_forms").insert({
       ...form,
       date_of_birth: form.date_of_birth || null,
       program_start_date: form.program_start_date || null,
       agreed,
-      user_id: user?.id ?? null,
+      user_id: user.id,
       course_id: course?.id ?? null,
       course_title: course?.title ?? null,
       payment_status: "pending",
