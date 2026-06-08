@@ -10,6 +10,7 @@ import PageTransition from "@/components/PageTransition";
 import { supabase } from "@/integrations/supabase/client";
 import { useCourses } from "@/hooks/useCoursesData";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
+import EnrollmentTermsDialog from "@/components/EnrollmentTermsDialog";
 
 const initial = {
   full_name_ar: "",
@@ -191,6 +192,10 @@ const EnrollmentFormPage = () => {
                     وأوافق على شروط وأحكام التسجيل في المعهد.
                   </span>
                 </label>
+
+                <div className="pt-1">
+                  <EnrollmentTermsDialog />
+                </div>
 
                 <button
                   type="submit"
