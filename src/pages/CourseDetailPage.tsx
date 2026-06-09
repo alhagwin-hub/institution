@@ -1,6 +1,8 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2 } from "lucide-react";
+import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2, CalendarDays, MapPin } from "lucide-react";
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -33,6 +35,21 @@ const CourseDetailPage = () => {
   const course = courses.find((c) => c.id === id);
   const categoryName = categories.find((c) => c.id === course?.category_id)?.name || "";
   const hasManualPaymentUrl = !!course?.manual_payment_url?.trim();
+
+  const { data: sessions = [] } = useQuery({
+    queryKey: ["public-course-sessions", id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("course_sessions")
+        .select("id, title, session_date, start_time, end_time, location")
+        .eq("course_id", id as string)
+        .order("session_date")
+        .order("sort_order");
+      if (error) throw error;
+      return data;
+    },
+  });
 
   const handleCourseAction = () => {
     if (course) navigate(`/courses/${course.id}/enroll`);
@@ -129,6 +146,43 @@ const CourseDetailPage = () => {
                 ))}
               </div>
             </motion.div>
+
+            {sessions.length > 0 && (
+              <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
+                <h2 className="text-xl font-black text-card-foreground mb-6">جدول الجلسات</h2>
+                <div className="space-y-3">
+                  {sessions.map((s, i) => (
+                    <div key={s.id} className="flex items-start gap-3 bg-muted/50 rounded-xl p-4">
+                      <div className="w-10 h-10 rounded-xl gradient-primary text-white flex items-center justify-center text-xs font-bold shrink-0">
+                        {i + 1}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold text-sm text-card-foreground">{s.title}</p>
+                        <div className="flex flex-wrap gap-3 mt-1 text-xs text-muted-foreground">
+                          <span className="inline-flex items-center gap-1">
+                            <CalendarDays className="w-3.5 h-3.5" />
+                            {new Date(s.session_date).toLocaleDateString("ar")}
+                          </span>
+                          {(s.start_time || s.end_time) && (
+                            <span className="inline-flex items-center gap-1">
+                              <Clock className="w-3.5 h-3.5" />
+                              {s.start_time?.slice(0, 5)}
+                              {s.end_time ? ` - ${s.end_time.slice(0, 5)}` : ""}
+                            </span>
+                          )}
+                          {s.location && (
+                            <span className="inline-flex items-center gap-1">
+                              <MapPin className="w-3.5 h-3.5" />
+                              {s.location}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
 
             <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
               className="bg-primary-light border border-primary/10 rounded-2xl p-8 text-center">
