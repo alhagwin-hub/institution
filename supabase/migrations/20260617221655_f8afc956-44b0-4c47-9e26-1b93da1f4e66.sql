@@ -1,0 +1,1 @@
+ALTER TABLE public.enrollment_forms ADD COLUMN IF NOT EXISTS tabby_payment_id TEXT;

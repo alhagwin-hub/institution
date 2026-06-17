@@ -35,6 +35,8 @@ const EnrollmentFormPage = () => {
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [enrollmentId, setEnrollmentId] = useState<string | null>(null);
+  const [tabbyLoading, setTabbyLoading] = useState(false);
 
   const update = (k: keyof typeof initial, v: string) =>
     setForm((p) => ({ ...p, [k]: v }));
@@ -51,7 +53,7 @@ const EnrollmentFormPage = () => {
       return;
     }
     setLoading(true);
-    const { error } = await supabase.from("enrollment_forms").insert({
+    const { data, error } = await supabase.from("enrollment_forms").insert({
       ...form,
       date_of_birth: form.date_of_birth || null,
       program_start_date: form.program_start_date || null,
@@ -61,12 +63,13 @@ const EnrollmentFormPage = () => {
       course_title: course?.title ?? null,
       payment_status: "pending",
       paid_amount: course?.price ?? null,
-    });
+    }).select("id").single();
     setLoading(false);
     if (error) {
       toast.error("تعذر حفظ الاستمارة");
       return;
     }
+    setEnrollmentId(data?.id ?? null);
     toast.success("تم حفظ الاستمارة");
     setDone(true);
   };
@@ -77,6 +80,25 @@ const EnrollmentFormPage = () => {
     } else {
       toast.info("سيتم التواصل معك لإتمام الدفع");
       navigate(`/courses/${id}`);
+    }
+  };
+
+  const payWithTabby = async () => {
+    if (!enrollmentId) return;
+    setTabbyLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("tabby-checkout", {
+        body: { enrollment_id: enrollmentId },
+      });
+      if (error || !data?.web_url) {
+        toast.error("تعذر بدء الدفع عبر تابي. حاول لاحقاً أو اختر طريقة أخرى.");
+        return;
+      }
+      window.location.href = data.web_url;
+    } catch {
+      toast.error("تعذر الاتصال بخدمة تابي");
+    } finally {
+      setTabbyLoading(false);
     }
   };
 
@@ -154,12 +176,22 @@ const EnrollmentFormPage = () => {
                 <p className="text-sm text-muted-foreground mb-6">
                   يمكنك الآن إتمام عملية الدفع لاعتماد تسجيلك في الدورة.
                 </p>
-                <button
-                  onClick={goPay}
-                  className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 inline-flex items-center gap-2"
-                >
-                  الانتقال إلى الدفع <ArrowLeft className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex flex-col items-center gap-3">
+                  <button
+                    onClick={payWithTabby}
+                    disabled={tabbyLoading || !enrollmentId}
+                    className="bg-[#3eedbf] text-[#02333a] px-7 py-3 rounded-xl font-black text-sm hover:opacity-90 disabled:opacity-60 inline-flex items-center justify-center gap-2 w-full max-w-xs"
+                  >
+                    {tabbyLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    الدفع عبر تابي — قسّمها على 4 دفعات
+                  </button>
+                  <button
+                    onClick={goPay}
+                    className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 inline-flex items-center justify-center gap-2 w-full max-w-xs"
+                  >
+                    طرق دفع أخرى <ArrowLeft className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
