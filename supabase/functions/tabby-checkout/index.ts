@@ -1,0 +1,119 @@
+import { createClient } from 'npm:@supabase/supabase-js@2'
+import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
+
+const TABBY_PUBLIC_KEY = Deno.env.get('TABBY_PUBLIC_KEY') ?? 'pk_test_01909be9-c6e2-6552-0d7a-6244172e7ae3'
+const TABBY_MERCHANT_CODE = Deno.env.get('TABBY_MERCHANT_CODE') ?? ''
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response('ok', { headers: corsHeaders })
+  }
+
+  try {
+    const authHeader = req.headers.get('Authorization')
+    if (!authHeader?.startsWith('Bearer ')) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_ANON_KEY')!,
+      { global: { headers: { Authorization: authHeader } } }
+    )
+
+    const token = authHeader.replace('Bearer ', '')
+    const { data: claims, error: authErr } = await supabase.auth.getClaims(token)
+    if (authErr || !claims?.claims) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+    const userId = claims.claims.sub
+
+    const body = await req.json().catch(() => ({}))
+    const enrollmentId = body?.enrollment_id
+    if (!enrollmentId || typeof enrollmentId !== 'string') {
+      return new Response(JSON.stringify({ error: 'enrollment_id required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+
+    const { data: enrollment, error: enErr } = await supabase
+      .from('enrollment_forms')
+      .select('*')
+      .eq('id', enrollmentId)
+      .eq('user_id', userId)
+      .maybeSingle()
+
+    if (enErr || !enrollment) {
+      return new Response(JSON.stringify({ error: 'Enrollment not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+
+    const amountRaw = String(enrollment.paid_amount ?? '').replace(/[^\d.]/g, '')
+    const amount = parseFloat(amountRaw)
+    if (!amount || amount <= 0) {
+      return new Response(JSON.stringify({ error: 'Invalid amount' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+
+    const origin = req.headers.get('origin') ?? 'https://bbf.edu.sa'
+    const returnUrl = `${origin}/courses/${enrollment.course_id ?? ''}?payment=tabby`
+
+    const tabbyBody = {
+      payment: {
+        amount: amount.toFixed(2),
+        currency: 'SAR',
+        description: enrollment.course_title ?? 'Course enrollment',
+        buyer: {
+          phone: enrollment.phone ?? '',
+          email: enrollment.email ?? '',
+          name: enrollment.full_name_en || enrollment.full_name_ar || 'Student',
+        },
+        order: {
+          reference_id: enrollment.id,
+          items: [
+            {
+              title: enrollment.course_title ?? 'Course',
+              quantity: 1,
+              unit_price: amount.toFixed(2),
+              category: 'education',
+            },
+          ],
+        },
+      },
+      lang: 'ar',
+      merchant_code: TABBY_MERCHANT_CODE,
+      merchant_urls: {
+        success: returnUrl + '&status=success',
+        cancel: returnUrl + '&status=cancel',
+        failure: returnUrl + '&status=failure',
+      },
+    }
+
+    const tabbyRes = await fetch('https://api.tabby.ai/api/v2/checkout', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${TABBY_PUBLIC_KEY}`,
+      },
+      body: JSON.stringify(tabbyBody),
+    })
+
+    const tabbyData = await tabbyRes.json()
+    if (!tabbyRes.ok) {
+      console.error('Tabby error', tabbyData)
+      return new Response(JSON.stringify({ error: 'Tabby request failed', details: tabbyData }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+
+    const installments = tabbyData?.configuration?.available_products?.installments
+    const webUrl = Array.isArray(installments) && installments.length ? installments[0]?.web_url : null
+
+    if (!webUrl) {
+      console.error('Tabby not available', tabbyData)
+      return new Response(JSON.stringify({ error: 'Tabby unavailable', status: tabbyData?.status, rejection_reason: tabbyData?.configuration?.products }), { status: 422, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+
+    return new Response(JSON.stringify({ web_url: webUrl, session_id: tabbyData?.id }), {
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      status: 200,
+    })
+  } catch (e) {
+    console.error(e)
+    return new Response(JSON.stringify({ error: 'Internal error' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+  }
+})
