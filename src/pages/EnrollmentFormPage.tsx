@@ -176,20 +176,20 @@ const EnrollmentFormPage = () => {
                 <p className="text-sm text-muted-foreground mb-6">
                   يمكنك الآن إتمام عملية الدفع لاعتماد تسجيلك في الدورة.
                 </p>
-                <div className="flex flex-col items-center gap-3">
+                <div className="flex flex-col md:flex-row items-center justify-center gap-3 w-full">
                   <button
                     onClick={payWithTabby}
                     disabled={tabbyLoading || !enrollmentId}
-                    className="bg-[#3eedbf] text-[#02333a] px-7 py-3 rounded-xl font-black text-sm hover:opacity-90 disabled:opacity-60 inline-flex items-center justify-center gap-2 w-full max-w-xs"
+                    className="bg-[#3eedbf] text-[#02333a] px-7 py-3 rounded-xl font-black text-sm hover:opacity-90 disabled:opacity-60 inline-flex items-center justify-center gap-2 w-full md:w-auto md:min-w-[16rem]"
                   >
                     {tabbyLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                    الدفع عبر تابي — قسّمها على 4 دفعات
+                    ادفع عبر تابي — قسّمها على 4 دفعات
                   </button>
                   <button
                     onClick={goPay}
-                    className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 inline-flex items-center justify-center gap-2 w-full max-w-xs"
+                    className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 inline-flex items-center justify-center gap-2 w-full md:w-auto md:min-w-[16rem]"
                   >
-                    طرق دفع أخرى <ArrowLeft className="w-3.5 h-3.5" />
+                    الدفع اليدوي <ArrowLeft className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
