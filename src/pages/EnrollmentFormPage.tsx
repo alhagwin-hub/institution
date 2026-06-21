@@ -41,15 +41,32 @@ const EnrollmentFormPage = () => {
   const [tabbyLoading, setTabbyLoading] = useState(false);
   const [autoTriggered, setAutoTriggered] = useState(false);
 
+  const payWithTabby = useCallback(async (targetId?: string) => {
+    const idToPay = targetId || enrollmentId;
+    if (!idToPay) return;
+    setTabbyLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("tabby-checkout", {
+        body: { enrollment_id: idToPay },
+      });
+      if (error || !data?.web_url) {
+        toast.error("تعذر بدء الدفع عبر تابي. حاول لاحقاً أو اختر طريقة أخرى.");
+        return;
+      }
+      window.location.href = data.web_url;
+    } catch {
+      toast.error("تعذر الاتصال بخدمة تابي");
+    } finally {
+      setTabbyLoading(false);
+    }
+  }, [enrollmentId]);
+
   useEffect(() => {
     if (autoTabby && done && enrollmentId && !autoTriggered) {
       setAutoTriggered(true);
       payWithTabby(enrollmentId);
     }
-  }, [autoTabby, done, enrollmentId, autoTriggered]);
-
-  const update = (k: keyof typeof initial, v: string) =>
-    setForm((p) => ({ ...p, [k]: v }));
+  }, [autoTabby, done, enrollmentId, autoTriggered, payWithTabby]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
