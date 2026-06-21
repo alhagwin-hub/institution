@@ -3,6 +3,33 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 
 const TABBY_PUBLIC_KEY = Deno.env.get('TABBY_PUBLIC_KEY') ?? 'pk_test_01909be9-c6e2-6552-0d7a-6244172e7ae3'
 const TABBY_MERCHANT_CODE = Deno.env.get('TABBY_MERCHANT_CODE') ?? ''
+const TABBY_SECRET_KEY = Deno.env.get('TABBY_SECRET_KEY') ?? ''
+
+async function ensureWebhook() {
+  if (!TABBY_SECRET_KEY) return
+  try {
+    const webhookUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/tabby-webhook`
+    const listRes = await fetch('https://api.tabby.ai/api/v1/webhooks', {
+      headers: { Authorization: `Bearer ${TABBY_SECRET_KEY}`, 'X-Merchant-Code': TABBY_MERCHANT_CODE },
+    })
+    if (listRes.ok) {
+      const hooks = await listRes.json()
+      const exists = Array.isArray(hooks) && hooks.some((h: any) => h?.url === webhookUrl)
+      if (exists) return
+    }
+    await fetch('https://api.tabby.ai/api/v1/webhooks', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${TABBY_SECRET_KEY}`,
+        'Content-Type': 'application/json',
+        'X-Merchant-Code': TABBY_MERCHANT_CODE,
+      },
+      body: JSON.stringify({ url: webhookUrl, is_test: true }),
+    })
+  } catch (e) {
+    console.error('webhook registration failed', e)
+  }
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -53,6 +80,8 @@ Deno.serve(async (req) => {
 
     const origin = req.headers.get('origin') ?? 'https://bbf.edu.sa'
     const returnUrl = `${origin}/courses/${enrollment.course_id ?? ''}?payment=tabby`
+
+    await ensureWebhook()
 
     const tabbyBody = {
       payment: {
