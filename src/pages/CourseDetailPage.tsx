@@ -1,5 +1,6 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2, CalendarDays, MapPin } from "lucide-react";
+
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -51,9 +52,6 @@ const CourseDetailPage = () => {
     },
   });
 
-  const handleCourseAction = () => {
-    if (course) navigate(`/courses/${course.id}/enroll`);
-  };
 
   if (isLoading) {
     return (
@@ -107,8 +105,16 @@ const CourseDetailPage = () => {
                   <p className="text-muted-foreground text-xs mb-1">رسوم الدورة</p>
                   <p className="text-3xl font-black text-gradient">{course.price}</p>
                 </div>
-                <button onClick={handleCourseAction}
-                  className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm">{hasManualPaymentUrl ? "ادفع الآن" : "سجل الآن"}</button>
+                <div className="space-y-3">
+                  <button onClick={() => navigate(`/courses/${course.id}/enroll`)}
+                    className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm">
+                    {hasManualPaymentUrl ? "الدفع اليدوي" : "سجل الآن"}
+                  </button>
+                  <button onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
+                    className="w-full bg-[#3eedbf] text-[#02333a] py-3 rounded-xl font-black text-sm hover:opacity-90 transition-opacity shadow-sm">
+                    ادفع عبر تابي — قسّمها على 4 دفعات
+                  </button>
+                </div>
                 <div className="mt-5 space-y-3">
                   {courseFeatures.map((f, i) => (
                     <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -188,10 +194,16 @@ const CourseDetailPage = () => {
               className="bg-primary-light border border-primary/10 rounded-2xl p-8 text-center">
               <h3 className="text-lg font-bold text-card-foreground mb-2">مستعد للتسجيل؟</h3>
               <p className="text-muted-foreground mb-5 text-sm">سجل الآن وابدأ رحلتك التعليمية معنا</p>
-              <button onClick={handleCourseAction}
-                className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
-                {hasManualPaymentUrl ? "ادفع الآن" : "سجل الآن"} <ArrowLeft className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onClick={() => navigate(`/courses/${course.id}/enroll`)}
+                  className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
+                  {hasManualPaymentUrl ? "الدفع اليدوي" : "سجل الآن"} <ArrowLeft className="w-3.5 h-3.5" />
+                </button>
+                <button onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
+                  className="bg-[#3eedbf] text-[#02333a] px-7 py-3 rounded-xl font-black text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
+                  ادفع عبر تابي <ArrowLeft className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </motion.div>
           </div>
         </div>
