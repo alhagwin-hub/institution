@@ -25,7 +25,7 @@ const EnrollmentTermsDialog = () => {
       <DialogTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:underline"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-primary/30 bg-primary/5 text-xs font-bold text-primary hover:bg-primary/10 transition-colors"
         >
           <FileText className="w-3.5 h-3.5" /> الشروط والأحكام
         </button>
