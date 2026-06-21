@@ -212,21 +212,22 @@ const EnrollmentFormPage = () => {
                   ))}
                 </div>
 
-                <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer pt-2">
-                  <input
-                    type="checkbox"
-                    checked={agreed}
-                    onChange={(e) => setAgreed(e.target.checked)}
-                    className="mt-0.5"
-                  />
-                  <span>
-                    أُقر بأن جميع البيانات المُدخلة صحيحة وأتحمل المسؤولية كاملةً عن صحتها،
-                    وأوافق على شروط وأحكام التسجيل في المعهد.
-                  </span>
-                </label>
-
-                <div className="pt-1">
-                  <EnrollmentTermsDialog />
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-2">
+                  <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer flex-1">
+                    <input
+                      type="checkbox"
+                      checked={agreed}
+                      onChange={(e) => setAgreed(e.target.checked)}
+                      className="mt-0.5"
+                    />
+                    <span>
+                      أُقر بأن جميع البيانات المُدخلة صحيحة وأتحمل المسؤولية كاملةً عن صحتها،
+                      وأوافق على شروط وأحكام التسجيل في المعهد.
+                    </span>
+                  </label>
+                  <div className="shrink-0">
+                    <EnrollmentTermsDialog />
+                  </div>
                 </div>
 
                 <button
