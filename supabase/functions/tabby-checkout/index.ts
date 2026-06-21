@@ -72,7 +72,12 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Enrollment not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
 
-    const amountRaw = String(enrollment.paid_amount ?? '').replace(/[^\d.]/g, '')
+    // Normalize Arabic-Indic / Eastern-Arabic numerals to ASCII before parsing
+    const normalizeDigits = (s: string) =>
+      s
+        .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+        .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0))
+    const amountRaw = normalizeDigits(String(enrollment.paid_amount ?? '')).replace(/[^\d.]/g, '')
     const amount = parseFloat(amountRaw)
     if (!amount || amount <= 0) {
       return new Response(JSON.stringify({ error: 'Invalid amount' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
