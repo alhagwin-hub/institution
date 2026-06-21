@@ -197,10 +197,16 @@ const CourseDetailPage = () => {
               className="bg-primary-light border border-primary/10 rounded-2xl p-8 text-center">
               <h3 className="text-lg font-bold text-card-foreground mb-2">مستعد للتسجيل؟</h3>
               <p className="text-muted-foreground mb-5 text-sm">سجل الآن وابدأ رحلتك التعليمية معنا</p>
-              <button onClick={handleCourseAction}
-                className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
-                {hasManualPaymentUrl ? "ادفع الآن" : "سجل الآن"} <ArrowLeft className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onClick={() => navigate(`/courses/${course.id}/enroll`)}
+                  className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
+                  {hasManualPaymentUrl ? "الدفع اليدوي" : "سجل الآن"} <ArrowLeft className="w-3.5 h-3.5" />
+                </button>
+                <button onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
+                  className="bg-[#3eedbf] text-[#02333a] px-7 py-3 rounded-xl font-black text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
+                  ادفع عبر تابي <ArrowLeft className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </motion.div>
           </div>
         </div>
