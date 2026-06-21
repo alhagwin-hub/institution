@@ -93,12 +93,13 @@ const EnrollmentFormPage = () => {
     }
   };
 
-  const payWithTabby = async () => {
-    if (!enrollmentId) return;
+  const payWithTabby = async (targetId?: string) => {
+    const idToPay = targetId || enrollmentId;
+    if (!idToPay) return;
     setTabbyLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("tabby-checkout", {
-        body: { enrollment_id: enrollmentId },
+        body: { enrollment_id: idToPay },
       });
       if (error || !data?.web_url) {
         toast.error("تعذر بدء الدفع عبر تابي. حاول لاحقاً أو اختر طريقة أخرى.");
