@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useNavigate, useParams, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, ClipboardList, Loader2, CheckCircle2, ArrowLeft } from "lucide-react";
@@ -68,6 +68,9 @@ const EnrollmentFormPage = () => {
     }
   }, [autoTabby, done, enrollmentId, autoTriggered, payWithTabby]);
 
+  const update = (k: keyof typeof initial, v: string) =>
+    setForm((p) => ({ ...p, [k]: v }));
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!agreed) {
@@ -110,25 +113,6 @@ const EnrollmentFormPage = () => {
     }
   };
 
-  const payWithTabby = async (targetId?: string) => {
-    const idToPay = targetId || enrollmentId;
-    if (!idToPay) return;
-    setTabbyLoading(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("tabby-checkout", {
-        body: { enrollment_id: idToPay },
-      });
-      if (error || !data?.web_url) {
-        toast.error("تعذر بدء الدفع عبر تابي. حاول لاحقاً أو اختر طريقة أخرى.");
-        return;
-      }
-      window.location.href = data.web_url;
-    } catch {
-      toast.error("تعذر الاتصال بخدمة تابي");
-    } finally {
-      setTabbyLoading(false);
-    }
-  };
 
   const fields: { k: keyof typeof initial; label: string; type?: string }[] = [
     { k: "full_name_ar", label: "الاسم الرباعي بالعربية كما بالهوية" },
