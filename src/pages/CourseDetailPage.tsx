@@ -52,9 +52,6 @@ const CourseDetailPage = () => {
     },
   });
 
-  const handleCourseAction = () => {
-    if (course) navigate(`/courses/${course.id}/enroll`);
-  };
 
   if (isLoading) {
     return (
