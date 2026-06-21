@@ -27,6 +27,8 @@ const initial = {
 const EnrollmentFormPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const autoTabby = searchParams.get("tabby") === "1";
   const { data: courses = [] } = useCourses();
   const course = courses.find((c) => c.id === id);
   const { user, loading: authLoading } = useStudentAuth();
@@ -37,6 +39,14 @@ const EnrollmentFormPage = () => {
   const [done, setDone] = useState(false);
   const [enrollmentId, setEnrollmentId] = useState<string | null>(null);
   const [tabbyLoading, setTabbyLoading] = useState(false);
+  const [autoTriggered, setAutoTriggered] = useState(false);
+
+  useEffect(() => {
+    if (autoTabby && done && enrollmentId && !autoTriggered) {
+      setAutoTriggered(true);
+      payWithTabby(enrollmentId);
+    }
+  }, [autoTabby, done, enrollmentId, autoTriggered]);
 
   const update = (k: keyof typeof initial, v: string) =>
     setForm((p) => ({ ...p, [k]: v }));
