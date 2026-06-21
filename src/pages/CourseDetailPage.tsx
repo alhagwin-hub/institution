@@ -108,8 +108,16 @@ const CourseDetailPage = () => {
                   <p className="text-muted-foreground text-xs mb-1">رسوم الدورة</p>
                   <p className="text-3xl font-black text-gradient">{course.price}</p>
                 </div>
-                <button onClick={handleCourseAction}
-                  className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm">{hasManualPaymentUrl ? "ادفع الآن" : "سجل الآن"}</button>
+                <div className="space-y-3">
+                  <button onClick={() => navigate(`/courses/${course.id}/enroll`)}
+                    className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm">
+                    {hasManualPaymentUrl ? "الدفع اليدوي" : "سجل الآن"}
+                  </button>
+                  <button onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
+                    className="w-full bg-[#3eedbf] text-[#02333a] py-3 rounded-xl font-black text-sm hover:opacity-90 transition-opacity shadow-sm">
+                    ادفع عبر تابي — قسّمها على 4 دفعات
+                  </button>
+                </div>
                 <div className="mt-5 space-y-3">
                   {courseFeatures.map((f, i) => (
                     <div key={i} className="flex items-center gap-2 text-xs text-muted-foreground">
