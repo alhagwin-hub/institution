@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 
-const TABBY_PUBLIC_KEY = Deno.env.get('TABBY_PUBLIC_KEY') ?? 'pk_test_01909be9-c6e2-6552-0d7a-6244172e7ae3'
+const TABBY_PUBLIC_KEY = Deno.env.get('TABBY_PUBLIC_KEY') ?? ''
 const TABBY_MERCHANT_CODE = Deno.env.get('TABBY_MERCHANT_CODE') ?? ''
 const TABBY_SECRET_KEY = Deno.env.get('TABBY_SECRET_KEY') ?? ''
 
@@ -54,6 +54,11 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
     const userId = claims.claims.sub
+
+    if (!TABBY_PUBLIC_KEY) {
+      console.error('Missing TABBY_PUBLIC_KEY secret')
+      return new Response(JSON.stringify({ error: 'Tabby not configured', details: 'TABBY_PUBLIC_KEY missing' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
 
     const body = await req.json().catch(() => ({}))
     const enrollmentId = body?.enrollment_id
@@ -128,10 +133,12 @@ Deno.serve(async (req) => {
       body: JSON.stringify(tabbyBody),
     })
 
-    const tabbyData = await tabbyRes.json()
+    const tabbyText = await tabbyRes.text()
+    let tabbyData: any = {}
+    try { tabbyData = JSON.parse(tabbyText) } catch { tabbyData = { raw: tabbyText } }
     if (!tabbyRes.ok) {
-      console.error('Tabby error', tabbyData)
-      return new Response(JSON.stringify({ error: 'Tabby request failed', details: tabbyData }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      console.error('Tabby error', tabbyRes.status, tabbyText)
+      return new Response(JSON.stringify({ error: 'Tabby request failed', http_status: tabbyRes.status, details: tabbyData }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
 
     const installments = tabbyData?.configuration?.available_products?.installments
