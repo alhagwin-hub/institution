@@ -8,6 +8,7 @@ import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
+import TabbyPayButton from "@/components/TabbyPayButton";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import { useState } from "react";
 import { useCategories, useCourses } from "@/hooks/useCoursesData";
