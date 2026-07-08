@@ -9,12 +9,15 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Optional shared-secret validation: Tabby sends the configured header.
-    if (TABBY_WEBHOOK_SECRET) {
-      const provided = req.headers.get('x-tabby-secret') ?? req.headers.get('authorization')
-      if (provided !== TABBY_WEBHOOK_SECRET && provided !== `Bearer ${TABBY_WEBHOOK_SECRET}`) {
-        return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
-      }
+    // Fail closed: never accept unauthenticated requests. If no secret is
+    // configured, reject everything rather than trusting arbitrary payloads.
+    if (!TABBY_WEBHOOK_SECRET) {
+      console.error('TABBY_WEBHOOK_SECRET is not configured; rejecting webhook request')
+      return new Response(JSON.stringify({ error: 'Webhook not configured' }), { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+    const provided = req.headers.get('x-tabby-secret') ?? req.headers.get('authorization')
+    if (provided !== TABBY_WEBHOOK_SECRET && provided !== `Bearer ${TABBY_WEBHOOK_SECRET}`) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
 
     const payload = await req.json().catch(() => null)
