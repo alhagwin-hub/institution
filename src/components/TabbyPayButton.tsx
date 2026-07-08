@@ -16,11 +16,14 @@ const TabbyPayButton = ({ onClick, loading, disabled, className = "" }: TabbyPay
   <button
     onClick={onClick}
     disabled={disabled || loading}
-    className={`bg-[#3eedbf] text-[#02333a] rounded-xl font-black text-sm hover:opacity-90 transition-opacity shadow-sm disabled:opacity-60 inline-flex items-center justify-center gap-2 px-6 py-3 ${className}`}
+    aria-label="ادفع لاحقًا مع تابي — قسّمها على 4 دفعات"
+    className={`inline-flex items-center justify-center rounded-xl hover:opacity-90 transition-opacity disabled:opacity-60 ${className}`}
   >
-    {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-    <span>قسّمها على 4 دفعات · بدون فوائد مع</span>
-    <img src={tabbyBadge} alt="تابي" className="h-5 w-auto" />
+    {loading ? (
+      <Loader2 className="w-6 h-6 animate-spin text-[#02333a]" />
+    ) : (
+      <img src={tabbyBadge} alt="تابي" className="h-12 w-auto" />
+    )}
   </button>
 );
 
