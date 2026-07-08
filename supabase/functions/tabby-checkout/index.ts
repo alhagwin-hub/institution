@@ -92,11 +92,35 @@ Deno.serve(async (req) => {
       s
         .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
         .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06F0))
-    const amountRaw = normalizeDigits(String(enrollment.paid_amount ?? '')).replace(/[^\d.]/g, '')
+
+    // SECURITY: never trust the client-supplied enrollment_forms.paid_amount.
+    // Resolve the authoritative price from the courses table server-side.
+    if (!enrollment.course_id) {
+      return new Response(JSON.stringify({ error: 'Enrollment has no course' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+    const admin = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    )
+    const { data: course, error: courseErr } = await admin
+      .from('courses')
+      .select('price, title')
+      .eq('id', enrollment.course_id)
+      .maybeSingle()
+    if (courseErr || !course) {
+      return new Response(JSON.stringify({ error: 'Course not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+    const amountRaw = normalizeDigits(String(course.price ?? '')).replace(/[^\d.]/g, '')
     const amount = parseFloat(amountRaw)
     if (!amount || amount <= 0) {
-      return new Response(JSON.stringify({ error: 'Invalid amount' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+      return new Response(JSON.stringify({ error: 'Invalid course price' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
+
+    // Persist the authoritative amount so downstream records stay correct
+    await admin
+      .from('enrollment_forms')
+      .update({ paid_amount: String(course.price ?? amount) })
+      .eq('id', enrollment.id)
 
     const origin = req.headers.get('origin') ?? 'https://bbf.edu.sa'
     const returnUrl = `${origin}/courses/${enrollment.course_id ?? ''}?payment=tabby`
@@ -107,7 +131,7 @@ Deno.serve(async (req) => {
       payment: {
         amount: amount.toFixed(2),
         currency: 'SAR',
-        description: enrollment.course_title ?? 'Course enrollment',
+        description: course.title ?? enrollment.course_title ?? 'Course enrollment',
         buyer: {
           phone: enrollment.phone ?? '',
           email: enrollment.email ?? '',
@@ -117,7 +141,7 @@ Deno.serve(async (req) => {
           reference_id: enrollment.id,
           items: [
             {
-              title: enrollment.course_title ?? 'Course',
+              title: course.title ?? enrollment.course_title ?? 'Course',
               quantity: 1,
               unit_price: amount.toFixed(2),
               category: 'education',
