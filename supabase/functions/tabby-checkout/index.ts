@@ -1,31 +1,41 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 
-const TABBY_PUBLIC_KEY = Deno.env.get('TABBY_PUBLIC_KEY') ?? ''
-const TABBY_MERCHANT_CODE = Deno.env.get('TABBY_MERCHANT_CODE') ?? ''
-const TABBY_SECRET_KEY = Deno.env.get('TABBY_SECRET_KEY') ?? ''
+// Trim to strip any stray whitespace/newlines that break HTTP header (ByteString) construction
+const TABBY_PUBLIC_KEY = (Deno.env.get('TABBY_PUBLIC_KEY') ?? '').trim()
+const TABBY_MERCHANT_CODE = (Deno.env.get('TABBY_MERCHANT_CODE') ?? '').trim()
+const TABBY_SECRET_KEY = (Deno.env.get('TABBY_SECRET_KEY') ?? '').trim()
+const TABBY_WEBHOOK_SECRET = (Deno.env.get('TABBY_WEBHOOK_SECRET') ?? '').trim()
 
 async function ensureWebhook() {
   if (!TABBY_SECRET_KEY) return
   try {
     const webhookUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/tabby-webhook`
+    const authHeaders: Record<string, string> = {
+      Authorization: `Bearer ${TABBY_SECRET_KEY}`,
+      'X-Merchant-Code': TABBY_MERCHANT_CODE,
+    }
     const listRes = await fetch('https://api.tabby.ai/api/v1/webhooks', {
-      headers: { Authorization: `Bearer ${TABBY_SECRET_KEY}`, 'X-Merchant-Code': TABBY_MERCHANT_CODE },
+      headers: authHeaders,
     })
     if (listRes.ok) {
       const hooks = await listRes.json()
       const exists = Array.isArray(hooks) && hooks.some((h: any) => h?.url === webhookUrl)
       if (exists) return
     }
-    await fetch('https://api.tabby.ai/api/v1/webhooks', {
+    const registerBody: Record<string, unknown> = { url: webhookUrl, is_test: true }
+    // Ask Tabby to echo a shared secret header on every event so we can trust it
+    if (TABBY_WEBHOOK_SECRET) {
+      registerBody.header = { title: 'x-tabby-secret', value: TABBY_WEBHOOK_SECRET }
+    }
+    const createRes = await fetch('https://api.tabby.ai/api/v1/webhooks', {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${TABBY_SECRET_KEY}`,
-        'Content-Type': 'application/json',
-        'X-Merchant-Code': TABBY_MERCHANT_CODE,
-      },
-      body: JSON.stringify({ url: webhookUrl, is_test: true }),
+      headers: { ...authHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify(registerBody),
     })
+    if (!createRes.ok) {
+      console.error('webhook registration returned', createRes.status, await createRes.text())
+    }
   } catch (e) {
     console.error('webhook registration failed', e)
   }

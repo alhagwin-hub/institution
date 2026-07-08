@@ -2,3 +2,6 @@ project_id = "hfnwxpqnhznbkvnhiihq"
 
 [functions.delete-user]
 verify_jwt = false
+
+[functions.tabby-webhook]
+verify_jwt = false
