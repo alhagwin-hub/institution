@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCourses } from "@/hooks/useCoursesData";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import EnrollmentTermsDialog from "@/components/EnrollmentTermsDialog";
+import tabbyBadge from "@/assets/tabby-badge.svg";
 
 const initial = {
   full_name_ar: "",
@@ -195,7 +196,8 @@ const EnrollmentFormPage = () => {
                     className="bg-[#3eedbf] text-[#02333a] px-7 py-3 rounded-xl font-black text-sm hover:opacity-90 disabled:opacity-60 inline-flex items-center justify-center gap-2 w-full md:w-auto md:min-w-[16rem]"
                   >
                     {tabbyLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                    ادفع عبر تابي — قسّمها على 4 دفعات
+                    ادفع لاحقًا مع
+                    <img src={tabbyBadge} alt="تابي" className="h-5 w-auto" />
                   </button>
                   <button
                     onClick={goPay}
