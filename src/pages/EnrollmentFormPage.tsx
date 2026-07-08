@@ -93,7 +93,6 @@ const EnrollmentFormPage = () => {
       course_id: course?.id ?? null,
       course_title: course?.title ?? null,
       payment_status: "pending",
-      paid_amount: course?.price ?? null,
     }).select("id").single();
     setLoading(false);
     if (error) {
