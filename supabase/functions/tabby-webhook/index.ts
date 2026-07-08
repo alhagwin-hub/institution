@@ -46,7 +46,12 @@ Deno.serve(async (req) => {
 
     const { error } = await supabase
       .from('enrollment_forms')
-      .update({ payment_status: paymentStatus, tabby_payment_id: paymentId ?? null })
+      .update({
+        payment_status: paymentStatus,
+        tabby_payment_id: paymentId ?? null,
+        tabby_status: status ?? null,
+        webhook_received_at: new Date().toISOString(),
+      })
       .eq('id', referenceId)
 
     if (error) {
