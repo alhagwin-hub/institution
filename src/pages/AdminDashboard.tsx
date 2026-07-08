@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList, Loader2, Layout, Users, CalendarDays } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import { isCurrentUserAdmin, adminLogout } from "@/lib/adminAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminCourses from "@/components/admin/AdminCourses";
@@ -13,6 +14,7 @@ import AdminTestimonials from "@/components/admin/AdminTestimonials";
 import AdminCourseInterests from "@/components/admin/AdminCourseInterests";
 import AdminHeroImages from "@/components/admin/AdminHeroImages";
 import AdminUsers from "@/components/admin/AdminUsers";
+import AdminPayments from "@/components/admin/AdminPayments";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -124,6 +126,10 @@ const AdminDashboard = () => {
               <ClipboardList className="w-4 h-4" />
               <span>طلبات الدورات</span>
             </TabsTrigger>
+            <TabsTrigger value="payments" className="gap-2 flex-1 min-w-[120px]">
+              <CreditCard className="w-4 h-4" />
+              <span>المدفوعات</span>
+            </TabsTrigger>
             <TabsTrigger value="users" className="gap-2 flex-1 min-w-[120px]">
               <Users className="w-4 h-4" />
               <span>المستخدمون</span>
@@ -157,6 +163,9 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="interests">
             <AdminCourseInterests />
+          </TabsContent>
+          <TabsContent value="payments">
+            <AdminPayments />
           </TabsContent>
           <TabsContent value="users">
             <AdminUsers />

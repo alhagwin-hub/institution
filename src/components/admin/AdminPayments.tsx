@@ -1,0 +1,157 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2, CreditCard, RefreshCw } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+
+type Payment = {
+  id: string;
+  full_name_ar: string | null;
+  course_title: string | null;
+  paid_amount: string | null;
+  payment_status: string | null;
+  tabby_status: string | null;
+  tabby_payment_id: string | null;
+  webhook_received_at: string | null;
+  created_at: string | null;
+};
+
+const STATUS_LABEL: Record<string, string> = {
+  paid: "مدفوع",
+  failed: "فشل",
+  pending: "قيد الانتظار",
+};
+const STATUS_COLOR: Record<string, string> = {
+  paid: "bg-green-100 text-green-700",
+  failed: "bg-red-100 text-red-700",
+  pending: "bg-yellow-100 text-yellow-700",
+};
+
+const fmt = (d: string | null) => {
+  if (!d) return "—";
+  return new Date(d).toLocaleString("ar-SA", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+};
+
+const STATUSES = ["all", "paid", "pending", "failed"] as const;
+
+const AdminPayments = () => {
+  const [filter, setFilter] = useState<(typeof STATUSES)[number]>("all");
+
+  const { data: items, isLoading, refetch, isFetching } = useQuery({
+    queryKey: ["admin-payments"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("enrollment_forms")
+        .select(
+          "id, full_name_ar, course_title, paid_amount, payment_status, tabby_status, tabby_payment_id, webhook_received_at, created_at"
+        )
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as Payment[];
+    },
+  });
+
+  const filtered = (items || []).filter((p) =>
+    filter === "all" ? true : (p.payment_status || "pending") === filter
+  );
+
+  if (isLoading)
+    return (
+      <div className="flex justify-center p-10">
+        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+      </div>
+    );
+
+  return (
+    <div>
+      <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
+        <h2 className="font-bold text-lg flex items-center gap-2">
+          <CreditCard className="w-5 h-5 text-primary" />
+          حالة المدفوعات
+        </h2>
+        <button
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors disabled:opacity-50"
+        >
+          <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
+          تحديث
+        </button>
+      </div>
+
+      <div className="flex flex-wrap gap-2 mb-4">
+        {STATUSES.map((s) => (
+          <button
+            key={s}
+            onClick={() => setFilter(s)}
+            className={`text-xs font-semibold px-3.5 py-1.5 rounded-full border transition-colors ${
+              filter === s
+                ? "bg-primary text-primary-foreground border-primary"
+                : "border-border hover:bg-muted"
+            }`}
+          >
+            {s === "all" ? "الكل" : STATUS_LABEL[s]}
+          </button>
+        ))}
+      </div>
+
+      {filtered.length === 0 ? (
+        <p className="text-sm text-muted-foreground py-10 text-center">
+          لا توجد عمليات دفع لعرضها.
+        </p>
+      ) : (
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+          <table className="w-full text-sm text-right">
+            <thead>
+              <tr className="border-b border-border text-xs text-muted-foreground">
+                <th className="p-3 font-semibold">الطالبة</th>
+                <th className="p-3 font-semibold">الدورة</th>
+                <th className="p-3 font-semibold">المبلغ</th>
+                <th className="p-3 font-semibold">الحالة</th>
+                <th className="p-3 font-semibold">حالة تابي</th>
+                <th className="p-3 font-semibold">آخر Webhook</th>
+                <th className="p-3 font-semibold">تاريخ الطلب</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((p) => {
+                const st = p.payment_status || "pending";
+                return (
+                  <tr key={p.id} className="border-b border-border/60 last:border-0">
+                    <td className="p-3 font-semibold text-card-foreground">
+                      {p.full_name_ar || "—"}
+                    </td>
+                    <td className="p-3 text-muted-foreground">{p.course_title || "—"}</td>
+                    <td className="p-3 text-muted-foreground">{p.paid_amount || "—"}</td>
+                    <td className="p-3">
+                      <span
+                        className={`inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${
+                          STATUS_COLOR[st] || "bg-muted text-muted-foreground"
+                        }`}
+                      >
+                        {STATUS_LABEL[st] || st}
+                      </span>
+                    </td>
+                    <td className="p-3 text-xs text-muted-foreground">
+                      {p.tabby_status || "—"}
+                    </td>
+                    <td className="p-3 text-xs text-muted-foreground whitespace-nowrap">
+                      {fmt(p.webhook_received_at)}
+                    </td>
+                    <td className="p-3 text-xs text-muted-foreground whitespace-nowrap">
+                      {fmt(p.created_at)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AdminPayments;
