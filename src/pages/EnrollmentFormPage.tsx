@@ -11,7 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCourses } from "@/hooks/useCoursesData";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import EnrollmentTermsDialog from "@/components/EnrollmentTermsDialog";
-import tabbyBadge from "@/assets/tabby-badge.svg";
+import TabbyPayButton from "@/components/TabbyPayButton";
 
 const initial = {
   full_name_ar: "",
@@ -190,15 +190,12 @@ const EnrollmentFormPage = () => {
                   يمكنك الآن إتمام عملية الدفع لاعتماد تسجيلك في الدورة.
                 </p>
                 <div className="flex flex-col md:flex-row items-center justify-center gap-3 w-full">
-                  <button
+                  <TabbyPayButton
                     onClick={() => payWithTabby()}
-                    disabled={tabbyLoading || !enrollmentId}
-                    className="bg-[#3eedbf] text-[#02333a] px-7 py-3 rounded-xl font-black text-sm hover:opacity-90 disabled:opacity-60 inline-flex items-center justify-center gap-2 w-full md:w-auto md:min-w-[16rem]"
-                  >
-                    {tabbyLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                    ادفع لاحقًا مع
-                    <img src={tabbyBadge} alt="تابي" className="h-5 w-auto" />
-                  </button>
+                    loading={tabbyLoading}
+                    disabled={!enrollmentId}
+                    className="w-full md:w-auto md:min-w-[16rem]"
+                  />
                   <button
                     onClick={goPay}
                     className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 inline-flex items-center justify-center gap-2 w-full md:w-auto md:min-w-[16rem]"
