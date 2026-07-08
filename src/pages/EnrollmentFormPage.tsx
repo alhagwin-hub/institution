@@ -84,6 +84,13 @@ const EnrollmentFormPage = () => {
       return;
     }
     setLoading(true);
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      setLoading(false);
+      toast.error("انتهت جلستك، الرجاء تسجيل الدخول مجدداً");
+      navigate("/student/login");
+      return;
+    }
     const { data, error } = await supabase.from("enrollment_forms").insert({
       ...form,
       date_of_birth: form.date_of_birth || null,
@@ -96,7 +103,13 @@ const EnrollmentFormPage = () => {
     }).select("id").single();
     setLoading(false);
     if (error) {
-      toast.error("تعذر حفظ الاستمارة");
+      console.error("enrollment insert failed:", error);
+      if (error.code === "42501" || /row-level security/i.test(error.message)) {
+        toast.error("انتهت جلستك، سجّل الدخول مجدداً");
+        navigate("/student/login");
+      } else {
+        toast.error(`تعذر حفظ الاستمارة: ${error.message}`);
+      }
       return;
     }
     setEnrollmentId(data?.id ?? null);
