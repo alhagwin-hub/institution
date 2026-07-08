@@ -222,7 +222,9 @@ export type Database = {
           phone: string | null
           program_start_date: string | null
           tabby_payment_id: string | null
+          tabby_status: string | null
           user_id: string | null
+          webhook_received_at: string | null
         }
         Insert: {
           agreed?: boolean | null
@@ -242,7 +244,9 @@ export type Database = {
           phone?: string | null
           program_start_date?: string | null
           tabby_payment_id?: string | null
+          tabby_status?: string | null
           user_id?: string | null
+          webhook_received_at?: string | null
         }
         Update: {
           agreed?: boolean | null
@@ -262,7 +266,9 @@ export type Database = {
           phone?: string | null
           program_start_date?: string | null
           tabby_payment_id?: string | null
+          tabby_status?: string | null
           user_id?: string | null
+          webhook_received_at?: string | null
         }
         Relationships: []
       }
