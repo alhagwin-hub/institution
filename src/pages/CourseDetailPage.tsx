@@ -1,5 +1,5 @@
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2, CalendarDays, MapPin } from "lucide-react";
+import { Clock, ArrowRight, CheckCircle, CheckCircle2, BookOpen, Award, Users, ArrowLeft, Loader2, CalendarDays, MapPin } from "lucide-react";
 
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
@@ -34,6 +34,7 @@ const CourseDetailPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [showRegister, setShowRegister] = useState(false);
+  const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const { data: courses = [], isLoading } = useCourses();
   const { data: categories = [] } = useCategories();
   const course = courses.find((c) => c.id === id);
@@ -45,6 +46,7 @@ const CourseDetailPage = () => {
     if (searchParams.get("payment") !== "tabby") return;
     const status = searchParams.get("status");
     if (status === "success") {
+      setPaymentConfirmed(true);
       toast.success("تم استلام الدفع عبر تابي بنجاح! سيتم تأكيد تسجيلك قريباً.");
     } else if (status === "cancel") {
       toast.info("تم إلغاء عملية الدفع عبر تابي.");
@@ -210,20 +212,32 @@ const CourseDetailPage = () => {
               </motion.div>
             )}
 
-            <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
-              className="bg-primary-light border border-primary/10 rounded-2xl p-8 text-center">
-              <h3 className="text-lg font-bold text-card-foreground mb-2">مستعد للتسجيل؟</h3>
-              <p className="text-muted-foreground mb-5 text-sm">سجل الآن وابدأ رحلتك التعليمية معنا</p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button onClick={() => navigate(`/courses/${course.id}/enroll`)}
-                  className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
-                  {hasManualPaymentUrl ? "الدفع اليدوي" : "سجل الآن"} <ArrowLeft className="w-3.5 h-3.5" />
-                </button>
-                <TabbyPayButton
-                  onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
-                />
-              </div>
-            </motion.div>
+            {paymentConfirmed ? (
+              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+                className="bg-primary-light border border-primary/20 rounded-2xl p-8 text-center">
+                <CheckCircle2 className="w-14 h-14 text-primary mx-auto mb-3" />
+                <h3 className="text-lg font-black text-card-foreground mb-2">تم استلام دفعتك بنجاح!</h3>
+                <p className="text-muted-foreground text-sm">
+                  شكراً لك، تم تسجيل دفعتك عبر تابي وسيتم تأكيد تسجيلك في الدورة قريباً.
+                  ستصلك رسالة تأكيد على بريدك الإلكتروني وجوالك.
+                </p>
+              </motion.div>
+            ) : (
+              <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
+                className="bg-primary-light border border-primary/10 rounded-2xl p-8 text-center">
+                <h3 className="text-lg font-bold text-card-foreground mb-2">مستعد للتسجيل؟</h3>
+                <p className="text-muted-foreground mb-5 text-sm">سجل الآن وابدأ رحلتك التعليمية معنا</p>
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <button onClick={() => navigate(`/courses/${course.id}/enroll`)}
+                    className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
+                    {hasManualPaymentUrl ? "الدفع اليدوي" : "سجل الآن"} <ArrowLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <TabbyPayButton
+                    onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
+                  />
+                </div>
+              </motion.div>
+            )}
           </div>
         </div>
 
