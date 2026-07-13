@@ -11,8 +11,18 @@ const sanitizeHeaderValue = (v: string | undefined) =>
     // strip control chars (incl. \r \n \t) and anything above U+00FF
     .replace(/[^\x20-\x7E\xA0-\xFF]/g, '')
 
-const normalizeBearerToken = (v: string | undefined) =>
-  sanitizeHeaderValue(v).replace(/^Bearer\s+/i, '').trim()
+const stripWrappingQuotes = (v: string) =>
+  v.replace(/^[`'\"]+|[`'\"]+$/g, '').trim()
+
+const normalizeBearerToken = (v: string | undefined) => {
+  let token = sanitizeHeaderValue(v)
+  token = token.replace(/^\s*(?:export\s+)?[A-Z0-9_]+\s*=\s*/i, '')
+  token = token.replace(/^Authorization\s*:\s*/i, '')
+  token = token.replace(/^Bearer\s+/i, '')
+  token = stripWrappingQuotes(token)
+  token = token.replace(/\s+/g, '')
+  return token
+}
 
 const TABBY_PUBLIC_KEY = normalizeBearerToken(Deno.env.get('TABBY_PUBLIC_KEY'))
 const TABBY_MERCHANT_CODE = sanitizeHeaderValue(Deno.env.get('TABBY_MERCHANT_CODE'))
