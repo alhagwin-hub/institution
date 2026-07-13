@@ -193,11 +193,6 @@ Deno.serve(async (req) => {
     let tabbyRes: Response | null = null
     let tabbyText = ''
     for (const [index, token] of checkoutAuthTokens.entries()) {
-      console.log('Tabby auth attempt', index, {
-        prefix: token.slice(0, 8),
-        length: token.length,
-        merchant_code_len: TABBY_MERCHANT_CODE.length,
-      })
       tabbyRes = await fetch('https://api.tabby.sa/api/v2/checkout', {
         method: 'POST',
         headers: {
