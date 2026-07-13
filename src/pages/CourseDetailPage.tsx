@@ -3,6 +3,7 @@ import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Load
 
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
