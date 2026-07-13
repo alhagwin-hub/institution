@@ -79,9 +79,9 @@ Deno.serve(async (req) => {
     }
     const userId = claims.claims.sub
 
-    if (!TABBY_PUBLIC_KEY) {
-      console.error('Missing TABBY_PUBLIC_KEY secret')
-      return new Response(JSON.stringify({ error: 'Tabby not configured', details: 'TABBY_PUBLIC_KEY missing' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    if (!TABBY_SECRET_KEY) {
+      console.error('Missing TABBY_SECRET_KEY secret')
+      return new Response(JSON.stringify({ error: 'Tabby not configured', details: 'TABBY_SECRET_KEY missing' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
 
     const body = await req.json().catch(() => ({}))
@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${TABBY_PUBLIC_KEY}`,
+        Authorization: `Bearer ${TABBY_SECRET_KEY}`,
       },
       body: JSON.stringify(tabbyBody),
     })
