@@ -11,20 +11,27 @@ const sanitizeHeaderValue = (v: string | undefined) =>
     // strip control chars (incl. \r \n \t) and anything above U+00FF
     .replace(/[^\x20-\x7E\xA0-\xFF]/g, '')
 
-const TABBY_PUBLIC_KEY = sanitizeHeaderValue(Deno.env.get('TABBY_PUBLIC_KEY'))
+const normalizeBearerToken = (v: string | undefined) =>
+  sanitizeHeaderValue(v).replace(/^Bearer\s+/i, '').trim()
+
+const TABBY_PUBLIC_KEY = normalizeBearerToken(Deno.env.get('TABBY_PUBLIC_KEY'))
 const TABBY_MERCHANT_CODE = sanitizeHeaderValue(Deno.env.get('TABBY_MERCHANT_CODE'))
-const TABBY_SECRET_KEY = sanitizeHeaderValue(Deno.env.get('TABBY_SECRET_KEY'))
+const TABBY_SECRET_KEY = normalizeBearerToken(Deno.env.get('TABBY_SECRET_KEY'))
 // Webhook secret is sent inside a JSON body (not a header), but keep it clean too
 const TABBY_WEBHOOK_SECRET = (Deno.env.get('TABBY_WEBHOOK_SECRET') ?? '').trim()
 
+const uniqueTokens = (...tokens: string[]) =>
+  tokens.filter((token, index, arr) => token && arr.indexOf(token) === index)
+
 async function ensureWebhook() {
-  if (!TABBY_SECRET_KEY) return
+  const authToken = TABBY_SECRET_KEY || TABBY_PUBLIC_KEY
+  if (!authToken) return
   try {
     const webhookUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/tabby-webhook`
     // Build headers defensively: only include values that are non-empty and
     // valid ByteStrings so a bad secret can never crash the fetch.
     const authHeaders: Record<string, string> = {
-      Authorization: `Bearer ${TABBY_SECRET_KEY}`,
+      Authorization: `Bearer ${authToken}`,
     }
     if (TABBY_MERCHANT_CODE) {
       authHeaders['X-Merchant-Code'] = TABBY_MERCHANT_CODE
@@ -79,9 +86,10 @@ Deno.serve(async (req) => {
     }
     const userId = claims.claims.sub
 
-    if (!TABBY_SECRET_KEY) {
-      console.error('Missing TABBY_SECRET_KEY secret')
-      return new Response(JSON.stringify({ error: 'Tabby not configured', details: 'TABBY_SECRET_KEY missing' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    const checkoutAuthTokens = uniqueTokens(TABBY_PUBLIC_KEY, TABBY_SECRET_KEY)
+    if (!checkoutAuthTokens.length) {
+      console.error('Missing Tabby auth key')
+      return new Response(JSON.stringify({ error: 'Tabby not configured', details: 'Tabby auth key missing' }), { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
 
     const body = await req.json().catch(() => ({}))
@@ -172,16 +180,26 @@ Deno.serve(async (req) => {
       },
     }
 
-    const tabbyRes = await fetch('https://api.tabby.ai/api/v2/checkout', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${TABBY_SECRET_KEY}`,
-      },
-      body: JSON.stringify(tabbyBody),
-    })
+    let tabbyRes: Response | null = null
+    let tabbyText = ''
+    for (const [index, token] of checkoutAuthTokens.entries()) {
+      tabbyRes = await fetch('https://api.tabby.ai/api/v2/checkout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(tabbyBody),
+      })
+      tabbyText = await tabbyRes.text()
+      if (tabbyRes.status !== 401 || index === checkoutAuthTokens.length - 1) break
+      console.warn('Tabby checkout rejected auth token, retrying with alternate configured key')
+    }
 
-    const tabbyText = await tabbyRes.text()
+    if (!tabbyRes) {
+      return new Response(JSON.stringify({ error: 'Tabby request failed' }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
+    }
+
     let tabbyData: any = {}
     try { tabbyData = JSON.parse(tabbyText) } catch { tabbyData = { raw: tabbyText } }
     if (!tabbyRes.ok) {
