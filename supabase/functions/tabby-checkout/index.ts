@@ -183,8 +183,6 @@ Deno.serve(async (req) => {
       },
       lang: 'ar',
       merchant_urls: {
-      ...(TABBY_MERCHANT_CODE ? { merchant_code: TABBY_MERCHANT_CODE } : {}),
-      merchant_urls: {
         success: returnUrl + '&status=success',
         cancel: returnUrl + '&status=cancel',
         failure: returnUrl + '&status=failure',
