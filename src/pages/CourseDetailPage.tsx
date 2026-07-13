@@ -1,8 +1,9 @@
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2, CalendarDays, MapPin } from "lucide-react";
 
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
@@ -10,7 +11,7 @@ import Footer from "@/components/Footer";
 import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
 import TabbyPayButton from "@/components/TabbyPayButton";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useCategories, useCourses } from "@/hooks/useCoursesData";
 
 const categoryTopics: Record<string, string[]> = {
@@ -31,12 +32,30 @@ const courseFeatures = [
 const CourseDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showRegister, setShowRegister] = useState(false);
   const { data: courses = [], isLoading } = useCourses();
   const { data: categories = [] } = useCategories();
   const course = courses.find((c) => c.id === id);
   const categoryName = categories.find((c) => c.id === course?.category_id)?.name || "";
   const hasManualPaymentUrl = !!course?.manual_payment_url?.trim();
+
+  // Handle Tabby return redirect: /courses/:id?payment=tabby&status=success|cancel|failure
+  useEffect(() => {
+    if (searchParams.get("payment") !== "tabby") return;
+    const status = searchParams.get("status");
+    if (status === "success") {
+      toast.success("تم استلام الدفع عبر تابي بنجاح! سيتم تأكيد تسجيلك قريباً.");
+    } else if (status === "cancel") {
+      toast.info("تم إلغاء عملية الدفع عبر تابي.");
+    } else if (status === "failure") {
+      toast.error("فشلت عملية الدفع عبر تابي. حاول مرة أخرى.");
+    }
+    // Clean the URL so the toast doesn't re-fire on refresh
+    searchParams.delete("payment");
+    searchParams.delete("status");
+    setSearchParams(searchParams, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   const { data: sessions = [] } = useQuery({
     queryKey: ["public-course-sessions", id],
