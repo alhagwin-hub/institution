@@ -1,19 +1,33 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 
-// Trim to strip any stray whitespace/newlines that break HTTP header (ByteString) construction
-const TABBY_PUBLIC_KEY = (Deno.env.get('TABBY_PUBLIC_KEY') ?? '').trim()
-const TABBY_MERCHANT_CODE = (Deno.env.get('TABBY_MERCHANT_CODE') ?? '').trim()
-const TABBY_SECRET_KEY = (Deno.env.get('TABBY_SECRET_KEY') ?? '').trim()
+// Sanitize env values so they are always valid HTTP header (ByteString) values.
+// Trims surrounding whitespace and removes any character outside the printable
+// latin1/ASCII range (control chars, newlines, non-latin1 unicode) which would
+// otherwise crash `new Request(...)` with "not a valid ByteString".
+const sanitizeHeaderValue = (v: string | undefined) =>
+  (v ?? '')
+    .trim()
+    // strip control chars (incl. \r \n \t) and anything above U+00FF
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, '')
+
+const TABBY_PUBLIC_KEY = sanitizeHeaderValue(Deno.env.get('TABBY_PUBLIC_KEY'))
+const TABBY_MERCHANT_CODE = sanitizeHeaderValue(Deno.env.get('TABBY_MERCHANT_CODE'))
+const TABBY_SECRET_KEY = sanitizeHeaderValue(Deno.env.get('TABBY_SECRET_KEY'))
+// Webhook secret is sent inside a JSON body (not a header), but keep it clean too
 const TABBY_WEBHOOK_SECRET = (Deno.env.get('TABBY_WEBHOOK_SECRET') ?? '').trim()
 
 async function ensureWebhook() {
   if (!TABBY_SECRET_KEY) return
   try {
     const webhookUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/tabby-webhook`
+    // Build headers defensively: only include values that are non-empty and
+    // valid ByteStrings so a bad secret can never crash the fetch.
     const authHeaders: Record<string, string> = {
       Authorization: `Bearer ${TABBY_SECRET_KEY}`,
-      'X-Merchant-Code': TABBY_MERCHANT_CODE,
+    }
+    if (TABBY_MERCHANT_CODE) {
+      authHeaders['X-Merchant-Code'] = TABBY_MERCHANT_CODE
     }
     const listRes = await fetch('https://api.tabby.ai/api/v1/webhooks', {
       headers: authHeaders,
