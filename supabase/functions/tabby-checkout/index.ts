@@ -46,7 +46,7 @@ async function ensureWebhook() {
     if (TABBY_MERCHANT_CODE) {
       authHeaders['X-Merchant-Code'] = TABBY_MERCHANT_CODE
     }
-    const listRes = await fetch('https://api.tabby.ai/api/v1/webhooks', {
+    const listRes = await fetch('https://api.tabby.sa/api/v1/webhooks', {
       headers: authHeaders,
     })
     if (listRes.ok) {
@@ -59,7 +59,7 @@ async function ensureWebhook() {
     if (TABBY_WEBHOOK_SECRET) {
       registerBody.header = { title: 'x-tabby-secret', value: TABBY_WEBHOOK_SECRET }
     }
-    const createRes = await fetch('https://api.tabby.ai/api/v1/webhooks', {
+    const createRes = await fetch('https://api.tabby.sa/api/v1/webhooks', {
       method: 'POST',
       headers: { ...authHeaders, 'Content-Type': 'application/json' },
       body: JSON.stringify(registerBody),
@@ -198,7 +198,7 @@ Deno.serve(async (req) => {
         length: token.length,
         merchant_code_len: TABBY_MERCHANT_CODE.length,
       })
-      tabbyRes = await fetch('https://api.tabby.ai/api/v2/checkout', {
+      tabbyRes = await fetch('https://api.tabby.sa/api/v2/checkout', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
