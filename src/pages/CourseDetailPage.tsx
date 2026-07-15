@@ -8,6 +8,7 @@ import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
+import TabbyPayButton from "@/components/TabbyPayButton";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import { useState } from "react";
 import { useCategories, useCourses } from "@/hooks/useCoursesData";
@@ -110,6 +111,10 @@ const CourseDetailPage = () => {
                     className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm">
                     {hasManualPaymentUrl ? "الدفع اليدوي" : "سجل الآن"}
                   </button>
+                  <TabbyPayButton
+                    onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
+                    className="w-full"
+                  />
                 </div>
                 <div className="mt-5 space-y-3">
                   {courseFeatures.map((f, i) => (
@@ -195,6 +200,9 @@ const CourseDetailPage = () => {
                     className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
                     {hasManualPaymentUrl ? "الدفع اليدوي" : "سجل الآن"} <ArrowLeft className="w-3.5 h-3.5" />
                   </button>
+                  <TabbyPayButton
+                    onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
+                  />
                 </div>
             </motion.div>
           </div>
