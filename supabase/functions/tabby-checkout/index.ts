@@ -24,11 +24,31 @@ const normalizeBearerToken = (v: string | undefined) => {
   return token
 }
 
-const TABBY_PUBLIC_KEY = normalizeBearerToken(Deno.env.get('TABBY_PUBLIC_KEY'))
-const TABBY_MERCHANT_CODE = sanitizeHeaderValue(Deno.env.get('TABBY_MERCHANT_CODE'))
-const TABBY_SECRET_KEY = normalizeBearerToken(Deno.env.get('TABBY_SECRET_KEY'))
+let TABBY_PUBLIC_KEY = normalizeBearerToken(Deno.env.get('TABBY_PUBLIC_KEY'))
+let TABBY_MERCHANT_CODE = sanitizeHeaderValue(Deno.env.get('TABBY_MERCHANT_CODE'))
+let TABBY_SECRET_KEY = normalizeBearerToken(Deno.env.get('TABBY_SECRET_KEY'))
 // Webhook secret is sent inside a JSON body (not a header), but keep it clean too
 const TABBY_WEBHOOK_SECRET = (Deno.env.get('TABBY_WEBHOOK_SECRET') ?? '').trim()
+
+async function loadTabbyFromDb() {
+  try {
+    const admin = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+    )
+    const { data } = await admin
+      .from('tabby_settings')
+      .select('merchant_code, public_key, secret_key')
+      .maybeSingle()
+    if (data) {
+      if (data.public_key) TABBY_PUBLIC_KEY = normalizeBearerToken(data.public_key)
+      if (data.secret_key) TABBY_SECRET_KEY = normalizeBearerToken(data.secret_key)
+      if (data.merchant_code) TABBY_MERCHANT_CODE = sanitizeHeaderValue(data.merchant_code)
+    }
+  } catch (e) {
+    console.error('Failed to load tabby_settings from DB', e)
+  }
+}
 
 const uniqueTokens = (...tokens: string[]) =>
   tokens.filter((token, index, arr) => token && arr.indexOf(token) === index)
@@ -78,6 +98,7 @@ Deno.serve(async (req) => {
   }
 
   try {
+    await loadTabbyFromDb()
     const authHeader = req.headers.get('Authorization')
     if (!authHeader?.startsWith('Bearer ')) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
