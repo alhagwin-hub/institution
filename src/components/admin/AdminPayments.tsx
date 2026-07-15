@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, CreditCard, RefreshCw } from "lucide-react";
+import { Loader2, CreditCard, RefreshCw, Webhook } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 type Payment = {
   id: string;
@@ -36,6 +37,26 @@ const STATUSES = ["all", "paid", "pending", "failed"] as const;
 
 const AdminPayments = () => {
   const [filter, setFilter] = useState<(typeof STATUSES)[number]>("all");
+  const [registering, setRegistering] = useState(false);
+
+  const registerWebhook = async () => {
+    setRegistering(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("tabby-register-webhook", {
+        body: {},
+      });
+      if (error || (data as { error?: string })?.error) {
+        console.error("register webhook:", error, data);
+        toast.error("تعذر تسجيل Webhook تابي");
+      } else {
+        toast.success("تم تسجيل Webhook تابي بنجاح");
+      }
+    } catch (e) {
+      toast.error("تعذر الاتصال بخدمة تابي");
+    } finally {
+      setRegistering(false);
+    }
+  };
 
   const { data: items, isLoading, refetch, isFetching } = useQuery({
     queryKey: ["admin-payments"],
@@ -69,14 +90,24 @@ const AdminPayments = () => {
           <CreditCard className="w-5 h-5 text-primary" />
           حالة المدفوعات
         </h2>
-        <button
-          onClick={() => refetch()}
-          disabled={isFetching}
-          className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors disabled:opacity-50"
-        >
-          <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
-          تحديث
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={registerWebhook}
+            disabled={registering}
+            className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors disabled:opacity-50"
+          >
+            <Webhook className={`w-4 h-4 ${registering ? "animate-spin" : ""}`} />
+            تسجيل Webhook تابي
+          </button>
+          <button
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`w-4 h-4 ${isFetching ? "animate-spin" : ""}`} />
+            تحديث
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2 mb-4">
