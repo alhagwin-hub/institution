@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate, useParams, Link } from "react-router-dom";
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate, useParams, useSearchParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, ClipboardList, Loader2, CheckCircle2, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
@@ -28,6 +28,8 @@ const initial = {
 const EnrollmentFormPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const autoTabby = searchParams.get("tabby") === "1";
   const { data: courses = [] } = useCourses();
   const course = courses.find((c) => c.id === id);
   const { user, loading: authLoading } = useStudentAuth();
@@ -36,7 +38,36 @@ const EnrollmentFormPage = () => {
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
-  const [, setEnrollmentId] = useState<string | null>(null);
+  const [enrollmentId, setEnrollmentId] = useState<string | null>(null);
+  const [tabbyLoading, setTabbyLoading] = useState(false);
+  const [autoTriggered, setAutoTriggered] = useState(false);
+
+  const payWithTabby = useCallback(async (targetId?: string) => {
+    const idToPay = targetId || enrollmentId;
+    if (!idToPay) return;
+    setTabbyLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("tabby-checkout", {
+        body: { enrollment_id: idToPay },
+      });
+      if (error || !data?.web_url) {
+        toast.error("تعذر بدء الدفع عبر تابي. حاول لاحقاً أو اختر طريقة أخرى.");
+        return;
+      }
+      window.location.href = data.web_url;
+    } catch {
+      toast.error("تعذر الاتصال بخدمة تابي");
+    } finally {
+      setTabbyLoading(false);
+    }
+  }, [enrollmentId]);
+
+  useEffect(() => {
+    if (autoTabby && done && enrollmentId && !autoTriggered) {
+      setAutoTriggered(true);
+      payWithTabby(enrollmentId);
+    }
+  }, [autoTabby, done, enrollmentId, autoTriggered, payWithTabby]);
 
   const update = (k: keyof typeof initial, v: string) =>
     setForm((p) => ({ ...p, [k]: v }));
@@ -172,7 +203,9 @@ const EnrollmentFormPage = () => {
                 </p>
                 <div className="flex flex-col md:flex-row items-center justify-center gap-3 w-full">
                   <TabbyPayButton
-                    onClick={() => toast.info("سيتم تفعيل الدفع عبر تابي قريباً")}
+                    onClick={() => payWithTabby()}
+                    loading={tabbyLoading}
+                    disabled={!enrollmentId}
                     className="w-full md:w-auto md:min-w-[16rem]"
                   />
                   <button
