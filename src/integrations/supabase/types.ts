@@ -428,6 +428,30 @@ export type Database = {
         }
         Relationships: []
       }
+      tabby_settings: {
+        Row: {
+          id: boolean
+          merchant_code: string | null
+          public_key: string | null
+          secret_key: string | null
+          updated_at: string
+        }
+        Insert: {
+          id?: boolean
+          merchant_code?: string | null
+          public_key?: string | null
+          secret_key?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          merchant_code?: string | null
+          public_key?: string | null
+          secret_key?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       testimonials: {
         Row: {
           comment: string
