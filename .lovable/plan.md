@@ -1,39 +1,55 @@
-## المشكلة
+# خطة إضافة Tabby Webhook
 
-عند تعبئة استمارة التسجيل تظهر رسالة "تعذر حفظ الاستمارة". بعد التحقق:
+## الهدف
+عند إتمام العميلة عملية الدفع في Tabby، يصلنا إشعار تلقائي يُحدّث `payment_status` في `enrollment_forms` دون الاعتماد على رجوع المستخدمة إلى الموقع.
 
-- صلاحيات الجدول (`GRANT`) وسياسة الإدراج (RLS) على `enrollment_forms` سليمة.
-- عند تنفيذ الإدراج بجلسة دخول صالحة في المتصفح **نجح فوراً** (`error: null`).
+## المكونات
 
-الخلاصة: الخطأ يحدث عندما تكون **جلسة الدخول منتهية/غير صالحة** بينما لا تزال الواجهة تعرض المستخدم كمسجّل. في هذه الحالة يصبح `auth.uid()` فارغاً فترفض سياسة RLS الإدراج، لكن الكود يعرض رسالة عامة واحدة (`"تعذر حفظ الاستمارة"`) تُخفي السبب الحقيقي.
+### 1) Edge Function جديدة: `tabby-webhook`
+- Endpoint عام (بدون JWT) يستقبل `POST` من Tabby.
+- يتحقق من التوقيع عبر Header مخصص (`X-Tabby-Signature` مثلاً) نُسجّله عند تسجيل الـ webhook — القيمة تُحفظ كـ secret باسم `TABBY_WEBHOOK_SECRET`.
+- يقرأ `order.reference_id` من جسم الطلب (وهو `enrollment_id` الذي أرسلناه لتابي).
+- يحوّل حالة Tabby إلى حالتنا:
+  - `AUTHORIZED` / `CLOSED` → `paid`
+  - `REJECTED` / `EXPIRED` → `failed`
+  - غير ذلك → يبقى `pending`
+- يحدّث `enrollment_forms` باستخدام `service_role`:
+  - `payment_status`
+  - `paid_amount` (من `amount`)
+  - `webhook_received_at = now()`
+- يرد `200 OK` دائماً بعد المعالجة الناجحة.
 
-## الحل المقترح
+### 2) تعديل قاعدة البيانات
+لا تغييرات هيكلية — الأعمدة `payment_status`, `paid_amount`, `webhook_received_at` موجودة بالفعل في `enrollment_forms`.
 
-تعديل ملف واحد فقط: `src/pages/EnrollmentFormPage.tsx` — لا تغييرات على قاعدة البيانات أو منطق الدفع.
-
-1. **التحقق من صلاحية الجلسة قبل الإدراج**
-   - قبل إرسال الاستمارة، جلب الجلسة الحالية عبر `supabase.auth.getSession()`.
-   - إذا لم توجد جلسة صالحة: عرض رسالة واضحة ("انتهت جلستك، الرجاء تسجيل الدخول مجدداً") وإعادة التوجيه إلى `/student/login` بدل محاولة الحفظ والفشل بصمت.
-
-2. **إظهار السبب الحقيقي عند فشل الإدراج**
-   - عند وجود `error`، طباعة تفاصيله في `console.error` للمساعدة في التشخيص.
-   - تمييز خطأ RLS/الصلاحيات (`error.code === '42501'` أو رسالة "row-level security") ليعرض رسالة "انتهت جلستك، سجّل الدخول مجدداً" وإعادة التوجيه للدخول، بدل الرسالة العامة.
-
-3. **الحفاظ على السلوك الحالي** لبقية الحقول والدفع كما هي دون تغيير.
-
-## القسم التقني
-
-```text
-handleSubmit:
-  const { data: { session } } = await supabase.auth.getSession()
-  if (!session) -> toast("انتهت الجلسة") + navigate('/student/login'); return
-  ... insert ...
-  if (error):
-     console.error(error)
-     if (error.code === '42501' || /row-level security/i.test(error.message))
-        toast("انتهت جلستك، سجّل الدخول مجدداً") + navigate('/student/login')
-     else
-        toast(`تعذر حفظ الاستمارة: ${error.message}`)
+### 3) سكربت تسجيل الـ webhook (مرة واحدة)
+Edge function مساعدة `tabby-register-webhook` (تُستدعى يدوياً من لوحة الأدمن أو مرة واحدة):
+- تنادي `POST https://api.tabby.ai/api/v1/webhooks`
+- Headers:
+  - `Authorization: Bearer ${TABBY_SECRET_KEY}`
+  - `X-Merchant-Code: ${TABBY_MERCHANT_CODE}`
+- Body:
+```json
+{
+  "url": "https://hfnwxpqnhznbkvnhiihq.supabase.co/functions/v1/tabby-webhook",
+  "header": { "title": "X-Tabby-Signature", "value": "<TABBY_WEBHOOK_SECRET>" }
+}
 ```
+- إضافة زر في `AdminPayments.tsx`: "تسجيل Webhook تابي" يستدعي الدالة ويعرض النتيجة.
 
-هذا يعالج العرض (الرسالة المضلّلة) والسبب الجذري (الجلسة المنتهية) معاً دون المساس بأي منطق backend.
+### 4) الأسرار المطلوبة
+- `TABBY_WEBHOOK_SECRET` — قيمة عشوائية تُولَّد تلقائياً (نستخدم `generate_secret`).
+
+## ملاحظات تقنية
+- الـ webhook لا يحتاج JWT، لذا يستخدم `verify_jwt = false` (وهو الافتراضي).
+- التحقق من التوقيع: مقارنة الـ Header المخصص بقيمة `TABBY_WEBHOOK_SECRET` — إذا لم تتطابق نرد `401`.
+- استخدام `service_role` داخل الدالة لتجاوز RLS عند التحديث.
+- URL الـ webhook = `${SUPABASE_URL}/functions/v1/tabby-webhook`.
+
+## الملفات
+- إنشاء: `supabase/functions/tabby-webhook/index.ts`
+- إنشاء: `supabase/functions/tabby-register-webhook/index.ts`
+- تعديل: `src/components/admin/AdminPayments.tsx` (زر التسجيل)
+- إضافة secret: `TABBY_WEBHOOK_SECRET` عبر `generate_secret`
+
+هل توافقين على هذه الخطة؟
