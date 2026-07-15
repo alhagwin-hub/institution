@@ -54,8 +54,8 @@ const AdminTabbySettings = () => {
       if (publicKey.trim()) payload.public_key = publicKey.trim();
       if (secretKey.trim()) payload.secret_key = secretKey.trim();
       const { error } = await supabase
-        .from("tabby_settings")
-        .upsert(payload, { onConflict: "id" });
+        .from("tabby_settings" as never)
+        .upsert(payload as never, { onConflict: "id" });
       if (error) throw error;
     },
     onSuccess: () => {
