@@ -9,8 +9,6 @@ type Payment = {
   course_title: string | null;
   paid_amount: string | null;
   payment_status: string | null;
-  tabby_status: string | null;
-  tabby_payment_id: string | null;
   webhook_received_at: string | null;
   created_at: string | null;
 };
@@ -45,7 +43,7 @@ const AdminPayments = () => {
       const { data, error } = await supabase
         .from("enrollment_forms")
         .select(
-          "id, full_name_ar, course_title, paid_amount, payment_status, tabby_status, tabby_payment_id, webhook_received_at, created_at"
+          "id, full_name_ar, course_title, paid_amount, payment_status, webhook_received_at, created_at"
         )
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -110,8 +108,7 @@ const AdminPayments = () => {
                 <th className="p-3 font-semibold">الدورة</th>
                 <th className="p-3 font-semibold">المبلغ</th>
                 <th className="p-3 font-semibold">الحالة</th>
-                <th className="p-3 font-semibold">حالة تابي</th>
-                <th className="p-3 font-semibold">آخر Webhook</th>
+                <th className="p-3 font-semibold">آخر تحديث</th>
                 <th className="p-3 font-semibold">تاريخ الطلب</th>
               </tr>
             </thead>
@@ -133,9 +130,6 @@ const AdminPayments = () => {
                       >
                         {STATUS_LABEL[st] || st}
                       </span>
-                    </td>
-                    <td className="p-3 text-xs text-muted-foreground">
-                      {p.tabby_status || "—"}
                     </td>
                     <td className="p-3 text-xs text-muted-foreground whitespace-nowrap">
                       {fmt(p.webhook_received_at)}
