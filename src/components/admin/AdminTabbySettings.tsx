@@ -30,7 +30,7 @@ const AdminTabbySettings = () => {
     queryKey: ["tabby-settings"],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("tabby_settings")
+        .from("tabby_settings" as never)
         .select("merchant_code, public_key, secret_key, updated_at")
         .maybeSingle();
       if (error) throw error;
