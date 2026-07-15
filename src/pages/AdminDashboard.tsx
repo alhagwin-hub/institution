@@ -15,7 +15,6 @@ import AdminCourseInterests from "@/components/admin/AdminCourseInterests";
 import AdminHeroImages from "@/components/admin/AdminHeroImages";
 import AdminUsers from "@/components/admin/AdminUsers";
 import AdminPayments from "@/components/admin/AdminPayments";
-import AdminTabbySettings from "@/components/admin/AdminTabbySettings";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -131,10 +130,6 @@ const AdminDashboard = () => {
               <CreditCard className="w-4 h-4" />
               <span>المدفوعات</span>
             </TabsTrigger>
-            <TabsTrigger value="tabby" className="gap-2 flex-1 min-w-[110px]">
-              <CreditCard className="w-4 h-4" />
-              <span>تابي</span>
-            </TabsTrigger>
             <TabsTrigger value="users" className="gap-2 flex-1 min-w-[120px]">
               <Users className="w-4 h-4" />
               <span>المستخدمون</span>
@@ -171,9 +166,6 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="payments">
             <AdminPayments />
-          </TabsContent>
-          <TabsContent value="tabby">
-            <AdminTabbySettings />
           </TabsContent>
           <TabsContent value="users">
             <AdminUsers />
