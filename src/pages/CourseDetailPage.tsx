@@ -1,17 +1,15 @@
-import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Clock, ArrowRight, CheckCircle, CheckCircle2, BookOpen, Award, Users, ArrowLeft, Loader2, CalendarDays, MapPin } from "lucide-react";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2, CalendarDays, MapPin } from "lucide-react";
 
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
-import TabbyPayButton from "@/components/TabbyPayButton";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useCategories, useCourses } from "@/hooks/useCoursesData";
 
 const categoryTopics: Record<string, string[]> = {
@@ -32,32 +30,12 @@ const courseFeatures = [
 const CourseDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
   const [showRegister, setShowRegister] = useState(false);
-  const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const { data: courses = [], isLoading } = useCourses();
   const { data: categories = [] } = useCategories();
   const course = courses.find((c) => c.id === id);
   const categoryName = categories.find((c) => c.id === course?.category_id)?.name || "";
   const hasManualPaymentUrl = !!course?.manual_payment_url?.trim();
-
-  // Handle Tabby return redirect: /courses/:id?payment=tabby&status=success|cancel|failure
-  useEffect(() => {
-    if (searchParams.get("payment") !== "tabby") return;
-    const status = searchParams.get("status");
-    if (status === "success") {
-      setPaymentConfirmed(true);
-      toast.success("تم استلام الدفع عبر تابي بنجاح! سيتم تأكيد تسجيلك قريباً.");
-    } else if (status === "cancel") {
-      toast.info("تم إلغاء عملية الدفع عبر تابي.");
-    } else if (status === "failure") {
-      toast.error("فشلت عملية الدفع عبر تابي. حاول مرة أخرى.");
-    }
-    // Clean the URL so the toast doesn't re-fire on refresh
-    searchParams.delete("payment");
-    searchParams.delete("status");
-    setSearchParams(searchParams, { replace: true });
-  }, [searchParams, setSearchParams]);
 
   const { data: sessions = [] } = useQuery({
     queryKey: ["public-course-sessions", id],
@@ -132,10 +110,6 @@ const CourseDetailPage = () => {
                     className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm">
                     {hasManualPaymentUrl ? "الدفع اليدوي" : "سجل الآن"}
                   </button>
-                  <TabbyPayButton
-                    onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
-                    className="w-full"
-                  />
                 </div>
                 <div className="mt-5 space-y-3">
                   {courseFeatures.map((f, i) => (
@@ -212,18 +186,7 @@ const CourseDetailPage = () => {
               </motion.div>
             )}
 
-            {paymentConfirmed ? (
-              <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                className="bg-primary-light border border-primary/20 rounded-2xl p-8 text-center">
-                <CheckCircle2 className="w-14 h-14 text-primary mx-auto mb-3" />
-                <h3 className="text-lg font-black text-card-foreground mb-2">تم استلام دفعتك بنجاح!</h3>
-                <p className="text-muted-foreground text-sm">
-                  شكراً لك، تم تسجيل دفعتك عبر تابي وسيتم تأكيد تسجيلك في الدورة قريباً.
-                  ستصلك رسالة تأكيد على بريدك الإلكتروني وجوالك.
-                </p>
-              </motion.div>
-            ) : (
-              <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
+            <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
                 className="bg-primary-light border border-primary/10 rounded-2xl p-8 text-center">
                 <h3 className="text-lg font-bold text-card-foreground mb-2">مستعد للتسجيل؟</h3>
                 <p className="text-muted-foreground mb-5 text-sm">سجل الآن وابدأ رحلتك التعليمية معنا</p>
@@ -232,12 +195,8 @@ const CourseDetailPage = () => {
                     className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
                     {hasManualPaymentUrl ? "الدفع اليدوي" : "سجل الآن"} <ArrowLeft className="w-3.5 h-3.5" />
                   </button>
-                  <TabbyPayButton
-                    onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
-                  />
                 </div>
-              </motion.div>
-            )}
+            </motion.div>
           </div>
         </div>
 
