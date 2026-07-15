@@ -59,8 +59,20 @@ Deno.serve(async (req) => {
         .select("price")
         .eq("id", enrollment.course_id)
         .maybeSingle();
-      const priceNum = parseFloat((course?.price || "0").replace(/[^\d.]/g, ""));
+      const rawPrice = String(course?.price ?? "0")
+        // Arabic-Indic digits → ASCII
+        .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+        // Persian digits → ASCII
+        .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+      const priceNum = parseFloat(rawPrice.replace(/[^\d.]/g, ""));
       if (!isNaN(priceNum) && priceNum > 0) amount = priceNum.toFixed(2);
+    }
+
+    if (parseFloat(amount) <= 0) {
+      return new Response(
+        JSON.stringify({ error: "Course price is missing or invalid" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
 
     const origin = req.headers.get("origin") || req.headers.get("referer") || "";
