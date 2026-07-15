@@ -221,8 +221,6 @@ export type Database = {
           payment_status: string | null
           phone: string | null
           program_start_date: string | null
-          tabby_payment_id: string | null
-          tabby_status: string | null
           user_id: string | null
           webhook_received_at: string | null
         }
@@ -243,8 +241,6 @@ export type Database = {
           payment_status?: string | null
           phone?: string | null
           program_start_date?: string | null
-          tabby_payment_id?: string | null
-          tabby_status?: string | null
           user_id?: string | null
           webhook_received_at?: string | null
         }
@@ -265,8 +261,6 @@ export type Database = {
           payment_status?: string | null
           phone?: string | null
           program_start_date?: string | null
-          tabby_payment_id?: string | null
-          tabby_status?: string | null
           user_id?: string | null
           webhook_received_at?: string | null
         }
@@ -425,30 +419,6 @@ export type Database = {
           key?: string
           updated_at?: string
           value?: string | null
-        }
-        Relationships: []
-      }
-      tabby_settings: {
-        Row: {
-          id: boolean
-          merchant_code: string | null
-          public_key: string | null
-          secret_key: string | null
-          updated_at: string
-        }
-        Insert: {
-          id?: boolean
-          merchant_code?: string | null
-          public_key?: string | null
-          secret_key?: string | null
-          updated_at?: string
-        }
-        Update: {
-          id?: boolean
-          merchant_code?: string | null
-          public_key?: string | null
-          secret_key?: string | null
-          updated_at?: string
         }
         Relationships: []
       }
