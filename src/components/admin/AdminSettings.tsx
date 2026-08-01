@@ -8,6 +8,11 @@ const AdminSettings = () => {
   const qc = useQueryClient();
   const [siteName, setSiteName] = useState("");
   const [siteTagline, setSiteTagline] = useState("");
+  const [tabbyMerchantCode, setTabbyMerchantCode] = useState("");
+  const [tabbyPublicKey, setTabbyPublicKey] = useState("");
+
+  const merchantCodeValid =
+    tabbyMerchantCode.trim() === "" || /^[A-Za-z0-9_-]{2,64}$/.test(tabbyMerchantCode.trim());
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-settings"],
@@ -26,14 +31,21 @@ const AdminSettings = () => {
     if (data) {
       setSiteName(data.site_name || "");
       setSiteTagline(data.site_tagline || "");
+      setTabbyMerchantCode(data.tabby_merchant_code || "");
+      setTabbyPublicKey(data.tabby_public_key || "");
     }
   }, [data]);
 
   const saveMut = useMutation({
     mutationFn: async () => {
+      if (!merchantCodeValid) {
+        throw new Error("كود التاجر يجب أن يكون بأحرف إنجليزية وأرقام فقط (مثل: mystoreSAU)");
+      }
       const updates = [
         { key: "site_name", value: siteName },
         { key: "site_tagline", value: siteTagline },
+        { key: "tabby_merchant_code", value: tabbyMerchantCode.trim() },
+        { key: "tabby_public_key", value: tabbyPublicKey.trim() },
       ];
       for (const u of updates) {
         const { error } = await supabase
