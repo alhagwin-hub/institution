@@ -136,6 +136,14 @@ Deno.serve(async (req) => {
       );
     }
 
+    const rejectionReason = data?.rejection_reason;
+    if (rejectionReason) {
+      return new Response(JSON.stringify({ rejection_reason: rejectionReason }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const webUrl = data?.configuration?.available_products?.installments?.[0]?.web_url;
     if (!webUrl) {
       return new Response(
