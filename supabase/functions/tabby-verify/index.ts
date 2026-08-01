@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { captureTabbyPayment } from "../_shared/tabbyCapture.ts";
 
 const TABBY_PAYMENTS_API = "https://api.tabby.ai/api/v2/payments";
 
@@ -31,8 +32,19 @@ Deno.serve(async (req) => {
       return json({ error: "Unable to verify payment", details: data }, 502);
     }
 
-    const status: string = String(data?.status ?? "UNKNOWN").toUpperCase();
+    let status: string = String(data?.status ?? "UNKNOWN").toUpperCase();
     const enrollmentId: string | undefined = data?.order?.reference_id;
+    const paidAmount: string | null = data?.amount ? String(data.amount) : null;
+
+    // Tabby only settles money after an explicit capture of an AUTHORIZED payment.
+    let captured = false;
+    if (status === "AUTHORIZED" && paidAmount) {
+      const cap = await captureTabbyPayment(paymentId, paidAmount, SECRET_KEY);
+      captured = cap.ok;
+      if (cap.ok) status = "CLOSED";
+    } else if (status === "CLOSED") {
+      captured = true;
+    }
 
     // Map Tabby payment status → internal payment status
     const paymentStatus =
@@ -49,16 +61,19 @@ Deno.serve(async (req) => {
         Deno.env.get("SUPABASE_URL")!,
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
       );
-      await supabase
-        .from("enrollment_forms")
-        .update({ payment_status: paymentStatus, tabby_payment_id: paymentId })
-        .eq("id", enrollmentId);
+      const update: Record<string, unknown> = {
+        payment_status: paymentStatus,
+        tabby_payment_id: paymentId,
+      };
+      if (paymentStatus === "paid" && paidAmount) update.paid_amount = paidAmount;
+      await supabase.from("enrollment_forms").update(update).eq("id", enrollmentId);
     }
 
     return json({
       payment_id: paymentId,
       tabby_status: status,
       payment_status: paymentStatus,
+      captured,
       rejection_reason: data?.rejection_reason ?? null,
       amount: data?.amount ?? null,
       enrollment_id: enrollmentId ?? null,
