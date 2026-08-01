@@ -297,6 +297,9 @@ Deno.serve(async (req) => {
       data?.rejection_reason ??
       data?.rejection_reason_code ??
       data?.configuration?.products?.installments?.rejection_reason ??
+      (data?.configuration?.products?.installments?.is_available === false
+        ? "not_available"
+        : null) ??
       (data?.status === "rejected" ? "not_available" : null);
     if (rejectionReason) {
       return new Response(JSON.stringify({ rejection_reason: rejectionReason }), {
@@ -313,7 +316,20 @@ Deno.serve(async (req) => {
       );
     }
 
-    return new Response(JSON.stringify({ web_url: webUrl }), {
+    const paymentId = data?.payment?.id ?? null;
+    const sessionId = data?.id ?? null;
+    const qrCode =
+      data?.configuration?.available_products?.installments?.[0]?.qr_code ?? null;
+
+    if (paymentId) {
+      const { error: updErr } = await supabase
+        .from("enrollment_forms")
+        .update({ tabby_payment_id: paymentId })
+        .eq("id", enrollment.id);
+      if (updErr) console.error("Failed to store tabby_payment_id", updErr);
+    }
+
+    return new Response(JSON.stringify({ web_url: webUrl, payment_id: paymentId, session_id: sessionId, qr_code: qrCode }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
