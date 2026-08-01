@@ -9,6 +9,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
 import TabbyPayButton from "@/components/TabbyPayButton";
+import TabbySnippet from "@/components/TabbySnippet";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import { useState } from "react";
 import { useCategories, useCourses } from "@/hooks/useCoursesData";
@@ -105,6 +106,7 @@ const CourseDetailPage = () => {
                 <div className="text-center mb-5">
                   <p className="text-muted-foreground text-xs mb-1">رسوم الدورة</p>
                   <p className="text-3xl font-black text-gradient">{course.price}</p>
+                  <TabbySnippet price={course.price} variant="promo" source="product" className="mt-3" />
                 </div>
                 <div className="space-y-3">
                   <button onClick={() => navigate(`/courses/${course.id}/enroll`)}

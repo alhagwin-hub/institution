@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.tabby-webhook]
 verify_jwt = false
+
+[functions.tabby-config]
+verify_jwt = false

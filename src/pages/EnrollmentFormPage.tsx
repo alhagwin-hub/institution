@@ -12,6 +12,7 @@ import { useCourses } from "@/hooks/useCoursesData";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import EnrollmentTermsDialog from "@/components/EnrollmentTermsDialog";
 import TabbyPayButton from "@/components/TabbyPayButton";
+import TabbySnippet from "@/components/TabbySnippet";
 
 const initial = {
   full_name_ar: "",
@@ -176,6 +177,7 @@ const EnrollmentFormPage = () => {
                 {course.price && <> — الرسوم: <span className="font-bold text-primary">{course.price}</span></>}
               </p>
             )}
+            {course?.price && <TabbySnippet price={course.price} variant="promo" source="cart" className="mb-6" />}
 
             {authLoading ? (
               <div className="py-10 flex justify-center">
@@ -215,6 +217,7 @@ const EnrollmentFormPage = () => {
                     متابعة الدفع <ArrowLeft className="w-3.5 h-3.5" />
                   </button>
                 </div>
+                <TabbySnippet price={course?.price} variant="card" className="mt-6 text-right" />
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
