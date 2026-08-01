@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 type Variant = "promo" | "card";
@@ -71,6 +71,8 @@ const parsePrice = (value: string | number | null | undefined): number | null =>
 
 const TabbySnippet = ({ price, variant = "promo", source = "product", className }: TabbySnippetProps) => {
   const ref = useRef<HTMLDivElement>(null);
+  const reactId = useId();
+  const domId = `tabby-${variant}-${reactId.replace(/[^a-zA-Z0-9]/g, "")}`;
   const [ready, setReady] = useState(false);
   const amount = parsePrice(price);
 
@@ -90,7 +92,7 @@ const TabbySnippet = ({ price, variant = "promo", source = "product", className 
       try {
         // eslint-disable-next-line new-cap
         new Ctor({
-          selector: ref.current,
+          selector: `#${domId}`,
           currency: "SAR",
           price: amount.toFixed(2),
           lang: "ar",
@@ -108,11 +110,11 @@ const TabbySnippet = ({ price, variant = "promo", source = "product", className 
     return () => {
       cancelled = true;
     };
-  }, [amount, variant, source]);
+  }, [amount, variant, source, domId]);
 
   if (!amount) return null;
 
-  return <div ref={ref} className={className} style={{ display: ready ? undefined : "block" }} />;
+  return <div id={domId} ref={ref} className={className} style={{ minHeight: ready ? undefined : 0 }} />;
 };
 
 export default TabbySnippet;
