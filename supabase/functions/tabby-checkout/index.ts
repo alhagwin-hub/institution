@@ -3,6 +3,23 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const TABBY_API = "https://api.tabby.ai/api/v2/checkout";
 
+// Place of business where the courses are taught (overridable via site_settings)
+const DEFAULT_BUSINESS_ADDRESS = {
+  city: "Riyadh",
+  address: "Bright Future Building Institute for Higher Training, King Fahd Road",
+  zip: "12211",
+};
+
+// Map internal payment statuses to Tabby-approved order history statuses
+const TABBY_ORDER_STATUS: Record<string, string> = {
+  paid: "complete",
+  pending: "processing",
+  failed: "canceled",
+  cancelled: "canceled",
+  refunded: "refunded",
+  unknown: "unknown",
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
