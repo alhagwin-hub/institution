@@ -66,12 +66,14 @@ Deno.serve(async (req) => {
 
     // Fetch course price
     let amount = "0.00";
+    let courseImage: string | null = null;
     if (enrollment.course_id) {
       const { data: course } = await supabase
         .from("courses")
-        .select("price")
+        .select("price, image_url")
         .eq("id", enrollment.course_id)
         .maybeSingle();
+      courseImage = course?.image_url ?? null;
       const rawPrice = String(course?.price ?? "0")
         // Arabic-Indic digits → ASCII
         .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
@@ -106,7 +108,17 @@ Deno.serve(async (req) => {
     // ---- Buyer history & order history -----------------------------------
     const buyerName = enrollment.full_name_en || enrollment.full_name_ar || "Student";
     const buyerEmail = enrollment.email || "noemail@example.com";
-    const buyerPhone = enrollment.phone || "500000000";
+    // Tabby expects the local KSA format: 5XXXXXXXX
+    const normalizePhone = (p: unknown) => {
+      let d = String(p ?? "")
+        .replace(/[٠-٩]/g, (x) => String("٠١٢٣٤٥٦٧٨٩".indexOf(x)))
+        .replace(/\D/g, "");
+      if (d.startsWith("00966")) d = d.slice(5);
+      else if (d.startsWith("966")) d = d.slice(3);
+      if (d.startsWith("0")) d = d.slice(1);
+      return d || "500000000";
+    };
+    const buyerPhone = normalizePhone(enrollment.phone);
     const buyerDob = enrollment.date_of_birth || undefined;
 
     let previousOrders: any[] = [];
@@ -134,7 +146,7 @@ Deno.serve(async (req) => {
       buyer: {
         name: o.full_name_en || o.full_name_ar || buyerName,
         email: o.email || buyerEmail,
-        phone: o.phone || buyerPhone,
+        phone: normalizePhone(o.phone) || buyerPhone,
         ...(buyerDob ? { dob: buyerDob } : {}),
       },
       shipping_address: shippingAddress,
@@ -219,7 +231,13 @@ Deno.serve(async (req) => {
               description: enrollment.course_title || "Training course",
               quantity: 1,
               unit_price: amount,
+              discount_amount: "0.00",
               category: "Education",
+              brand: "Bright Future Building Institute",
+              ...(courseImage ? { image_url: courseImage } : {}),
+              ...(origin && enrollment.course_id
+                ? { product_url: `${origin}/courses/${enrollment.course_id}` }
+                : {}),
               is_refundable: false,
             },
           ],
