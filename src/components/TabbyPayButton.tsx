@@ -15,6 +15,7 @@ const TabbyPayButton = ({ onClick, loading, disabled, className }: TabbyPayButto
       type="button"
       onClick={onClick}
       disabled={disabled || loading}
+      aria-label="Pay later with Tabby - ادفع لاحقًا عبر تابي"
       className={cn(
         "inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-white text-slate-900 px-5 py-3 text-sm font-bold hover:bg-slate-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-sm",
         className
@@ -24,8 +25,9 @@ const TabbyPayButton = ({ onClick, loading, disabled, className }: TabbyPayButto
         <Loader2 className="w-4 h-4 animate-spin" />
       ) : (
         <>
-          <span>ادفع لاحقًا عبر</span>
-          <img src={tabbyBadge} alt="tabby" className="h-6 w-auto" />
+          <span>ادفع لاحقًا عبر تابي</span>
+          <img src={tabbyBadge} alt="Tabby" className="h-6 w-auto" />
+          <span className="sr-only">Tabby</span>
         </>
       )}
     </button>
