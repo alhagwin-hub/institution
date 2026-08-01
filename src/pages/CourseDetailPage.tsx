@@ -11,7 +11,7 @@ import CourseRegistrationDialog from "@/components/CourseRegistrationDialog";
 import TabbyPayButton from "@/components/TabbyPayButton";
 import TabbySnippet from "@/components/TabbySnippet";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCategories, useCourses } from "@/hooks/useCoursesData";
 
 const categoryTopics: Record<string, string[]> = {
@@ -42,7 +42,31 @@ const CourseDetailPage = () => {
 
   const payment = searchParams.get("payment");
   const paymentStatus = searchParams.get("status");
+  const paymentId = searchParams.get("payment_id");
   const showPaymentBanner = payment === "tabby" && paymentStatus;
+  const [verified, setVerified] = useState<null | {
+    tabby_status: string;
+    payment_status: string;
+    rejection_reason: string | null;
+  }>(null);
+  const [verifying, setVerifying] = useState(false);
+
+  // Verify the payment status on the backend (never trust the redirect alone)
+  useEffect(() => {
+    if (payment !== "tabby" || !paymentId) return;
+    let active = true;
+    setVerifying(true);
+    supabase.functions
+      .invoke("tabby-verify", { body: { payment_id: paymentId } })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (!error && data) setVerified(data as typeof verified);
+      })
+      .finally(() => active && setVerifying(false));
+    return () => {
+      active = false;
+    };
+  }, [payment, paymentId]);
 
   const { data: sessions = [] } = useQuery({
     queryKey: ["public-course-sessions", id],
@@ -87,15 +111,26 @@ const CourseDetailPage = () => {
 
   const paymentBanner = (() => {
     if (!showPaymentBanner) return null;
-    if (paymentStatus === "success") {
+    if (verifying) {
+      return {
+        icon: Loader2,
+        className: "bg-muted border-border text-foreground",
+        title: "جارٍ التحقق من حالة الدفع",
+        message: "يرجى الانتظار قليلاً بينما نتحقق من حالة عمليتك مع تابي.",
+      };
+    }
+    const effective = verified?.tabby_status;
+    if (effective === "AUTHORIZED" || effective === "CLOSED" || (!effective && paymentStatus === "success")) {
       return {
         icon: CheckCircle,
         className: "bg-emerald-50 border-emerald-200 text-emerald-800",
-        title: "تم استلام طلب الدفع",
-        message: "تم استلام طلب الدفع عبر تابي. سيتم مراجعته وتأكيد حالة التسجيل قريباً.",
+        title: effective ? "تم تأكيد الدفع" : "تم استلام طلب الدفع",
+        message: effective
+          ? "شكراً لك! تم تأكيد عملية الدفع عبر تابي وسيتم استكمال إجراءات تسجيلك."
+          : "تم استلام طلب الدفع عبر تابي. سيتم مراجعته وتأكيد حالة التسجيل قريباً.",
       };
     }
-    if (paymentStatus === "cancel") {
+    if (effective === "EXPIRED" || (!effective && paymentStatus === "cancel")) {
       return {
         icon: XCircle,
         className: "bg-amber-50 border-amber-200 text-amber-800",
@@ -103,11 +138,20 @@ const CourseDetailPage = () => {
         message: "تم إلغاء عملية الدفع عبر تابي. يمكنك المحاولة مرة أخرى متى أردت.",
       };
     }
+    const reason = verified?.rejection_reason;
+    const rejectionMessage =
+      reason === "not_available"
+        ? "نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى."
+        : reason === "order_amount_too_high"
+        ? "قيمة الطلب تفوق الحد الأقصى المسموح به حاليًا مع تابي. يُرجى تخفيض قيمة السلة أو استخدام وسيلة دفع أخرى."
+        : reason === "order_amount_too_low"
+        ? "قيمة الطلب أقل من الحد الأدنى المطلوب لاستخدام خدمة تابي. يُرجى زيادة قيمة الطلب أو استخدام وسيلة دفع أخرى."
+        : "لم تكتمل عملية الدفع عبر تابي. يمكنك المحاولة مرة أخرى أو اختيار وسيلة دفع أخرى.";
     return {
       icon: AlertCircle,
       className: "bg-red-50 border-red-200 text-red-800",
       title: "لم تكتمل العملية",
-      message: "لم تكتمل عملية الدفع عبر تابي. يمكنك المحاولة مرة أخرى أو اختيار وسيلة دفع أخرى.",
+      message: rejectionMessage,
     };
   })();
 
@@ -115,6 +159,7 @@ const CourseDetailPage = () => {
     const next = new URLSearchParams(searchParams);
     next.delete("payment");
     next.delete("status");
+    next.delete("payment_id");
     setSearchParams(next, { replace: true });
   };
 
