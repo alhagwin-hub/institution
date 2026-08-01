@@ -3,6 +3,23 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const TABBY_API = "https://api.tabby.ai/api/v2/checkout";
 
+// Place of business where the courses are taught (overridable via site_settings)
+const DEFAULT_BUSINESS_ADDRESS = {
+  city: "Riyadh",
+  address: "Bright Future Building Institute for Higher Training, King Fahd Road",
+  zip: "12211",
+};
+
+// Map internal payment statuses to Tabby-approved order history statuses
+const TABBY_ORDER_STATUS: Record<string, string> = {
+  paid: "complete",
+  pending: "processing",
+  failed: "canceled",
+  cancelled: "canceled",
+  refunded: "refunded",
+  unknown: "unknown",
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -34,7 +51,9 @@ Deno.serve(async (req) => {
 
     const { data: enrollment, error: enrErr } = await supabase
       .from("enrollment_forms")
-      .select("id, full_name_ar, full_name_en, email, phone, course_title, course_id")
+      .select(
+        "id, user_id, full_name_ar, full_name_en, email, phone, course_title, course_id, date_of_birth, national_id, nationality, education_level, program_start_date, created_at",
+      )
       .eq("id", enrollmentId)
       .maybeSingle();
 
@@ -72,30 +91,156 @@ Deno.serve(async (req) => {
     const origin = req.headers.get("origin") || req.headers.get("referer") || "";
     const returnBase = `${origin}/courses/${enrollment.course_id}?payment=tabby`;
 
+    // ---- Business (shipping) address -------------------------------------
+    const { data: settingsRows } = await supabase
+      .from("site_settings")
+      .select("key, value")
+      .in("key", ["business_city", "business_address", "business_zip"]);
+    const settings = Object.fromEntries((settingsRows ?? []).map((r: any) => [r.key, r.value]));
+    const shippingAddress = {
+      city: settings.business_city || DEFAULT_BUSINESS_ADDRESS.city,
+      address: settings.business_address || DEFAULT_BUSINESS_ADDRESS.address,
+      zip: settings.business_zip || DEFAULT_BUSINESS_ADDRESS.zip,
+    };
+
+    // ---- Buyer history & order history -----------------------------------
+    const buyerName = enrollment.full_name_en || enrollment.full_name_ar || "Student";
+    const buyerEmail = enrollment.email || "noemail@example.com";
+    const buyerPhone = enrollment.phone || "500000000";
+    const buyerDob = enrollment.date_of_birth || undefined;
+
+    let previousOrders: any[] = [];
+    if (enrollment.user_id) {
+      const { data: prev } = await supabase
+        .from("enrollment_forms")
+        .select("id, course_title, paid_amount, payment_status, created_at, email, phone, full_name_ar, full_name_en")
+        .eq("user_id", enrollment.user_id)
+        .neq("id", enrollment.id)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      previousOrders = prev ?? [];
+    }
+
+    const toAmount = (v: unknown) => {
+      const n = parseFloat(String(v ?? "").replace(/[^\d.]/g, ""));
+      return isNaN(n) || n <= 0 ? amount : n.toFixed(2);
+    };
+
+    const orderHistory = previousOrders.map((o) => ({
+      purchased_at: new Date(o.created_at ?? Date.now()).toISOString(),
+      amount: toAmount(o.paid_amount),
+      status: TABBY_ORDER_STATUS[String(o.payment_status ?? "unknown")] ?? "unknown",
+      payment_method: "card",
+      buyer: {
+        name: o.full_name_en || o.full_name_ar || buyerName,
+        email: o.email || buyerEmail,
+        phone: o.phone || buyerPhone,
+        ...(buyerDob ? { dob: buyerDob } : {}),
+      },
+      shipping_address: shippingAddress,
+      items: [
+        {
+          reference_id: o.id,
+          title: o.course_title || "Training course",
+          description: o.course_title || "Training course",
+          quantity: 1,
+          unit_price: toAmount(o.paid_amount),
+          category: "Education",
+          is_refundable: false,
+        },
+      ],
+    }));
+
+    // Registration date: profile creation, else first order date, else this enrollment
+    let registeredSince: string | null = null;
+    if (enrollment.user_id) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("created_at")
+        .eq("user_id", enrollment.user_id)
+        .maybeSingle();
+      if (profile?.created_at) registeredSince = new Date(profile.created_at).toISOString();
+    }
+    if (!registeredSince && previousOrders.length) {
+      const oldest = previousOrders[previousOrders.length - 1]?.created_at;
+      if (oldest) registeredSince = new Date(oldest).toISOString();
+    }
+    if (!registeredSince) {
+      registeredSince = new Date(enrollment.created_at ?? Date.now()).toISOString();
+    }
+
+    // Loyalty level = number of successfully placed orders (any payment method)
+    const loyaltyLevel = previousOrders.filter((o) => o.payment_status === "paid").length;
+
+    const attachmentBody = JSON.stringify({
+      education_details: {
+        institution_name: "Bright Future Building Higher Training Institute",
+        course_name: enrollment.course_title || "Training course",
+        course_id: enrollment.course_id,
+        course_start_date: enrollment.program_start_date || null,
+        course_price: amount,
+        currency: "SAR",
+        student: {
+          name_ar: enrollment.full_name_ar || null,
+          name_en: enrollment.full_name_en || null,
+          national_id: enrollment.national_id || null,
+          nationality: enrollment.nationality || null,
+          date_of_birth: enrollment.date_of_birth || null,
+          education_level: enrollment.education_level || null,
+          email: buyerEmail,
+          phone: buyerPhone,
+        },
+        delivery_type: "on_site",
+        campus_address: shippingAddress,
+      },
+    });
+
     const payload = {
       payment: {
         amount,
         currency: "SAR",
         description: enrollment.course_title || "دورة تدريبية",
         buyer: {
-          phone: enrollment.phone || "500000000",
-          email: enrollment.email || "noemail@example.com",
-          name: enrollment.full_name_en || enrollment.full_name_ar || "Student",
+          phone: buyerPhone,
+          email: buyerEmail,
+          name: buyerName,
+          ...(buyerDob ? { dob: buyerDob } : {}),
         },
         order: {
           reference_id: enrollment.id,
+          updated_at: new Date().toISOString(),
+          tax_amount: "0.00",
+          shipping_amount: "0.00",
+          discount_amount: "0.00",
           items: [
             {
+              reference_id: enrollment.course_id || enrollment.id,
               title: enrollment.course_title || "Course",
+              description: enrollment.course_title || "Training course",
               quantity: 1,
               unit_price: amount,
               category: "Education",
+              is_refundable: false,
             },
           ],
         },
-        shipping_address: {
-          city: "Riyadh",
-          address: "N/A",
+        shipping_address: shippingAddress,
+        buyer_history: {
+          registered_since: registeredSince,
+          loyalty_level: loyaltyLevel,
+          wishlist_count: 0,
+          is_social_networks_connected: false,
+          is_phone_number_verified: true,
+          is_email_verified: true,
+        },
+        order_history: orderHistory,
+        meta: {
+          customer: enrollment.user_id || enrollment.id,
+          order_id: enrollment.id,
+        },
+        attachment: {
+          body: attachmentBody,
+          content_type: "application/vnd.tabby.v1+json",
         },
       },
       lang: "ar",
