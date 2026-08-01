@@ -268,6 +268,7 @@ Deno.serve(async (req) => {
         cancel: `${returnBase}&status=cancel`,
         failure: `${returnBase}&status=failure`,
       },
+      token: null,
     };
 
     const authKey = SECRET_KEY || PUBLIC_KEY;
