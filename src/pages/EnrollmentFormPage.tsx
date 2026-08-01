@@ -203,13 +203,16 @@ const EnrollmentFormPage = () => {
                 <p className="text-sm text-muted-foreground mb-6">
                   يمكنك الآن إتمام عملية الدفع لاعتماد تسجيلك في الدورة.
                 </p>
-                <div className="flex flex-col md:flex-row items-center justify-center gap-3 w-full">
-                  <TabbyPayButton
-                    onClick={() => payWithTabby()}
-                    loading={tabbyLoading}
-                    disabled={!enrollmentId}
-                    className="w-full md:w-auto md:min-w-[16rem]"
-                  />
+                <div className="flex flex-col md:flex-row items-start justify-center gap-3 w-full">
+                  <div className="flex flex-col items-center gap-2 w-full md:w-auto md:min-w-[16rem]">
+                    <TabbyPayButton
+                      onClick={() => payWithTabby()}
+                      loading={tabbyLoading}
+                      disabled={!enrollmentId}
+                      className="w-full"
+                    />
+                    <TabbySnippet price={course?.price} variant="card" className="w-full text-right" />
+                  </div>
                   <button
                     onClick={goPay}
                     className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 inline-flex items-center justify-center gap-2 w-full md:w-auto md:min-w-[16rem]"
@@ -217,7 +220,6 @@ const EnrollmentFormPage = () => {
                     متابعة الدفع <ArrowLeft className="w-3.5 h-3.5" />
                   </button>
                 </div>
-                <TabbySnippet price={course?.price} variant="card" className="mt-6 text-right" />
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
