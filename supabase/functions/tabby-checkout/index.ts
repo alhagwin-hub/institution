@@ -293,7 +293,11 @@ Deno.serve(async (req) => {
       );
     }
 
-    const rejectionReason = data?.rejection_reason;
+    const rejectionReason =
+      data?.rejection_reason ??
+      data?.rejection_reason_code ??
+      data?.configuration?.products?.installments?.rejection_reason ??
+      (data?.status === "rejected" ? "not_available" : null);
     if (rejectionReason) {
       return new Response(JSON.stringify({ rejection_reason: rejectionReason }), {
         status: 200,
