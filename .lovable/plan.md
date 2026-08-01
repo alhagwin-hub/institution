@@ -1,55 +1,21 @@
-# خطة إضافة Tabby Webhook
+# لماذا لا تظهر التغييرات بعد النشر؟
 
-## الهدف
-عند إتمام العميلة عملية الدفع في Tabby، يصلنا إشعار تلقائي يُحدّث `payment_status` في `enrollment_forms` دون الاعتماد على رجوع المستخدمة إلى الموقع.
+المشروع منشور فعلاً ومرئي للجميع (public). أشهر ثلاثة أسباب لعدم ظهور التغييرات:
 
-## المكونات
+1. **زر "Update" لم يُضغط**: تعديلات الواجهة (الصفحات، الأزرار، النصوص) لا تصل للرابط المنشور إلا بعد الضغط على Publish ثم **Update**. تعديلات الخادم (الدوال وقاعدة البيانات) تُنشر تلقائياً.
+2. **كاش المتصفح**: الرابط المنشور والدومين `bbf.edu.sa` يخزنان النسخة القديمة لدقائق. الحل: تحديث قسري (Ctrl+Shift+R أو Cmd+Shift+R) أو فتح الرابط في نافذة تصفح خفي.
+3. **الرابط المفتوح مختلف**: رابط المعاينة `id-preview--...` ليس النسخة المنشورة، والعكس صحيح.
 
-### 1) Edge Function جديدة: `tabby-webhook`
-- Endpoint عام (بدون JWT) يستقبل `POST` من Tabby.
-- يتحقق من التوقيع عبر Header مخصص (`X-Tabby-Signature` مثلاً) نُسجّله عند تسجيل الـ webhook — القيمة تُحفظ كـ secret باسم `TABBY_WEBHOOK_SECRET`.
-- يقرأ `order.reference_id` من جسم الطلب (وهو `enrollment_id` الذي أرسلناه لتابي).
-- يحوّل حالة Tabby إلى حالتنا:
-  - `AUTHORIZED` / `CLOSED` → `paid`
-  - `REJECTED` / `EXPIRED` → `failed`
-  - غير ذلك → يبقى `pending`
-- يحدّث `enrollment_forms` باستخدام `service_role`:
-  - `payment_status`
-  - `paid_amount` (من `amount`)
-  - `webhook_received_at = now()`
-- يرد `200 OK` دائماً بعد المعالجة الناجحة.
+## خطوات التحقق
 
-### 2) تعديل قاعدة البيانات
-لا تغييرات هيكلية — الأعمدة `payment_status`, `paid_amount`, `webhook_received_at` موجودة بالفعل في `enrollment_forms`.
+1. افتح `https://bbf-inspired-hub.lovable.app` في نافذة تصفح خفي وتحقق من التغيير.
+2. إذا ظهر هناك ولم يظهر على `https://bbf.edu.sa` → المشكلة كاش الدومين فقط، ينتهي خلال دقائق.
+3. إذا لم يظهر في الاثنين → إعادة النشر (Publish ثم Update) ثم إعادة الفحص.
 
-### 3) سكربت تسجيل الـ webhook (مرة واحدة)
-Edge function مساعدة `tabby-register-webhook` (تُستدعى يدوياً من لوحة الأدمن أو مرة واحدة):
-- تنادي `POST https://api.tabby.ai/api/v1/webhooks`
-- Headers:
-  - `Authorization: Bearer ${TABBY_SECRET_KEY}`
-  - `X-Merchant-Code: ${TABBY_MERCHANT_CODE}`
-- Body:
-```json
-{
-  "url": "https://hfnwxpqnhznbkvnhiihq.supabase.co/functions/v1/tabby-webhook",
-  "header": { "title": "X-Tabby-Signature", "value": "<TABBY_WEBHOOK_SECRET>" }
-}
-```
-- إضافة زر في `AdminPayments.tsx`: "تسجيل Webhook تابي" يستدعي الدالة ويعرض النتيجة.
+## ما سأنفذه عند الموافقة
 
-### 4) الأسرار المطلوبة
-- `TABBY_WEBHOOK_SECRET` — قيمة عشوائية تُولَّد تلقائياً (نستخدم `generate_secret`).
+- إعادة نشر المشروع بالنسخة الحالية.
+- التأكد من أن الصفحة المنشورة تُرجع أحدث نسخة من الملفات، وتحديد أي ملف قديم إن وُجد.
+- إبلاغك بالنتيجة مع الرابط الذي يجب فتحه للتأكد.
 
-## ملاحظات تقنية
-- الـ webhook لا يحتاج JWT، لذا يستخدم `verify_jwt = false` (وهو الافتراضي).
-- التحقق من التوقيع: مقارنة الـ Header المخصص بقيمة `TABBY_WEBHOOK_SECRET` — إذا لم تتطابق نرد `401`.
-- استخدام `service_role` داخل الدالة لتجاوز RLS عند التحديث.
-- URL الـ webhook = `${SUPABASE_URL}/functions/v1/tabby-webhook`.
-
-## الملفات
-- إنشاء: `supabase/functions/tabby-webhook/index.ts`
-- إنشاء: `supabase/functions/tabby-register-webhook/index.ts`
-- تعديل: `src/components/admin/AdminPayments.tsx` (زر التسجيل)
-- إضافة secret: `TABBY_WEBHOOK_SECRET` عبر `generate_secret`
-
-هل توافقين على هذه الخطة؟
+لا حاجة لأي تغيير في الكود ضمن هذه الخطة.
