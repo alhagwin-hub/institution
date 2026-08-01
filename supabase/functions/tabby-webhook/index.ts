@@ -1,6 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { captureTabbyPayment } from "../_shared/tabbyCapture.ts";
 
+const TABBY_PAYMENTS_API = "https://api.tabby.ai/api/v2/payments";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-tabby-signature",
@@ -25,16 +27,36 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     console.log("Tabby webhook received:", JSON.stringify(body));
 
-    const referenceId: string | undefined =
+    let referenceId: string | undefined =
       body?.order?.reference_id ?? body?.payment?.order?.reference_id;
-    const status: string = String(body?.status ?? "").toLowerCase();
-    const amount: string | undefined = body?.amount ?? body?.payment?.amount;
+    let status: string = String(body?.status ?? "").toLowerCase();
+    let amount: string | undefined = body?.amount ?? body?.payment?.amount;
     const paymentId: string | undefined = body?.id ?? body?.payment?.id;
+
+    const SECRET_KEY = Deno.env.get("TABBY_SECRET_KEY") ?? "";
+
+    // Never trust the webhook body: retrieve the payment from Tabby to verify the real status.
+    if (paymentId && SECRET_KEY) {
+      const res = await fetch(`${TABBY_PAYMENTS_API}/${encodeURIComponent(paymentId)}`, {
+        headers: { Authorization: `Bearer ${SECRET_KEY}` },
+      });
+      const raw = await res.text();
+      let payment: any;
+      try { payment = JSON.parse(raw); } catch { payment = null; }
+      if (res.ok && payment) {
+        console.log("Retrieved Tabby payment", paymentId, payment?.status);
+        status = String(payment?.status ?? status).toLowerCase();
+        amount = payment?.amount ?? amount;
+        referenceId = payment?.order?.reference_id ?? referenceId;
+      } else {
+        console.error("Retrieve payment failed", paymentId, res.status, raw);
+      }
+    }
 
     // Capture as soon as Tabby authorizes the payment — otherwise funds are never settled.
     if (status === "authorized" && paymentId && amount) {
-      const SECRET_KEY = Deno.env.get("TABBY_SECRET_KEY") ?? "";
-      await captureTabbyPayment(paymentId, String(amount), SECRET_KEY);
+      const cap = await captureTabbyPayment(paymentId, String(amount), SECRET_KEY);
+      if (cap.ok) status = "closed";
     }
 
     if (!referenceId) {
