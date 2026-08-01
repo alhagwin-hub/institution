@@ -85,6 +85,39 @@ const CourseDetailPage = () => {
 
   const topics = categoryTopics[categoryName] || categoryTopics["إدارية"];
 
+  const paymentBanner = (() => {
+    if (!showPaymentBanner) return null;
+    if (paymentStatus === "success") {
+      return {
+        icon: CheckCircle,
+        className: "bg-emerald-50 border-emerald-200 text-emerald-800",
+        title: "تم استلام طلب الدفع",
+        message: "تم استلام طلب الدفع عبر تابي. سيتم مراجعته وتأكيد حالة التسجيل قريباً.",
+      };
+    }
+    if (paymentStatus === "cancel") {
+      return {
+        icon: XCircle,
+        className: "bg-amber-50 border-amber-200 text-amber-800",
+        title: "تم إلغاء الدفع",
+        message: "تم إلغاء عملية الدفع عبر تابي. يمكنك المحاولة مرة أخرى متى أردت.",
+      };
+    }
+    return {
+      icon: AlertCircle,
+      className: "bg-red-50 border-red-200 text-red-800",
+      title: "لم تكتمل العملية",
+      message: "لم تكتمل عملية الدفع عبر تابي. يمكنك المحاولة مرة أخرى أو اختيار وسيلة دفع أخرى.",
+    };
+  })();
+
+  const clearPaymentBanner = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("payment");
+    next.delete("status");
+    setSearchParams(next, { replace: true });
+  };
+
   return (
     <PageTransition>
       <div className="min-h-screen flex flex-col">
