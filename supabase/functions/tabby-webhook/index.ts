@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { captureTabbyPayment } from "../_shared/tabbyCapture.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,6 +29,13 @@ Deno.serve(async (req) => {
       body?.order?.reference_id ?? body?.payment?.order?.reference_id;
     const status: string = String(body?.status ?? "").toLowerCase();
     const amount: string | undefined = body?.amount ?? body?.payment?.amount;
+    const paymentId: string | undefined = body?.id ?? body?.payment?.id;
+
+    // Capture as soon as Tabby authorizes the payment — otherwise funds are never settled.
+    if (status === "authorized" && paymentId && amount) {
+      const SECRET_KEY = Deno.env.get("TABBY_SECRET_KEY") ?? "";
+      await captureTabbyPayment(paymentId, String(amount), SECRET_KEY);
+    }
 
     if (!referenceId) {
       return new Response(JSON.stringify({ ok: true, note: "no reference_id" }), {
@@ -51,6 +59,7 @@ Deno.serve(async (req) => {
       webhook_received_at: new Date().toISOString(),
     };
     if (amount) update.paid_amount = String(amount);
+    if (paymentId) update.tabby_payment_id = paymentId;
 
     const { error } = await supabase
       .from("enrollment_forms")
