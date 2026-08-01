@@ -43,6 +43,17 @@ const EnrollmentFormPage = () => {
   const [tabbyLoading, setTabbyLoading] = useState(false);
   const [autoTriggered, setAutoTriggered] = useState(false);
 
+  const getTabbyRejectionMessage = (reason?: string) => {
+    switch (reason) {
+      case "not_available":
+        return "نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى.";
+      case "order_amount_too_high":
+        return "قيمة الطلب تفوق الحد الأقصى المسموح به حاليًا مع تابي. يُرجى تخفيض قيمة السلة أو استخدام وسيلة دفع أخرى.";
+      default:
+        return "تعذر بدء الدفع عبر تابي. حاول لاحقاً أو اختر طريقة أخرى.";
+    }
+  };
+
   const payWithTabby = useCallback(async (targetId?: string) => {
     const idToPay = targetId || enrollmentId;
     if (!idToPay) return;
@@ -51,7 +62,15 @@ const EnrollmentFormPage = () => {
       const { data, error } = await supabase.functions.invoke("tabby-checkout", {
         body: { enrollment_id: idToPay },
       });
-      if (error || !data?.web_url) {
+      if (error) {
+        toast.error("تعذر بدء الدفع عبر تابي. حاول لاحقاً أو اختر طريقة أخرى.");
+        return;
+      }
+      if (data?.rejection_reason) {
+        toast.error(getTabbyRejectionMessage(data.rejection_reason));
+        return;
+      }
+      if (!data?.web_url) {
         toast.error("تعذر بدء الدفع عبر تابي. حاول لاحقاً أو اختر طريقة أخرى.");
         return;
       }

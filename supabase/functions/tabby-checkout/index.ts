@@ -1,11 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2.45.0";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const TABBY_API = "https://api.tabby.ai/api/v2/checkout";
 
@@ -134,6 +128,14 @@ Deno.serve(async (req) => {
         JSON.stringify({ error: "Tabby request failed", http_status: res.status, details: data }),
         { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
+    }
+
+    const rejectionReason = data?.rejection_reason;
+    if (rejectionReason) {
+      return new Response(JSON.stringify({ rejection_reason: rejectionReason }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     const webUrl = data?.configuration?.available_products?.installments?.[0]?.web_url;

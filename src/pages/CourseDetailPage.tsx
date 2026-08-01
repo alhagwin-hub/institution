@@ -1,5 +1,5 @@
-import { useParams, Link, useNavigate } from "react-router-dom";
-import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2, CalendarDays, MapPin } from "lucide-react";
+import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2, CalendarDays, MapPin, XCircle, AlertCircle } from "lucide-react";
 
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
@@ -32,12 +32,17 @@ const courseFeatures = [
 const CourseDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showRegister, setShowRegister] = useState(false);
   const { data: courses = [], isLoading } = useCourses();
   const { data: categories = [] } = useCategories();
   const course = courses.find((c) => c.id === id);
   const categoryName = categories.find((c) => c.id === course?.category_id)?.name || "";
   const hasManualPaymentUrl = !!course?.manual_payment_url?.trim();
+
+  const payment = searchParams.get("payment");
+  const paymentStatus = searchParams.get("status");
+  const showPaymentBanner = payment === "tabby" && paymentStatus;
 
   const { data: sessions = [] } = useQuery({
     queryKey: ["public-course-sessions", id],
@@ -79,6 +84,39 @@ const CourseDetailPage = () => {
   }
 
   const topics = categoryTopics[categoryName] || categoryTopics["إدارية"];
+
+  const paymentBanner = (() => {
+    if (!showPaymentBanner) return null;
+    if (paymentStatus === "success") {
+      return {
+        icon: CheckCircle,
+        className: "bg-emerald-50 border-emerald-200 text-emerald-800",
+        title: "تم استلام طلب الدفع",
+        message: "تم استلام طلب الدفع عبر تابي. سيتم مراجعته وتأكيد حالة التسجيل قريباً.",
+      };
+    }
+    if (paymentStatus === "cancel") {
+      return {
+        icon: XCircle,
+        className: "bg-amber-50 border-amber-200 text-amber-800",
+        title: "تم إلغاء الدفع",
+        message: "تم إلغاء عملية الدفع عبر تابي. يمكنك المحاولة مرة أخرى متى أردت.",
+      };
+    }
+    return {
+      icon: AlertCircle,
+      className: "bg-red-50 border-red-200 text-red-800",
+      title: "لم تكتمل العملية",
+      message: "لم تكتمل عملية الدفع عبر تابي. يمكنك المحاولة مرة أخرى أو اختيار وسيلة دفع أخرى.",
+    };
+  })();
+
+  const clearPaymentBanner = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete("payment");
+    next.delete("status");
+    setSearchParams(next, { replace: true });
+  };
 
   return (
     <PageTransition>
@@ -129,6 +167,25 @@ const CourseDetailPage = () => {
             </div>
           </div>
         </section>
+
+        {paymentBanner && (
+          <div className="container pt-6">
+            <div className={`rounded-2xl border p-4 flex items-start gap-3 ${paymentBanner.className}`}>
+              <paymentBanner.icon className="w-5 h-5 shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <h3 className="font-bold text-sm">{paymentBanner.title}</h3>
+                <p className="text-xs opacity-90 mt-0.5">{paymentBanner.message}</p>
+              </div>
+              <button
+                onClick={clearPaymentBanner}
+                className="text-xs underline opacity-80 hover:opacity-100 shrink-0"
+                aria-label="إغلاق"
+              >
+                إغلاق
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="container py-12 flex-1">
           <div className="max-w-3xl">
