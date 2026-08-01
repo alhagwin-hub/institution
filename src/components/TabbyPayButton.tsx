@@ -24,7 +24,7 @@ const TabbyPayButton = ({ onClick, loading, disabled, className }: TabbyPayButto
         <Loader2 className="w-4 h-4 animate-spin" />
       ) : (
         <>
-          <span>ادفع لاحقاً مع</span>
+          <span>ادفع لاحقًا عبر</span>
           <img src={tabbyBadge} alt="tabby" className="h-6 w-auto" />
         </>
       )}
