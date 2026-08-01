@@ -32,12 +32,17 @@ const courseFeatures = [
 const CourseDetailPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [showRegister, setShowRegister] = useState(false);
   const { data: courses = [], isLoading } = useCourses();
   const { data: categories = [] } = useCategories();
   const course = courses.find((c) => c.id === id);
   const categoryName = categories.find((c) => c.id === course?.category_id)?.name || "";
   const hasManualPaymentUrl = !!course?.manual_payment_url?.trim();
+
+  const payment = searchParams.get("payment");
+  const paymentStatus = searchParams.get("status");
+  const showPaymentBanner = payment === "tabby" && paymentStatus;
 
   const { data: sessions = [] } = useQuery({
     queryKey: ["public-course-sessions", id],
