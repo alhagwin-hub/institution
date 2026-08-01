@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { getTabbyConfig } from "../_shared/tabbyConfig.ts";
 
 const TABBY_API = "https://api.tabby.ai/api/v2/checkout";
 
@@ -24,13 +25,21 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const SECRET_KEY = Deno.env.get("TABBY_SECRET_KEY") ?? "";
-    const PUBLIC_KEY = Deno.env.get("TABBY_PUBLIC_KEY") ?? "";
-    const MERCHANT_CODE = Deno.env.get("TABBY_MERCHANT_CODE") ?? "";
+    const tabbyConfig = await getTabbyConfig();
+    const SECRET_KEY = tabbyConfig.secretKey;
+    const PUBLIC_KEY = tabbyConfig.publicKey;
+    const MERCHANT_CODE = tabbyConfig.merchantCode;
 
-    if (!PUBLIC_KEY || !MERCHANT_CODE) {
+    if (tabbyConfig.error) {
+      console.error("tabby-checkout config error", tabbyConfig.error);
       return new Response(
-        JSON.stringify({ error: "Tabby credentials not configured" }),
+        JSON.stringify({
+          error:
+            tabbyConfig.error === "invalid_merchant_code"
+              ? "كود التاجر (Merchant Code) غير صالح — يجب أن يكون بأحرف إنجليزية/أرقام فقط"
+              : "Tabby credentials not configured",
+          code: tabbyConfig.error,
+        }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }

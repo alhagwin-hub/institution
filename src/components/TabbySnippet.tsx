@@ -17,7 +17,7 @@ const SCRIPTS: Record<Variant, string> = {
   card: "https://checkout.tabby.ai/tabby-card.js",
 };
 
-let configPromise: Promise<{ publicKey: string; merchantCode: string }> | null = null;
+let configPromise: Promise<{ publicKey: string; merchantCode: string; error?: string | null }> | null = null;
 const getConfig = () => {
   if (!configPromise) {
     configPromise = supabase.functions
@@ -25,8 +25,12 @@ const getConfig = () => {
       .then(({ data }) => ({
         publicKey: (data as any)?.publicKey ?? "",
         merchantCode: (data as any)?.merchantCode ?? "",
+        error: (data as any)?.error ?? null,
       }))
-      .catch(() => ({ publicKey: "", merchantCode: "" }));
+      .catch((e) => {
+        console.warn("[Tabby] failed to load config", e);
+        return { publicKey: "", merchantCode: "", error: "config_unavailable" };
+      });
   }
   return configPromise;
 };
@@ -81,12 +85,26 @@ const TabbySnippet = ({ price, variant = "promo", source = "product", className 
     if (!amount || !ref.current) return;
 
     (async () => {
-      const [config] = await Promise.all([getConfig(), loadScript(variant)]);
+      const [config] = await Promise.all([
+        getConfig(),
+        loadScript(variant).catch(() => {
+          console.warn(`[Tabby] failed to load ${variant} script`);
+        }),
+      ]);
       if (cancelled || !ref.current) return;
-      if (!config.publicKey || !config.merchantCode) return;
+      if (!config.publicKey || !config.merchantCode) {
+        console.warn(
+          `[Tabby] snippet hidden — credentials unavailable (${config.error ?? "missing keys"}). ` +
+            "حدّث مفاتيح تابي من لوحة التحكم > الإعدادات.",
+        );
+        return;
+      }
 
       const Ctor = (window as any)[variant === "promo" ? "TabbyPromo" : "TabbyCard"];
-      if (typeof Ctor !== "function") return;
+      if (typeof Ctor !== "function") {
+        console.warn(`[Tabby] ${variant} script did not expose its constructor`);
+        return;
+      }
 
       ref.current.innerHTML = "";
       try {
@@ -102,8 +120,8 @@ const TabbySnippet = ({ price, variant = "promo", source = "product", className 
           ...(variant === "promo" ? { source } : {}),
         });
         setReady(true);
-      } catch {
-        /* snippet failed to render — stay hidden */
+      } catch (e) {
+        console.warn(`[Tabby] ${variant} snippet failed to render`, e);
       }
     })();
 
