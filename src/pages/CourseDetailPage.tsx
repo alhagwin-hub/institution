@@ -168,6 +168,25 @@ const CourseDetailPage = () => {
           </div>
         </section>
 
+        {paymentBanner && (
+          <div className="container pt-6">
+            <div className={`rounded-2xl border p-4 flex items-start gap-3 ${paymentBanner.className}`}>
+              <paymentBanner.icon className="w-5 h-5 shrink-0 mt-0.5" />
+              <div className="flex-1">
+                <h3 className="font-bold text-sm">{paymentBanner.title}</h3>
+                <p className="text-xs opacity-90 mt-0.5">{paymentBanner.message}</p>
+              </div>
+              <button
+                onClick={clearPaymentBanner}
+                className="text-xs underline opacity-80 hover:opacity-100 shrink-0"
+                aria-label="إغلاق"
+              >
+                إغلاق
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="container py-12 flex-1">
           <div className="max-w-3xl">
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
