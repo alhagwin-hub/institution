@@ -21,6 +21,16 @@ if (isPreviewHost || isInIframe) {
       registrations.forEach((r) => r.unregister());
     });
   }
+} else if ("serviceWorker" in navigator) {
+  // Production: reload once when a new service worker takes control so users
+  // always get the latest build without doing a hard refresh.
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloaded) return;
+    reloaded = true;
+    window.location.reload();
+  });
+  navigator.serviceWorker.ready.then((r) => r.update()).catch(() => {});
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
