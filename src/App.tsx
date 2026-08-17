@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import PaymentResultPage from "./pages/PaymentResultPage";
 import { HelmetProvider } from "react-helmet-async";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -50,6 +51,7 @@ const AnimatedRoutes = () => {
         <Route path="/student/testimonial" element={<AddTestimonial />} />
         <Route path="/student/forgot-password" element={<StudentForgotPassword />} />
         <Route path="/student/reset-password" element={<StudentResetPassword />} />
+        <Route path="/payment/result" element={<PaymentResultPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="*" element={<NotFound />} />
