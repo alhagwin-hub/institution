@@ -78,20 +78,6 @@ const StudentDashboard = () => {
     enabled: !!user,
   });
 
-  const unusedTestimonials = useQuery({
-    queryKey: ["student-testimonials", user?.id],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("testimonials")
-        .select("*")
-        .eq("user_id", user!.id)
-        .order("created_at", { ascending: false });
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!user,
-  });
-
   const handleSignOut = async () => {
     await signOut();
     toast.success(translate("student.dashboard.signOutSuccess"));
