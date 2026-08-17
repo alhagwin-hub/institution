@@ -194,7 +194,7 @@ const CourseDetailPage = () => {
                 <div className="space-y-3">
                   <button onClick={() => navigate(`/courses/${course.id}/enroll`)}
                     className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm">
-                    {hasManualPaymentUrl ? "الدفع اليدوي" : "سجل الآن"}
+                    {hasManualPaymentUrl ? "الدفع اليدوي" : "ادفع الآن"}
                   </button>
                   <TabbyPayButton
                     onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
@@ -302,7 +302,7 @@ const CourseDetailPage = () => {
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                   <button onClick={() => navigate(`/courses/${course.id}/enroll`)}
                     className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
-                    {hasManualPaymentUrl ? "الدفع اليدوي" : "سجل الآن"} <ArrowLeft className="w-3.5 h-3.5" />
+                    {hasManualPaymentUrl ? "الدفع اليدوي" : "ادفع الآن"} <ArrowLeft className="w-3.5 h-3.5" />
                   </button>
                   <TabbyPayButton
                     onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
