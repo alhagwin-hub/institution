@@ -265,6 +265,11 @@ const Navbar = () => {
           </Button>
         </div>
 
+        {/* زر اللغة — ظاهر دائمًا */}
+        <div className="flex md:hidden items-center shrink-0">
+          <LanguageToggle />
+        </div>
+
         {/* قائمة الجوال — Popover */}
         <Popover open={mobileOpen} onOpenChange={setMobileOpen}>
           <PopoverTrigger asChild className="md:hidden">
@@ -321,9 +326,6 @@ const Navbar = () => {
                 <studentLink.icon className="w-4 h-4" />
                 {studentLink.label}
               </Link>
-              <div className="px-1 pt-1">
-                <LanguageToggle className="w-full justify-center" />
-              </div>
             </div>
           </PopoverContent>
         </Popover>

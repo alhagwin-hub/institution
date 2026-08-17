@@ -11,10 +11,13 @@ const LanguageToggle = ({ className }: { className?: string }) => {
       size="sm"
       onClick={toggleLang}
       aria-label={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
-      className={cn("gap-1.5", className)}
+      className={cn(
+        "gap-1.5 font-bold border-primary/40 text-primary bg-primary-light/60 hover:bg-primary hover:text-primary-foreground transition-colors",
+        className
+      )}
     >
-      <Languages className="w-3.5 h-3.5" />
-      {t("switchLang")}
+      <Languages className="w-4 h-4" />
+      <span>{t("switchLang")}</span>
     </Button>
   );
 };
