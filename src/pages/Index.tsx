@@ -11,15 +11,16 @@ import { useCategories, useCourses, useSiteSettings } from "@/hooks/useCoursesDa
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import heroInstitute from "@/assets/hero-institute.jpg";
-
-const services = [
-  { icon: GraduationCap, title: "الدبلومات وبرامج التأهيل", desc: "برامج دبلوم معتمدة في مختلف التخصصات لتأهيلك لسوق العمل" },
-  { icon: Languages, title: "برامج اللغات", desc: "دورات لغة انجليزية لجميع المستويات للكبار والأطفال" },
-  { icon: Briefcase, title: "التطوير الإداري", desc: "برامج تطوير المهارات الإدارية والقيادية للموظفين" },
-];
+import { useLanguage } from "@/contexts/LanguageContext";
 
 
 const Index = () => {
+  const { t } = useLanguage();
+  const services = [
+    { icon: GraduationCap, title: t("home.service1.title"), desc: t("home.service1.desc") },
+    { icon: Languages, title: t("home.service2.title"), desc: t("home.service2.desc") },
+    { icon: Briefcase, title: t("home.service3.title"), desc: t("home.service3.desc") },
+  ];
   const { data: courses = [] } = useCourses();
   const { data: categories = [] } = useCategories();
   const { data: settings = {} } = useSiteSettings();
@@ -59,8 +60,8 @@ const Index = () => {
             </span>
           </>
         }
-        description="نؤهلك بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل. دورات احترافية وشهادات معتمدة."
-        buttonText="تصفح الدورات"
+        description={t("home.hero.description")}
+        buttonText={t("home.hero.button")}
         buttonLink="/courses"
         imageUrl1={heroImg1}
         imageUrl2={heroImg2}
@@ -70,9 +71,9 @@ const Index = () => {
       <section className="py-20">
         <div className="container">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-14">
-            <span className="text-primary text-sm font-semibold tracking-wide">خدماتنا</span>
-            <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">برامج تدريب متكاملة</h2>
-            <p className="text-muted-foreground mt-3 max-w-md mx-auto text-sm">نقدم مجموعة متنوعة من البرامج التدريبية المعتمدة لتلبية احتياجاتك</p>
+            <span className="text-primary text-sm font-semibold tracking-wide">{t("home.services.badge")}</span>
+            <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">{t("home.services.title")}</h2>
+            <p className="text-muted-foreground mt-3 max-w-md mx-auto text-sm">{t("home.services.desc")}</p>
           </motion.div>
           <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
             className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -88,7 +89,7 @@ const Index = () => {
           </motion.div>
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mt-10">
             <Link to="/services" className="text-primary font-semibold text-sm hover:underline inline-flex items-center gap-1">
-              اكتشف المزيد <ArrowLeft className="w-3.5 h-3.5" />
+              {t("home.services.more")} <ArrowLeft className="w-3.5 h-3.5" />
             </Link>
           </motion.div>
         </div>
@@ -99,12 +100,12 @@ const Index = () => {
         <div className="container">
           <div className="flex flex-wrap items-end justify-between mb-10 gap-4">
             <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
-              <span className="text-primary text-sm font-semibold tracking-wide">الدورات المميزة</span>
-              <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">استكشف برامجنا التدريبية</h2>
-              <p className="text-muted-foreground mt-3 max-w-md text-sm">انقر على أي بطاقة لاستكشاف تفاصيل الدورة</p>
+              <span className="text-primary text-sm font-semibold tracking-wide">{t("home.courses.badge")}</span>
+              <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">{t("home.courses.title")}</h2>
+              <p className="text-muted-foreground mt-3 max-w-md text-sm">{t("home.courses.desc")}</p>
             </motion.div>
             <Link to="/courses" className="text-primary font-semibold text-sm hover:underline inline-flex items-center gap-1">
-              عرض الكل <ArrowLeft className="w-3.5 h-3.5" />
+              {t("home.courses.viewAll")} <ArrowLeft className="w-3.5 h-3.5" />
             </Link>
           </div>
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
@@ -117,15 +118,15 @@ const Index = () => {
       <section className="py-20">
         <div className="container">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-14">
-            <span className="text-primary text-sm font-semibold">لماذا نحن؟</span>
-            <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">ما يميزنا</h2>
+            <span className="text-primary text-sm font-semibold">{t("home.whyUs.badge")}</span>
+            <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">{t("home.whyUs.title")}</h2>
           </motion.div>
           <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-4xl mx-auto">
             {[
-              { icon: Star, text: "معتمد من المؤسسة العامة للتدريب التقني والمهني" },
-              { icon: CheckCircle, text: "مدربون معتمدون ذوو خبرة عالية" },
-              { icon: Award, text: "شهادات معترف بها تعزز سيرتك الذاتية" },
+              { icon: Star, text: t("home.whyUs.feature1") },
+              { icon: CheckCircle, text: t("home.whyUs.feature2") },
+              { icon: Award, text: t("home.whyUs.feature3") },
             ].map((f, i) => (
               <motion.div key={i} variants={fadeUp} className="flex items-start gap-4 p-5 rounded-2xl bg-muted/50">
                 <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center shrink-0">
@@ -142,35 +143,35 @@ const Index = () => {
       <section className="py-20 bg-muted/50">
         <div className="container">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-14">
-            <span className="text-primary text-sm font-semibold tracking-wide">آراء المتدربين</span>
-            <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">ماذا يقول متدربونا</h2>
-            <p className="text-muted-foreground mt-3 max-w-md mx-auto text-sm">تجارب حقيقية من متدربين استفادوا من برامجنا التدريبية</p>
+            <span className="text-primary text-sm font-semibold tracking-wide">{t("home.testimonials.badge")}</span>
+            <h2 className="text-3xl md:text-4xl font-black text-foreground mt-2">{t("home.testimonials.title")}</h2>
+            <p className="text-muted-foreground mt-3 max-w-md mx-auto text-sm">{t("home.testimonials.desc")}</p>
           </motion.div>
           <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
             {(publicTestimonials.length > 0
-              ? publicTestimonials.map((t) => ({ name: t.full_name, role: t.course_title || "متدرب/ـة في المعهد", text: t.comment, rating: t.rating }))
+              ? publicTestimonials.map((pt) => ({ name: pt.full_name, role: pt.course_title || t("home.testimonials.defaultRole"), text: pt.comment, rating: pt.rating }))
               : [
-                  { name: "أحمد العتيبي", role: "دبلوم إدارة الموارد البشرية", text: "تجربة رائعة، المدربون على مستوى عالٍ من الاحترافية والمحتوى التدريبي مميز جداً. حصلت على شهادة معتمدة ساعدتني في الحصول على وظيفة.", rating: 5 },
-                  { name: "نورة الشمري", role: "دورة اللغة الإنجليزية", text: "تطور مستواي في اللغة الإنجليزية بشكل ملحوظ خلال فترة قصيرة. المنهج متميز والبيئة التعليمية محفزة ومشجعة.", rating: 5 },
-                  { name: "محمد القحطاني", role: "دبلوم المحاسبة", text: "أنصح الجميع بالتسجيل في معهد بناء المستقبل المشرق. البرامج عملية ومرتبطة بسوق العمل والمدربون يهتمون بكل متدرب.", rating: 5 },
+                  { name: t("home.testimonials.name1"), role: t("home.testimonials.role1"), text: t("home.testimonials.text1"), rating: 5 },
+                  { name: t("home.testimonials.name2"), role: t("home.testimonials.role2"), text: t("home.testimonials.text2"), rating: 5 },
+                  { name: t("home.testimonials.name3"), role: t("home.testimonials.role3"), text: t("home.testimonials.text3"), rating: 5 },
                 ]
-            ).map((t, i) => (
+            ).map((tItem, i) => (
               <motion.div key={i} variants={fadeUp} className="card-modern p-6 relative">
                 <Quote className="w-8 h-8 text-primary/15 absolute top-4 left-4" />
                 <div className="flex items-center gap-1 mb-4">
-                  {Array.from({ length: t.rating }).map((_, j) => (
+                  {Array.from({ length: tItem.rating }).map((_, j) => (
                     <Star key={j} className="w-4 h-4 fill-accent text-accent" />
                   ))}
                 </div>
-                <p className="text-muted-foreground text-sm leading-relaxed mb-5">"{t.text}"</p>
+                <p className="text-muted-foreground text-sm leading-relaxed mb-5">"{tItem.text}"</p>
                 <div className="flex items-center gap-3 border-t border-border pt-4">
                   <div className="w-10 h-10 rounded-full gradient-primary flex items-center justify-center">
                     <User className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-card-foreground">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.role}</p>
+                    <p className="text-sm font-bold text-card-foreground">{tItem.name}</p>
+                    <p className="text-xs text-muted-foreground">{tItem.role}</p>
                   </div>
                 </div>
               </motion.div>
@@ -184,12 +185,12 @@ const Index = () => {
         className="py-20 gradient-hero relative overflow-hidden">
         <div className="absolute inset-0 gradient-primary opacity-20" />
         <div className="container text-center relative z-10">
-          <h2 className="text-3xl md:text-4xl font-black text-white mb-4">ابدأ رحلتك نحو مستقبل أفضل</h2>
-          <p className="text-white/60 mb-8 max-w-xl mx-auto text-sm">سجل الآن واحصل على استشارة مجانية لتحديد البرنامج التدريبي الأنسب لك</p>
+          <h2 className="text-3xl md:text-4xl font-black text-white mb-4">{t("home.cta.title")}</h2>
+          <p className="text-white/60 mb-8 max-w-xl mx-auto text-sm">{t("home.cta.desc")}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <a href="https://wa.me/966559469814?text=مرحباً، أود الاستفسار عن البرامج التدريبية" target="_blank" rel="noopener noreferrer"
-              className="bg-white text-foreground font-semibold px-7 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-lg">سجل الآن</a>
-            <Link to="/contact" className="border border-white/30 text-white font-medium px-7 py-3 rounded-xl hover:bg-white/10 transition-colors">تواصل معنا</Link>
+            <a href={`https://wa.me/966559469814?text=${encodeURIComponent(t("home.cta.whatsappText"))}`} target="_blank" rel="noopener noreferrer"
+              className="bg-white text-foreground font-semibold px-7 py-3 rounded-xl hover:opacity-90 transition-opacity shadow-lg">{t("home.cta.register")}</a>
+            <Link to="/contact" className="border border-white/30 text-white font-medium px-7 py-3 rounded-xl hover:bg-white/10 transition-colors">{t("home.cta.contact")}</Link>
           </div>
         </div>
       </motion.section>

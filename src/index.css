@@ -71,8 +71,11 @@
   }
 
   html {
-    direction: rtl;
     scroll-behavior: smooth;
+  }
+
+  html[dir="ltr"] .text-right {
+    text-align: left;
   }
 
   body {

@@ -13,6 +13,7 @@ import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import EnrollmentTermsDialog from "@/components/EnrollmentTermsDialog";
 import TabbyPayButton from "@/components/TabbyPayButton";
 import TabbySnippet from "@/components/TabbySnippet";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const initial = {
   full_name_ar: "",
@@ -34,6 +35,7 @@ const EnrollmentFormPage = () => {
   const { data: courses = [] } = useCourses();
   const course = courses.find((c) => c.id === id);
   const { user, loading: authLoading } = useStudentAuth();
+  const { t } = useLanguage();
 
   const [form, setForm] = useState(initial);
   const [agreed, setAgreed] = useState(false);
@@ -46,13 +48,13 @@ const EnrollmentFormPage = () => {
   const getTabbyRejectionMessage = (reason?: string) => {
     switch (reason) {
       case "not_available":
-        return "نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى.";
+        return t("enroll.tabby.rejection.not_available");
       case "order_amount_too_high":
-        return "قيمة الطلب تفوق الحد الأقصى المسموح به حاليًا مع تابي. يُرجى تخفيض قيمة السلة أو استخدام وسيلة دفع أخرى.";
+        return t("enroll.tabby.rejection.order_amount_too_high");
       case "order_amount_too_low":
-        return "قيمة الطلب أقل من الحد الأدنى المطلوب لاستخدام خدمة تابي. يُرجى زيادة قيمة الطلب أو استخدام وسيلة دفع أخرى.";
+        return t("enroll.tabby.rejection.order_amount_too_low");
       default:
-        return "تعذر بدء الدفع عبر تابي. حاول لاحقاً أو اختر طريقة أخرى.";
+        return t("enroll.tabby.rejection.default");
     }
   };
 
@@ -65,7 +67,7 @@ const EnrollmentFormPage = () => {
         body: { enrollment_id: idToPay },
       });
       if (error) {
-        toast.error("تعذر بدء الدفع عبر تابي. حاول لاحقاً أو اختر طريقة أخرى.");
+        toast.error(t("enroll.tabby.rejection.default"));
         return;
       }
       if (data?.rejection_reason) {
@@ -73,12 +75,12 @@ const EnrollmentFormPage = () => {
         return;
       }
       if (!data?.web_url) {
-        toast.error("تعذر بدء الدفع عبر تابي. حاول لاحقاً أو اختر طريقة أخرى.");
+        toast.error(t("enroll.tabby.rejection.default"));
         return;
       }
       window.location.href = data.web_url;
     } catch {
-      toast.error("تعذر الاتصال بخدمة تابي");
+      toast.error(t("enroll.tabby.connectError"));
     } finally {
       setTabbyLoading(false);
     }
@@ -97,11 +99,11 @@ const EnrollmentFormPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!agreed) {
-      toast.error("يجب الإقرار بصحة البيانات");
+      toast.error(t("enroll.err.mustAgree"));
       return;
     }
     if (!user) {
-      toast.error("يجب تسجيل الدخول أولاً");
+      toast.error(t("enroll.err.mustLogin"));
       navigate("/student/login");
       return;
     }
@@ -109,7 +111,7 @@ const EnrollmentFormPage = () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
       setLoading(false);
-      toast.error("انتهت جلستك، الرجاء تسجيل الدخول مجدداً");
+      toast.error(t("enroll.err.sessionExpired"));
       navigate("/student/login");
       return;
     }
@@ -127,15 +129,15 @@ const EnrollmentFormPage = () => {
     if (error) {
       console.error("enrollment insert failed:", error);
       if (error.code === "42501" || /row-level security/i.test(error.message)) {
-        toast.error("انتهت جلستك، سجّل الدخول مجدداً");
+        toast.error(t("enroll.err.sessionExpiredRelogin"));
         navigate("/student/login");
       } else {
-        toast.error(`تعذر حفظ الاستمارة: ${error.message}`);
+        toast.error(`${t("enroll.err.saveFailed")} ${error.message}`);
       }
       return;
     }
     setEnrollmentId(data?.id ?? null);
-    toast.success("تم حفظ الاستمارة");
+    toast.success(t("enroll.success.saved"));
     setDone(true);
   };
 
@@ -143,22 +145,22 @@ const EnrollmentFormPage = () => {
     if (course?.manual_payment_url) {
       window.open(course.manual_payment_url, "_blank", "noopener,noreferrer");
     } else {
-      toast.info("سيتم التواصل معك لإتمام الدفع");
+      toast.info(t("enroll.info.willContactForPayment"));
       navigate(`/courses/${id}`);
     }
   };
 
 
   const fields: { k: keyof typeof initial; label: string; type?: string }[] = [
-    { k: "full_name_ar", label: "الاسم الرباعي بالعربية كما بالهوية" },
-    { k: "full_name_en", label: "الاسم الرباعي بالإنجليزية كما بالهوية" },
-    { k: "national_id", label: "رقم الهوية" },
-    { k: "nationality", label: "الجنسية" },
-    { k: "date_of_birth", label: "تاريخ الميلاد", type: "date" },
-    { k: "education_level", label: "المؤهل الدراسي" },
-    { k: "phone", label: "الجوال", type: "tel" },
-    { k: "email", label: "البريد الإلكتروني", type: "email" },
-    { k: "program_start_date", label: "تاريخ بداية البرنامج", type: "date" },
+    { k: "full_name_ar", label: t("enroll.field.full_name_ar") },
+    { k: "full_name_en", label: t("enroll.field.full_name_en") },
+    { k: "national_id", label: t("enroll.field.national_id") },
+    { k: "nationality", label: t("enroll.field.nationality") },
+    { k: "date_of_birth", label: t("enroll.field.date_of_birth"), type: "date" },
+    { k: "education_level", label: t("enroll.field.education_level") },
+    { k: "phone", label: t("enroll.field.phone"), type: "tel" },
+    { k: "email", label: t("enroll.field.email"), type: "email" },
+    { k: "program_start_date", label: t("enroll.field.program_start_date"), type: "date" },
   ];
 
   return (
@@ -171,7 +173,7 @@ const EnrollmentFormPage = () => {
             to={`/courses/${id}`}
             className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary mb-6"
           >
-            <ArrowRight className="w-3.5 h-3.5" /> العودة لتفاصيل الدورة
+            <ArrowRight className="w-3.5 h-3.5" /> {t("enroll.backToCourse")}
           </Link>
 
           <motion.div
@@ -185,17 +187,17 @@ const EnrollmentFormPage = () => {
               </div>
               <div>
                 <h1 className="font-black text-lg text-card-foreground">
-                  استمارة التسجيل
+                  {t("enroll.formTitle")}
                 </h1>
                 <p className="text-xs text-muted-foreground">
-                  معهد بناء المستقبل المشرق العالي للتدريب
+                  {t("enroll.instituteName")}
                 </p>
               </div>
             </div>
             {course && (
               <p className="text-sm text-muted-foreground mb-6">
-                البرنامج: <span className="font-bold text-card-foreground">{course.title}</span>
-                {course.price && <> — الرسوم: <span className="font-bold text-primary">{course.price}</span></>}
+                {t("enroll.programLabel")} <span className="font-bold text-card-foreground">{course.title}</span>
+                {course.price && <> — {t("enroll.feesLabel")} <span className="font-bold text-primary">{course.price}</span></>}
               </p>
             )}
             {course?.price && <TabbySnippet price={course.price} variant="promo" source="cart" className="mb-6" />}
@@ -206,23 +208,23 @@ const EnrollmentFormPage = () => {
               </div>
             ) : !user ? (
               <div className="text-center py-10">
-                <h2 className="font-black text-lg mb-2">سجّل دخولك للمتابعة</h2>
+                <h2 className="font-black text-lg mb-2">{t("enroll.loginToContinueTitle")}</h2>
                 <p className="text-sm text-muted-foreground mb-6">
-                  يجب تسجيل الدخول لتعبئة استمارة التسجيل وحفظ بياناتك بأمان.
+                  {t("enroll.loginToContinueMsg")}
                 </p>
                 <Link
                   to="/student/login"
                   className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 inline-flex items-center gap-2"
                 >
-                  تسجيل الدخول
+                  {t("enroll.login")}
                 </Link>
               </div>
             ) : done ? (
               <div className="text-center py-10">
                 <CheckCircle2 className="w-14 h-14 text-primary mx-auto mb-3" />
-                <h2 className="font-black text-lg mb-2">تم استلام بياناتك بنجاح</h2>
+                <h2 className="font-black text-lg mb-2">{t("enroll.doneTitle")}</h2>
                 <p className="text-sm text-muted-foreground mb-6">
-                  يمكنك الآن إتمام عملية الدفع لاعتماد تسجيلك في الدورة.
+                  {t("enroll.doneMsg")}
                 </p>
                 <div className="flex flex-col md:flex-row items-start justify-center gap-3 w-full">
                   <div className="flex flex-col items-center gap-2 w-full md:w-auto md:min-w-[16rem]">
@@ -238,7 +240,7 @@ const EnrollmentFormPage = () => {
                     onClick={goPay}
                     className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 inline-flex items-center justify-center gap-2 w-full md:w-auto md:min-w-[16rem]"
                   >
-                    متابعة الدفع <ArrowLeft className="w-3.5 h-3.5" />
+                    {t("enroll.continuePayment")} <ArrowLeft className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -270,8 +272,7 @@ const EnrollmentFormPage = () => {
                       className="mt-0.5"
                     />
                     <span>
-                      أُقر بأن جميع البيانات المُدخلة صحيحة وأتحمل المسؤولية كاملةً عن صحتها،
-                      وأوافق على شروط وأحكام التسجيل في المعهد.
+                      {t("enroll.agreeText")}
                     </span>
                   </label>
                   <div className="shrink-0">
@@ -285,7 +286,7 @@ const EnrollmentFormPage = () => {
                   className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 disabled:opacity-60 inline-flex items-center justify-center gap-2"
                 >
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  حفظ والمتابعة للدفع
+                  {t("enroll.saveAndContinue")}
                 </button>
               </form>
             )}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Download, X, Smartphone } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -32,6 +33,7 @@ const isStandalone = () =>
   (window.navigator as any).standalone === true;
 
 const InstallAppBanner = () => {
+  const { t } = useLanguage();
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [show, setShow] = useState(false);
@@ -95,7 +97,7 @@ const InstallAppBanner = () => {
           <div className="relative card-modern p-4 pr-3 shadow-2xl border border-primary/20 bg-card/95 backdrop-blur-md">
             <button
               onClick={handleDismiss}
-              aria-label="إغلاق"
+              aria-label={t("common.installBanner.close")}
               className="absolute top-2 left-2 w-6 h-6 rounded-full hover:bg-muted flex items-center justify-center text-muted-foreground"
             >
               <X className="w-3.5 h-3.5" />
@@ -107,12 +109,12 @@ const InstallAppBanner = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-sm text-card-foreground mb-0.5">
-                  حمّل التطبيق
+                  {t("common.installBanner.title")}
                 </p>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
                   {showIOS
-                    ? "اضغط على زر المشاركة ⬆️ ثم 'إضافة إلى الشاشة الرئيسية'"
-                    : "ثبّت معهد المستقبل على جوالك ووصول أسرع للدورات"}
+                    ? t("common.installBanner.iosInstructions")
+                    : t("common.installBanner.desc")}
                 </p>
 
                 {!showIOS && deferredPrompt && (
@@ -121,7 +123,7 @@ const InstallAppBanner = () => {
                     className="mt-3 w-full inline-flex items-center justify-center gap-1.5 gradient-primary text-white font-bold text-xs py-2 px-3 rounded-lg hover:opacity-90 transition-opacity"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    تثبيت الآن
+                    {t("common.installBanner.installNow")}
                   </button>
                 )}
               </div>

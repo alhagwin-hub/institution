@@ -9,17 +9,20 @@ import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import ShaderHero from "@/components/ui/animated-shader-hero";
 import { VerticalImageStack, type StackImage } from "@/components/ui/vertical-image-stack";
-
-const features = [
-  { icon: ShieldCheck, title: "معتمد رسمياً", desc: "معتمد من المؤسسة العامة للتدريب التقني والمهني" },
-  { icon: Users, title: "مدربون خبراء", desc: "نخبة من المدربين ذوي الخبرة العالية" },
-  { icon: Lightbulb, title: "محتوى عملي", desc: "تطبيقات عملية تلامس الواقع الوظيفي" },
-  { icon: BookOpen, title: "مناهج حديثة", desc: "مناهج محدثة تواكب تطورات سوق العمل" },
-  { icon: HeadphonesIcon, title: "دعم مستمر", desc: "متابعة ودعم مستمر للمتدربين" },
-  { icon: Award, title: "شهادات معتمدة", desc: "شهادات معترف بها تعزز سيرتك الذاتية" },
-];
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const AboutPage = () => {
+  const { t } = useLanguage();
+
+  const features = [
+    { icon: ShieldCheck, title: t("about.feature1.title"), desc: t("about.feature1.desc") },
+    { icon: Users, title: t("about.feature2.title"), desc: t("about.feature2.desc") },
+    { icon: Lightbulb, title: t("about.feature3.title"), desc: t("about.feature3.desc") },
+    { icon: BookOpen, title: t("about.feature4.title"), desc: t("about.feature4.desc") },
+    { icon: HeadphonesIcon, title: t("about.feature5.title"), desc: t("about.feature5.desc") },
+    { icon: Award, title: t("about.feature6.title"), desc: t("about.feature6.desc") },
+  ];
+
   const { data: stackImages } = useQuery({
     queryKey: ["about_stack_images"],
     queryFn: async () => {
@@ -45,9 +48,9 @@ const AboutPage = () => {
         <ShaderHero minHeightClass="min-h-[280px] md:min-h-[320px]" contentPaddingClass="py-12 md:py-16">
           <div className="text-center">
             <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-              className="text-3xl md:text-5xl font-black text-white mb-3">من نحن</motion.h1>
+              className="text-3xl md:text-5xl font-black text-white mb-3">{t("about.hero.title")}</motion.h1>
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}
-              className="text-white/70 text-sm">تعرف على معهد بناء المستقبل المشرق</motion.p>
+              className="text-white/70 text-sm">{t("about.hero.subtitle")}</motion.p>
           </div>
         </ShaderHero>
 
@@ -60,17 +63,17 @@ const AboutPage = () => {
               viewport={{ once: true }}
               className="order-2 lg:order-1 text-center lg:text-right"
             >
-              <h2 className="text-2xl md:text-3xl font-black text-foreground mb-5">معهد بناء المستقبل المشرق</h2>
+              <h2 className="text-2xl md:text-3xl font-black text-foreground mb-5">{t("about.institute.title")}</h2>
               <p className="text-muted-foreground leading-relaxed mb-4 text-sm">
-                معهد تدريبي معتمد من المؤسسة العامة للتدريب التقني والمهني، نسعى إلى تأهيل الكوادر الوطنية بالمهارات اللازمة لمواكبة تطورات سوق العمل وصناعة مستقبل أفضل.
+                {t("about.institute.desc1")}
               </p>
               <p className="text-muted-foreground leading-relaxed text-sm mb-8">
-                نقدم مجموعة متكاملة من البرامج التدريبية المعتمدة تشمل الدبلومات، دورات اللغة الإنجليزية، برامج الأطفال، الحاسب الآلي، الشهادات الاحترافية، والبرامج الإدارية.
+                {t("about.institute.desc2")}
               </p>
               <div className="flex items-center justify-center lg:justify-start gap-12">
                 {[
-                  { value: "+1000", label: "متدرب" },
-                  { value: "+30", label: "دورة تدريبية" },
+                  { value: "+1000", label: t("about.stat.trainee") },
+                  { value: "+30", label: t("about.stat.course") },
                 ].map((s, i) => (
                   <div key={i} className="text-center">
                     <p className="text-4xl font-black text-gradient">{s.value}</p>
@@ -92,8 +95,8 @@ const AboutPage = () => {
           </div>
 
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mb-10">
-            <span className="text-primary text-sm font-semibold">مميزاتنا</span>
-            <h2 className="text-2xl md:text-3xl font-black text-foreground mt-2">لماذا نحن؟</h2>
+            <span className="text-primary text-sm font-semibold">{t("about.features.tag")}</span>
+            <h2 className="text-2xl md:text-3xl font-black text-foreground mt-2">{t("about.features.title")}</h2>
           </motion.div>
           <motion.div variants={staggerContainer} initial="hidden" whileInView="show" viewport={{ once: true }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -113,9 +116,9 @@ const AboutPage = () => {
           className="gradient-hero py-16 relative overflow-hidden">
           <div className="absolute inset-0 gradient-primary opacity-15" />
           <div className="container text-center relative z-10">
-            <h2 className="text-2xl md:text-3xl font-black text-white mb-3">ابدأ رحلتك نحو مستقبل أفضل</h2>
-            <p className="text-white/60 mb-6 text-sm">سجل الآن واحصل على استشارة مجانية</p>
-            <Link to="/courses" className="inline-block bg-white text-foreground px-7 py-3 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity shadow-lg">تصفح الدورات</Link>
+            <h2 className="text-2xl md:text-3xl font-black text-white mb-3">{t("about.cta.title")}</h2>
+            <p className="text-white/60 mb-6 text-sm">{t("about.cta.subtitle")}</p>
+            <Link to="/courses" className="inline-block bg-white text-foreground px-7 py-3 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity shadow-lg">{t("about.cta.button")}</Link>
           </div>
         </motion.section>
 

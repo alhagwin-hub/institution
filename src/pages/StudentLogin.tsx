@@ -7,9 +7,11 @@ import { toast } from "sonner";
 import PageTransition from "@/components/PageTransition";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import { AnimatedCharacters } from "@/components/ui/animated-characters-login";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const StudentLogin = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { user } = useStudentAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,10 +29,10 @@ const StudentLogin = () => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) {
-      toast.error(error.message.includes("Invalid") ? "البريد أو كلمة السر غير صحيحة" : error.message);
+      toast.error(error.message.includes("Invalid") ? t("student.login.errorInvalid") : error.message);
       return;
     }
-    toast.success("تم تسجيل الدخول");
+    toast.success(t("student.login.success"));
     navigate("/student/dashboard", { replace: true });
   };
 
@@ -43,7 +45,7 @@ const StudentLogin = () => {
             <div className="w-9 h-9 rounded-xl gradient-primary flex items-center justify-center">
               <LogIn className="w-5 h-5 text-white" />
             </div>
-            <span className="font-black text-foreground">تسجيل الدخول</span>
+            <span className="font-black text-foreground">{t("student.login.title")}</span>
           </div>
 
           <AnimatedCharacters
@@ -70,22 +72,22 @@ const StudentLogin = () => {
               <div className="w-11 h-11 rounded-2xl gradient-primary flex items-center justify-center">
                 <LogIn className="w-6 h-6 text-white" />
               </div>
-              <span className="font-black text-lg text-foreground">تسجيل الدخول</span>
+              <span className="font-black text-lg text-foreground">{t("student.login.title")}</span>
             </div>
 
             <div className="text-center lg:text-right mb-8">
               <h1 className="text-2xl md:text-3xl font-black text-foreground mb-2">
-                مرحباً بعودتك
+                {t("student.login.heading")}
               </h1>
               <p className="text-sm text-muted-foreground">
-                ادخل للوصول لحسابك
+                {t("student.login.subheading")}
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-foreground block mb-2">
-                  البريد الإلكتروني
+                  {t("student.login.email")}
                 </label>
                 <input
                   type="email"
@@ -100,7 +102,7 @@ const StudentLogin = () => {
 
               <div>
                 <label className="text-xs font-semibold text-foreground block mb-2">
-                  كلمة السر
+                  {t("student.login.password")}
                 </label>
                 <div className="relative">
                   <input
@@ -130,7 +132,7 @@ const StudentLogin = () => {
                 className="w-full gradient-primary text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                {loading ? "جاري الدخول..." : "دخول"}
+                {loading ? t("student.login.loading") : t("student.login.submit")}
               </button>
 
               <div className="text-center">
@@ -138,15 +140,15 @@ const StudentLogin = () => {
                   to="/student/forgot-password"
                   className="text-xs text-primary font-semibold hover:underline"
                 >
-                  نسيت كلمة السر؟
+                  {t("student.login.forgotPassword")}
                 </Link>
               </div>
             </form>
 
             <p className="mt-6 text-center text-xs text-muted-foreground">
-              طالب جديد أو زائر؟{" "}
+              {t("student.login.newStudentPrompt")}{" "}
               <Link to="/student/register" className="text-primary font-semibold hover:underline">
-                إنشاء حساب
+                {t("student.login.createAccount")}
               </Link>
             </p>
 
@@ -155,7 +157,7 @@ const StudentLogin = () => {
               className="mt-4 flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
             >
               <Home className="w-3.5 h-3.5" />
-              العودة للصفحة الرئيسية
+              {t("student.login.backHome")}
             </Link>
           </motion.div>
         </div>
