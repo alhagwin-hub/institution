@@ -80,6 +80,11 @@ export const student = {
     "student.dashboard.status.pending": "قيد المراجعة",
     "student.dashboard.status.approved": "منشور",
     "student.dashboard.status.rejected": "مرفوض",
+    "student.dashboard.paidCoursesTitle": "دوراتي المدفوعة",
+    "student.dashboard.noPaidCourses": "لا توجد دورات مدفوعة حتى الآن.",
+    "student.dashboard.paidBadge": "مدفوعة",
+    "student.dashboard.amountPaid": "المبلغ المدفوع",
+    "student.dashboard.riyal": "ريال",
 
     "student.thanks.title": "شكراً جزيلاً",
     "student.thanks.message": "تم إنشاء حسابك بنجاح في معهد بناء المستقبل المشرق. يمكنكِ الآن تصفح الدورات أو إضافة رأيك.",
@@ -202,6 +207,11 @@ export const student = {
     "student.dashboard.status.pending": "Pending Review",
     "student.dashboard.status.approved": "Published",
     "student.dashboard.status.rejected": "Rejected",
+    "student.dashboard.paidCoursesTitle": "My Paid Courses",
+    "student.dashboard.noPaidCourses": "No paid courses yet.",
+    "student.dashboard.paidBadge": "Paid",
+    "student.dashboard.amountPaid": "Amount paid",
+    "student.dashboard.riyal": "SAR",
 
     "student.thanks.title": "Thank You",
     "student.thanks.message": "Your account has been created successfully at Bright Future Institute. You can now browse courses or add your review.",

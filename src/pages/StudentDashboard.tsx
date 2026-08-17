@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { BookOpen, MessageSquarePlus, LogOut, GraduationCap, Star, Clock } from "lucide-react";
+import { BookOpen, MessageSquarePlus, LogOut, GraduationCap, Star, Clock, CheckCircle2 } from "lucide-react";
 import PageTransition from "@/components/PageTransition";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
@@ -63,6 +63,21 @@ const StudentDashboard = () => {
     enabled: !!user,
   });
 
+  const { data: paidEnrollments } = useQuery({
+    queryKey: ["student-paid-enrollments", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("enrollment_forms")
+        .select("*")
+        .eq("user_id", user!.id)
+        .eq("payment_status", "paid")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
   const handleSignOut = async () => {
     await signOut();
     toast.success(translate("student.dashboard.signOutSuccess"));
@@ -106,6 +121,10 @@ const StudentDashboard = () => {
     approved: "bg-green-100 text-green-700",
     rejected: "bg-red-100 text-red-700",
   };
+
+  const visibleInterests = ((interests as any[]) || []).filter(
+    (it) => it.status !== "cancelled" && it.status !== "rejected" && it.status !== "failed",
+  );
 
   return (
     <PageTransition>
@@ -179,12 +198,53 @@ const StudentDashboard = () => {
             </Link>
           </div>
 
+          {/* Paid / completed courses */}
+          <div className="mb-8">
+            <h2 className="text-lg font-bold text-foreground mb-3">
+              {translate("student.dashboard.paidCoursesTitle")}
+            </h2>
+            {paidEnrollments && paidEnrollments.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {paidEnrollments.map((e: any) => (
+                  <div key={e.id} className="card-modern p-4 flex gap-3 items-center">
+                    <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center shrink-0">
+                      <CheckCircle2 className="w-6 h-6 text-green-600" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-bold text-sm text-card-foreground line-clamp-1">
+                        {e.course_title || translate("student.dashboard.defaultCourse")}
+                      </p>
+                      <div className="flex items-center gap-2 mt-1 flex-wrap">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-green-100 text-green-700">
+                          {translate("student.dashboard.paidBadge")}
+                        </span>
+                        {e.paid_amount && (
+                          <span className="text-[10px] text-muted-foreground">
+                            {translate("student.dashboard.amountPaid")}: {e.paid_amount} {translate("student.dashboard.riyal")}
+                          </span>
+                        )}
+                        <span className="text-[10px] text-muted-foreground inline-flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {new Date(e.created_at).toLocaleDateString("ar")}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="card-modern p-6 text-center text-sm text-muted-foreground">
+                {translate("student.dashboard.noPaidCourses")}
+              </div>
+            )}
+          </div>
+
           {/* My course interests */}
           <div className="mb-8">
             <h2 className="text-lg font-bold text-foreground mb-3">{t.interestsTitle}</h2>
-            {interests && interests.length > 0 ? (
+            {visibleInterests.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {interests.map((it: any) => (
+                {visibleInterests.map((it: any) => (
                   <div key={it.id} className="card-modern p-4 flex gap-3 items-center">
                     {it.courses?.image_url && (
                       <img
