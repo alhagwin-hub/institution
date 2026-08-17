@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { FileText } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const Section = ({ title, items }: { title: string; items: string[] }) => (
   <div className="space-y-1.5">
@@ -20,6 +21,7 @@ const Section = ({ title, items }: { title: string; items: string[] }) => (
 );
 
 const EnrollmentTermsDialog = () => {
+  const { t, dir } = useLanguage();
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -27,114 +29,113 @@ const EnrollmentTermsDialog = () => {
           type="button"
           className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-primary/30 bg-primary/5 text-xs font-bold text-primary hover:bg-primary/10 transition-colors"
         >
-          <FileText className="w-3.5 h-3.5" /> الشروط والأحكام
+          <FileText className="w-3.5 h-3.5" /> {t("enroll.terms.title")}
         </button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[85vh]" dir="rtl">
+      <DialogContent className="max-w-2xl max-h-[85vh]" dir={dir}>
         <DialogHeader>
-          <DialogTitle className="text-right">الشروط والأحكام</DialogTitle>
+          <DialogTitle className="text-right">{t("enroll.terms.title")}</DialogTitle>
         </DialogHeader>
         <ScrollArea className="h-[65vh] pl-3">
           <div className="space-y-5 text-right pb-4">
             <p className="text-xs text-muted-foreground leading-relaxed bg-muted/50 rounded-lg p-3">
-              ملاحظة مهمة: يجب التأكد من صحة البيانات المكتوبة سواء باللغة العربية
-              أو الإنجليزية ويتحمل المتدرب/ـة مسؤولية أي خطأ في كتابة الاسم.
+              {t("enroll.terms.note")}
             </p>
 
             <Section
-              title="سياسة الحضور والتسجيل"
+              title={t("enroll.terms.section.attendance.title")}
               items={[
-                "الالتزام بحضور جميع المحاضرات في مواعيدها ويعتبر المتدرب/ـة غائباً عند التأخير 15 دقيقة عن موعد بدء المحاضرة.",
-                "ينذر المتدرب/ـة في حال الغياب 10% من إجمالي ساعات البرنامج المسجل فيه، وفي حال زيادة نسبة الغياب عن 25% من إجمالي ساعات البرنامج يطوى قيد الطالب/ـة.",
-                "يجب حضور جميع المحاضرات بشكل مباشر مع المدرب/ـة، ويجب تحقيق نسبة حضور لا تقل عن 75% من الساعات التدريبية لاستحقاق شهادة حضور الدورة.",
-                "في حال التسجيل في البرنامج عن بعد (أون لاين) فإن حضور المحاضرات المسجلة لا يعتبر حضوراً مباشراً مع المدرب، وعلى المتدرب/ـة الالتزام بالحضور المباشر مع المدرب للحصول على الشهادة.",
-                "الالتزام بحضور الدورات في مواعيدها المحددة والخروج عند انتهاء الموعد.",
-                "المعهد يخلي مسؤوليته عن أي متدرب/ـة يبقى بعد انتهاء موعد الدورة.",
-                "الالتزام بتوقيع الحضور في كشف الحضور والغياب.",
-                "في حال الغياب بعذر يتم تسليم العذر لإدارة المعهد.",
-                "يمنع منعاً باتاً البقاء في المعهد خارج أوقات العمل الرسمية المحددة.",
-                "المحافظة على ممتلكات المعهد وتجنب الضوضاء والالتزام بالأخلاقيات الإسلامية والآداب العامة.",
-                "يمنع حضور أو اصطحاب غير المتدربات المشتركات في المعهد إلا بموافقة أو دعوة من إدارة المعهد.",
+                t("enroll.terms.section.attendance.1"),
+                t("enroll.terms.section.attendance.2"),
+                t("enroll.terms.section.attendance.3"),
+                t("enroll.terms.section.attendance.4"),
+                t("enroll.terms.section.attendance.5"),
+                t("enroll.terms.section.attendance.6"),
+                t("enroll.terms.section.attendance.7"),
+                t("enroll.terms.section.attendance.8"),
+                t("enroll.terms.section.attendance.9"),
+                t("enroll.terms.section.attendance.10"),
+                t("enroll.terms.section.attendance.11"),
               ]}
             />
 
             <Section
-              title="الانقطاع عن الدراسة"
+              title={t("enroll.terms.section.dropout.title")}
               items={[
-                "الانقطاع هو التغيب بدون إشعار رسمي حسب أنظمة وقوانين المنشأة التعليمية.",
-                "عند الانقطاع عن الدراسة بنسبة 20% من إجمالي ساعات الدراسة يعتبر المتدرب/ـة منسحباً ولا يحق له استرداد أي مبالغ مالية.",
+                t("enroll.terms.section.dropout.1"),
+                t("enroll.terms.section.dropout.2"),
               ]}
             />
 
             <Section
-              title="الانسحاب والاسترجاع والاستبدال والإلغاء"
+              title={t("enroll.terms.section.withdrawal.title")}
               items={[
-                "يحق للمتدرب/ـة استبدال الدورة خلال أول 3 أيام من بعد التسجيل بنفس الرسوم أو لدورة رسومها أعلى فقط.",
-                "لا يتم الاستبدال إلا بعد سداد رسوم الاستبدال 50 ريال ويتم تحويلها لحساب المعهد.",
-                "لا يمكن إلغاء طلب التسجيل بعد إتمام عملية الدفع.",
-                "لا يتم استرداد الرسوم بعد الدفع.",
-                "لا يمكن تأجيل حضور الدورة بعد إتمام التسجيل إلا بعد الرجوع للإدارة، ويكون التأجيل بورقة رسمية موقعة من الطرفين ولها مدة معينة، ويتحمل المتدرب/ـة مسؤولية التأجيل أو الزيادة عن المدة المحددة في النموذج أو عدم الاحتفاظ بالنموذج والعودة في الوقت المحدد، ويعتبر المتدرب/ـة منسحباً ولا يحق له استرداد أي مبالغ مالية.",
+                t("enroll.terms.section.withdrawal.1"),
+                t("enroll.terms.section.withdrawal.2"),
+                t("enroll.terms.section.withdrawal.3"),
+                t("enroll.terms.section.withdrawal.4"),
+                t("enroll.terms.section.withdrawal.5"),
               ]}
             />
 
             <Section
-              title="الاختبارات"
+              title={t("enroll.terms.section.exams.title")}
               items={[
-                "الدرجة النهائية لكل مادة 100 درجة.",
-                "علامة النجاح هي 60%.",
-                "لا يسمح بدخول الاختبارات النهائية لمن عليه أي رسوم مالية مستحقة.",
-                "في حال الغياب عن الموعد المحدد للاختبارات أو التأخر لمدة 15 دقيقة بدون عذر مقبول يعتبر المتدرب/ـة راسباً وعليه إعادة الدراسة من جديد ودفع رسومها مرة أخرى.",
-                "عند رسوب المتدرب/ـة في أي مادة/مستوى عليه تسجيلها مرة أخرى بعد دفع رسومها.",
-                "بالنسبة للمتدرب/ـة المسجل على العروض: في حال رسوبه أو تأخره عن فترة إتمام الدورة المحددة بالعرض تكون إعادة الدورة بالأسعار والساعات السارية في فترة الإعادة.",
+                t("enroll.terms.section.exams.1"),
+                t("enroll.terms.section.exams.2"),
+                t("enroll.terms.section.exams.3"),
+                t("enroll.terms.section.exams.4"),
+                t("enroll.terms.section.exams.5"),
+                t("enroll.terms.section.exams.6"),
               ]}
             />
 
             <Section
-              title="الشهادات"
+              title={t("enroll.terms.section.certificates.title")}
               items={[
-                "يشترط للحصول على الشهادات اجتياز كافة الاختبارات والمهام المطلوبة.",
-                "يجب دفع 50 ريال للدخول للاختبار النهائي للدورات التأهيلية و50 ريال لاستلام الشهادة، وهي رسوم إضافية لا تدخل في رسوم الدورة أو البرنامج ويتم إيداعها في حساب المؤسسة العامة للتدريب التقني والمهني.",
-                "يجب دفع 100 ريال للدخول للاختبار النهائي للدبلوم و100 ريال لاستلام الشهادة أو السجل، وهي رسوم إضافية لا تدخل في رسوم الدبلوم ويتم إيداعها في حساب المؤسسة العامة للتدريب التقني والمهني.",
-                "أي رسوم تودع في حساب المعهد للشهادات أو الاختبارات ليتم تحويلها لحساب المؤسسة العامة للتدريب التقني والمهني لابد أن تودع مضافاً إليها ضريبة القيمة المضافة 15%.",
-                "بالنسبة لمستويات اللغة الإنجليزية يحصل المتدرب/ـة على شهادة حضور مستوى اللغة الإنجليزية بحسب المستوى الذي تم دراسته.",
+                t("enroll.terms.section.certificates.1"),
+                t("enroll.terms.section.certificates.2"),
+                t("enroll.terms.section.certificates.3"),
+                t("enroll.terms.section.certificates.4"),
+                t("enroll.terms.section.certificates.5"),
               ]}
             />
 
             <Section
-              title="نظام الدفعات المالية"
+              title={t("enroll.terms.section.payments.title")}
               items={[
-                "دفع قيمة الدورة نقداً أو من خلال الوسائط البنكية حسب الآليات المعتمدة.",
-                "على المتدرب/ـة الاحتفاظ بجميع وصولات الدفع.",
-                "بالنسبة للمتدرب/ـة المسجل على العروض: في حال رسوبه أو تأخره عن فترة إتمام الدورة المحددة بالعرض تكون إعادة الدورة بالأسعار والساعات السارية في فترة الإعادة.",
-                "للدفع بالأقساط يجب تعبئة الجدول بالدفعات الشهرية والتواريخ، ويعتبر السداد في التاريخ المكتوب إلزامياً على المتدرب/ـة، ويحق للمعهد اتخاذ أي إجراء يراه مناسباً في حال التأخر عن السداد.",
+                t("enroll.terms.section.payments.1"),
+                t("enroll.terms.section.payments.2"),
+                t("enroll.terms.section.payments.3"),
+                t("enroll.terms.section.payments.4"),
               ]}
             />
 
             <Section
-              title="الإقرارات"
+              title={t("enroll.terms.section.acknowledgements.title")}
               items={[
-                "أقر أنا الموقّع أدناه على اطلاعي وموافقتي التامة على تعليمات وأنظمة التسجيل المضافة مع هذه الاستمارة كملحق (1)، كما أقر أني اطلعت على الخطة التفصيلية للبرنامج وعدد الساعات قبل التسجيل فيه.",
-                "أقر على موافقتي التامة على بنود الاستمارة وكل ما ذكر فيها وعلى ذلك أوقع.",
+                t("enroll.terms.section.acknowledgements.1"),
+                t("enroll.terms.section.acknowledgements.2"),
               ]}
             />
 
             <Section
-              title="أحكام عامة — يشترط للقبول بالمنشأة التدريبية"
+              title={t("enroll.terms.section.general.title")}
               items={[
-                "أن يكون المتقدم سعودي الجنسية أو أحد مواطني دول مجلس التعاون الخليجي أو مقيماً لديه إقامة نظامية سارية المفعول.",
-                "أن يكون حاصلاً على المؤهل المطلوب للالتحاق بالبرنامج التدريبي.",
-                "ألا يكون لدى المتقدم إعاقة تمنعه من إتقان المهارة.",
-                "أن يستوفي الشروط والوثائق المحددة وقت التقديم.",
+                t("enroll.terms.section.general.1"),
+                t("enroll.terms.section.general.2"),
+                t("enroll.terms.section.general.3"),
+                t("enroll.terms.section.general.4"),
               ]}
             />
 
             <Section
-              title="التعليمات المنظمة للتدريب للدورات التطويرية"
+              title={t("enroll.terms.section.developmental.title")}
               items={[
-                "تلتزم المنشأة التدريبية التي تنفذ الدورات التطويرية بالتعليمات التي تصدرها المؤسسة، ومنها على سبيل المثال لا الحصر ما يلي:",
-                "عدم البدء بالتسجيل أو التدريب أو الإعلان إلا بعد اعتماد الدورة التطويرية من المؤسسة.",
-                "عند انعقاد الدورة يتم تسجيل أسماء المتدربين الذين حضروا الدورة في برنامج التسجيل وفق الآلية المعتمدة خلال يومين من تاريخ بدء الدورة.",
-                "بعد انتهاء الدورة تقوم المنشأة التدريبية بإصدار شهادات حضور للمتدربين الذين حضروا الدورة وتم تسجيلهم في برنامج التسجيل، وتتضمن الشهادة اسم الدورة ومدتها ورقم اعتمادها وفقاً للنموذج المعتمد.",
+                t("enroll.terms.section.developmental.1"),
+                t("enroll.terms.section.developmental.2"),
+                t("enroll.terms.section.developmental.3"),
+                t("enroll.terms.section.developmental.4"),
               ]}
             />
           </div>

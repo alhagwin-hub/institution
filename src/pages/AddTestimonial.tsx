@@ -11,14 +11,17 @@ import Footer from "@/components/Footer";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 
-const schema = z.object({
-  rating: z.number().int().min(1, "اختاري تقييماً").max(5),
-  comment: z.string().trim().min(10, "التعليق قصير جداً").max(1000),
-});
+const getSchema = (t: (k: string) => string) =>
+  z.object({
+    rating: z.number().int().min(1, t("student.testimonial.chooseRating")).max(5),
+    comment: z.string().trim().min(10, t("student.testimonial.commentShort")).max(1000),
+  });
 
 const AddTestimonial = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { user, loading } = useStudentAuth();
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
@@ -44,6 +47,7 @@ const AddTestimonial = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const schema = getSchema(t);
     const parsed = schema.safeParse({ rating, comment });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
@@ -51,7 +55,7 @@ const AddTestimonial = () => {
     }
     if (!user) return;
     setSubmitting(true);
-    const fallbackName = profile?.gender === "male" ? "طالب" : "طالبة";
+    const fallbackName = profile?.gender === "male" ? t("student.testimonial.fallbackMale") : t("student.testimonial.fallbackFemale");
     const { error } = await supabase.from("testimonials").insert({
       user_id: user.id,
       full_name: profile?.full_name || fallbackName,
@@ -65,7 +69,7 @@ const AddTestimonial = () => {
       toast.error(error.message);
       return;
     }
-    toast.success("تم إرسال رأيك، سيظهر بعد موافقة الإدارة");
+    toast.success(t("student.testimonial.submitSuccess"));
     navigate("/student/dashboard");
   };
 
@@ -82,7 +86,7 @@ const AddTestimonial = () => {
             className="text-xs text-muted-foreground hover:text-primary inline-flex items-center gap-1 mb-4"
           >
             <ArrowRight className="w-3.5 h-3.5" />
-            العودة للوحة
+            {t("student.testimonial.backDashboard")}
           </Link>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -93,17 +97,17 @@ const AddTestimonial = () => {
               <MessageSquarePlus className="w-7 h-7 text-white" />
             </div>
             <h1 className="text-xl md:text-2xl font-black text-center text-card-foreground mb-2">
-              شاركينا رأيك
+              {t("student.testimonial.heading")}
             </h1>
             <p className="text-muted-foreground text-xs text-center mb-7">
-              قيّمي تجربتك وشاركي تعليقك. سيظهر رأيك بعد موافقة الإدارة.
+              {t("student.testimonial.subheading")}
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Rating */}
               <div>
                 <label className="text-xs font-semibold text-foreground block mb-2 text-center">
-                  تقييمك
+                  {t("student.testimonial.ratingLabel")}
                 </label>
                 <div className="flex items-center justify-center gap-1.5" dir="ltr">
                   {[1, 2, 3, 4, 5].map((n) => (
@@ -127,7 +131,7 @@ const AddTestimonial = () => {
                 </div>
                 {rating > 0 && (
                   <p className="text-center text-xs text-muted-foreground mt-2">
-                    {rating} من 5
+                    {rating} {t("student.testimonial.ratingOutOf")}
                   </p>
                 )}
               </div>
@@ -135,12 +139,12 @@ const AddTestimonial = () => {
               {/* Comment */}
               <div>
                 <label className="text-xs font-semibold text-foreground block mb-2">
-                  تعليقك
+                  {t("student.testimonial.commentLabel")}
                 </label>
                 <textarea
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  placeholder="اكتبي تجربتك مع المعهد..."
+                  placeholder={t("student.testimonial.commentPlaceholder")}
                   required
                   minLength={10}
                   maxLength={1000}
@@ -158,7 +162,7 @@ const AddTestimonial = () => {
                 className="w-full gradient-primary text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                إرسال الرأي
+                {t("student.testimonial.submit")}
               </button>
             </form>
           </motion.div>

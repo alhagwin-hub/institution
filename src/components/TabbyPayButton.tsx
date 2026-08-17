@@ -1,6 +1,7 @@
 import tabbyBadge from "@/assets/tabby-badge.svg";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface TabbyPayButtonProps {
   onClick?: () => void;
@@ -10,6 +11,7 @@ interface TabbyPayButtonProps {
 }
 
 const TabbyPayButton = ({ onClick, loading, disabled, className }: TabbyPayButtonProps) => {
+  const { t } = useLanguage();
   return (
     <button
       type="button"
@@ -25,7 +27,7 @@ const TabbyPayButton = ({ onClick, loading, disabled, className }: TabbyPayButto
         <Loader2 className="w-4 h-4 animate-spin" />
       ) : (
         <>
-          <span>ادفع لاحقًا عبر تابي</span>
+          <span>{t("enroll.tabby.payLater")}</span>
           <img src={tabbyBadge} alt="Tabby" className="h-6 w-auto" />
           <span className="sr-only">Tabby</span>
         </>

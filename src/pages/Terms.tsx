@@ -2,15 +2,18 @@ import { Helmet } from "react-helmet-async";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const Terms = () => {
+  const { t, lang } = useLanguage();
+
   return (
     <PageTransition>
       <Helmet>
-        <title>الشروط والأحكام | معهد بناء المستقبل المشرق</title>
+        <title>{t("legal.terms.pageTitle")}</title>
         <meta
           name="description"
-          content="الشروط والأحكام لاستخدام تطبيق وموقع معهد بناء المستقبل المشرق."
+          content={t("legal.terms.metaDesc")}
         />
         <link rel="canonical" href="/terms" />
       </Helmet>
@@ -19,99 +22,104 @@ const Terms = () => {
 
       <main className="container py-16 max-w-4xl">
         <h1 className="text-3xl md:text-4xl font-bold mb-2 font-heading">
-          الشروط والأحكام
+          {t("legal.terms.title")}
         </h1>
         <p className="text-muted-foreground mb-10 text-sm">
-          آخر تحديث: {new Date().toLocaleDateString("ar-SA")}
+          {t("legal.lastUpdated")} {new Date().toLocaleDateString(lang === "ar" ? "ar-SA" : "en-US")}
         </p>
 
         <article className="prose prose-lg max-w-none space-y-6 text-foreground/90 leading-loose">
           <section>
-            <h2 className="text-xl font-bold mb-3 font-heading">القبول بالشروط</h2>
+            <h2 className="text-xl font-bold mb-3 font-heading">{t("legal.terms.accept.title")}</h2>
             <p>
-              باستخدامك لتطبيق وموقع <strong>معهد بناء المستقبل المشرق</strong>،
-              فإنك توافق على الالتزام بهذه الشروط والأحكام. إذا كنت لا توافق
-              عليها، يرجى عدم استخدام الخدمة.
+              {lang === "ar" ? (
+                <>
+                  باستخدامك لتطبيق وموقع <strong>{t("legal.privacy.instituteName")}</strong>،
+                  فإنك توافق على الالتزام بهذه الشروط والأحكام. إذا كنت لا توافق
+                  عليها، يرجى عدم استخدام الخدمة.
+                </>
+              ) : (
+                <>
+                  By using the <strong>{t("legal.privacy.instituteName")}</strong> app and website,
+                  you agree to abide by these terms and conditions. If you do not
+                  agree to them, please do not use the service.
+                </>
+              )}
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold mb-3 font-heading">
-              استخدام الخدمة
+              {t("legal.terms.usage.title")}
             </h2>
             <ul className="list-disc pr-6 space-y-2">
-              <li>الخدمة مخصصة للأشخاص الذين تجاوزوا 13 عاماً.</li>
-              <li>أنت مسؤول عن سرية بيانات حسابك.</li>
-              <li>يجب تقديم معلومات صحيحة وحديثة عند التسجيل.</li>
-              <li>يحظر استخدام الخدمة لأي غرض غير قانوني.</li>
+              <li>{t("legal.terms.usage.item1")}</li>
+              <li>{t("legal.terms.usage.item2")}</li>
+              <li>{t("legal.terms.usage.item3")}</li>
+              <li>{t("legal.terms.usage.item4")}</li>
             </ul>
           </section>
 
           <section>
             <h2 className="text-xl font-bold mb-3 font-heading">
-              التسجيل في الدورات
+              {t("legal.terms.registration.title")}
             </h2>
             <p>
-              تسجيلك في الدورة من خلال التطبيق يعتبر طلب اهتمام، وسيتم التواصل
-              معك لاحقاً لتأكيد التسجيل وترتيب الدفع وفق سياسة المعهد.
+              {t("legal.terms.registration.body")}
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold mb-3 font-heading">
-              المحتوى والملكية الفكرية
+              {t("legal.terms.ip.title")}
             </h2>
             <p>
-              جميع المحتويات الموجودة في التطبيق (نصوص، صور، شعارات، تصاميم)
-              مملوكة لمعهد بناء المستقبل المشرق ومحمية بقوانين حقوق النشر.
+              {t("legal.terms.ip.body")}
             </p>
           </section>
 
           <section>
-            <h2 className="text-xl font-bold mb-3 font-heading">إلغاء الحساب</h2>
+            <h2 className="text-xl font-bold mb-3 font-heading">{t("legal.terms.cancellation.title")}</h2>
             <p>
-              يحق لنا تعليق أو إنهاء حسابك في حال مخالفتك للشروط، مع إشعارك
-              بذلك. كما يمكنك حذف حسابك في أي وقت بالتواصل معنا.
+              {t("legal.terms.cancellation.body")}
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold mb-3 font-heading">
-              تحديد المسؤولية
+              {t("legal.terms.liability.title")}
             </h2>
             <p>
-              تقدم الخدمة "كما هي" دون أي ضمانات. لن نكون مسؤولين عن أي أضرار
-              غير مباشرة ناتجة عن استخدام التطبيق.
+              {t("legal.terms.liability.body")}
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold mb-3 font-heading">
-              تعديل الشروط
+              {t("legal.terms.modification.title")}
             </h2>
             <p>
-              نحتفظ بحق تعديل هذه الشروط في أي وقت. سيتم إشعار المستخدمين
-              بالتعديلات الجوهرية.
+              {t("legal.terms.modification.body")}
             </p>
           </section>
 
           <section>
             <h2 className="text-xl font-bold mb-3 font-heading">
-              القانون المعمول به
+              {t("legal.terms.law.title")}
             </h2>
             <p>
-              تخضع هذه الشروط لأنظمة وقوانين المملكة العربية السعودية.
+              {t("legal.terms.law.body")}
             </p>
           </section>
 
           <section>
-            <h2 className="text-xl font-bold mb-3 font-heading">التواصل</h2>
+            <h2 className="text-xl font-bold mb-3 font-heading">{t("legal.terms.contact.title")}</h2>
             <p>
-              لأي استفسار:
+              {t("legal.terms.contact.body")}
               <br />
-              <strong>البريد:</strong> info@bbf-institute.com
+              <strong>{t("legal.contact.emailLabel")}</strong> info@bbf-institute.com
               <br />
-              <strong>الجوال:</strong>{" "}
+              <strong>{t("legal.contact.phoneLabel")}</strong>{" "}
               <span dir="ltr">+966 55 946 9814</span>
             </p>
           </section>

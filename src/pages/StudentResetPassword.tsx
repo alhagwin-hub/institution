@@ -8,19 +8,22 @@ import { toast } from "sonner";
 import PageTransition from "@/components/PageTransition";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
+import { useLanguage } from "@/contexts/LanguageContext";
 
-const schema = z
-  .object({
-    password: z.string().min(6, "كلمة السر 6 أحرف على الأقل").max(72),
-    confirm: z.string(),
-  })
-  .refine((d) => d.password === d.confirm, {
-    message: "كلمتا السر غير متطابقتين",
-    path: ["confirm"],
-  });
+const getSchema = (t: (k: string) => string) =>
+  z
+    .object({
+      password: z.string().min(6, t("student.reset.passwordShort")).max(72),
+      confirm: z.string(),
+    })
+    .refine((d) => d.password === d.confirm, {
+      message: t("student.reset.mismatch"),
+      path: ["confirm"],
+    });
 
 const StudentResetPassword = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
@@ -41,6 +44,7 @@ const StudentResetPassword = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const schema = getSchema(t);
     const parsed = schema.safeParse({ password, confirm });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
@@ -53,7 +57,7 @@ const StudentResetPassword = () => {
       toast.error(error.message);
       return;
     }
-    toast.success("تم تحديث كلمة السر");
+    toast.success(t("student.reset.success"));
     navigate("/student/dashboard", { replace: true });
   };
 
@@ -72,14 +76,14 @@ const StudentResetPassword = () => {
               <Lock className="w-7 h-7 text-white" />
             </div>
             <h1 className="text-xl font-black text-center text-card-foreground mb-1">
-              تعيين كلمة سر جديدة
+              {t("student.reset.title")}
             </h1>
             <p className="text-muted-foreground text-xs text-center mb-6">
-              أدخل كلمة السر الجديدة وأكدها لإكمال التحديث
+              {t("student.reset.subtitle")}
             </p>
             {!ready ? (
               <p className="text-sm text-center text-muted-foreground p-6">
-                يتم التحقق من رابط الاستعادة...
+                {t("student.reset.verifying")}
               </p>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3">
@@ -87,7 +91,7 @@ const StudentResetPassword = () => {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="كلمة السر الجديدة"
+                  placeholder={t("student.reset.newPasswordPlaceholder")}
                   required
                   minLength={6}
                   maxLength={72}
@@ -98,7 +102,7 @@ const StudentResetPassword = () => {
                   type="password"
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
-                  placeholder="تأكيد كلمة السر"
+                  placeholder={t("student.reset.confirmPasswordPlaceholder")}
                   required
                   minLength={6}
                   maxLength={72}
@@ -111,7 +115,7 @@ const StudentResetPassword = () => {
                   className="w-full gradient-primary text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity disabled:opacity-50 inline-flex items-center justify-center gap-2"
                 >
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  حفظ كلمة السر
+                  {t("student.reset.submit")}
                 </button>
               </form>
             )}
