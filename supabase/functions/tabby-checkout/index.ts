@@ -91,7 +91,7 @@ Deno.serve(async (req) => {
     }
 
     const origin = req.headers.get("origin") || req.headers.get("referer") || "";
-    const returnBase = `${origin}/courses/${enrollment.course_id}?payment=tabby`;
+    const returnBase = `${origin}/payment/result?payment=tabby&course=${enrollment.course_id}`;
 
     // ---- Business (shipping) address -------------------------------------
     const { data: settingsRows } = await supabase
