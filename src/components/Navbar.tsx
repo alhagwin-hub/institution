@@ -31,6 +31,8 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import LanguageToggle from "@/components/LanguageToggle";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -38,6 +40,7 @@ const Navbar = () => {
   const location = useLocation();
   const { user } = useStudentAuth();
   const { data: categories = [] } = useCategories();
+  const { t, dir } = useLanguage();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -46,8 +49,8 @@ const Navbar = () => {
   }, []);
 
   const studentLink = user
-    ? { href: "/student/dashboard", label: "لوحتي", icon: GraduationCap }
-    : { href: "/student/login", label: "تسجيل الدخول", icon: LogIn };
+    ? { href: "/student/dashboard", label: t("myDashboard"), icon: GraduationCap }
+    : { href: "/student/login", label: t("login"), icon: LogIn };
 
   const isActive = (href: string) => location.pathname === href;
 
@@ -71,7 +74,7 @@ const Navbar = () => {
         </Link>
 
         {/* قائمة سطح المكتب */}
-        <NavigationMenu dir="rtl" className="hidden md:flex max-w-none">
+        <NavigationMenu dir={dir} className="hidden md:flex max-w-none">
           <NavigationMenuList className="gap-0.5">
             {/* الرئيسية */}
             <NavigationMenuItem>
@@ -85,7 +88,7 @@ const Navbar = () => {
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
                   )}
                 >
-                  الرئيسية
+                  {t("home")}
                 </Link>
               </NavigationMenuLink>
             </NavigationMenuItem>
@@ -98,7 +101,7 @@ const Navbar = () => {
                   isActive("/courses") && "text-primary bg-primary-light"
                 )}
               >
-                الدورات
+                {t("courses")}
               </NavigationMenuTrigger>
               <NavigationMenuContent>
                 <ul className="grid w-[420px] gap-2 p-3 md:grid-cols-2">
@@ -110,9 +113,9 @@ const Navbar = () => {
                       >
                         <BookOpen className="w-5 h-5 shrink-0" />
                         <div>
-                          <div className="text-sm font-bold">جميع الدورات</div>
+                          <div className="text-sm font-bold">{t("allCourses")}</div>
                           <div className="text-xs text-white/80">
-                            تصفح كل الدورات التدريبية المتاحة
+                            {t("allCoursesDesc")}
                           </div>
                         </div>
                       </Link>
@@ -143,7 +146,7 @@ const Navbar = () => {
                   isActive("/services") && "text-primary bg-primary-light"
                 )}
               >
-                خدماتنا
+                {t("services")}
               </NavigationMenuTrigger>
               <NavigationMenuContent>
                 <ul className="grid w-[380px] gap-1 p-3">
@@ -155,9 +158,9 @@ const Navbar = () => {
                       >
                         <Award className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                         <div>
-                          <div className="text-sm font-semibold">جميع خدماتنا</div>
+                          <div className="text-sm font-semibold">{t("allServices")}</div>
                           <div className="text-xs text-muted-foreground mt-0.5">
-                            تعرّف على كل ما يقدمه المعهد
+                            {t("allServicesDesc")}
                           </div>
                         </div>
                       </Link>
@@ -171,9 +174,9 @@ const Navbar = () => {
                       >
                         <Briefcase className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                         <div>
-                          <div className="text-sm font-semibold">البرامج التدريبية</div>
+                          <div className="text-sm font-semibold">{t("programs")}</div>
                           <div className="text-xs text-muted-foreground mt-0.5">
-                            دورات معتمدة بشهادات احترافية
+                            {t("programsDesc")}
                           </div>
                         </div>
                       </Link>
@@ -187,9 +190,9 @@ const Navbar = () => {
                       >
                         <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                         <div>
-                          <div className="text-sm font-semibold">احجز استشارة</div>
+                          <div className="text-sm font-semibold">{t("consult")}</div>
                           <div className="text-xs text-muted-foreground mt-0.5">
-                            تواصل معنا لخدمة مخصصة
+                            {t("consultDesc")}
                           </div>
                         </div>
                       </Link>
@@ -208,7 +211,7 @@ const Navbar = () => {
                     "text-primary bg-primary-light"
                 )}
               >
-                المعهد
+                {t("institute")}
               </NavigationMenuTrigger>
               <NavigationMenuContent>
                 <ul className="grid w-[260px] gap-1 p-2">
@@ -219,7 +222,7 @@ const Navbar = () => {
                         className="flex items-center gap-3 rounded-md p-2.5 text-sm hover:bg-muted transition-colors"
                       >
                         <Info className="w-4 h-4 text-primary shrink-0" />
-                        <span>من نحن</span>
+                        <span>{t("about")}</span>
                       </Link>
                     </NavigationMenuLink>
                   </li>
@@ -230,7 +233,7 @@ const Navbar = () => {
                         className="flex items-center gap-3 rounded-md p-2.5 text-sm hover:bg-muted transition-colors"
                       >
                         <Phone className="w-4 h-4 text-primary shrink-0" />
-                        <span>تواصل معنا</span>
+                        <span>{t("contact")}</span>
                       </Link>
                     </NavigationMenuLink>
                   </li>
@@ -253,6 +256,7 @@ const Navbar = () => {
 
         {/* أزرار جانب اليسار */}
         <div className="hidden md:flex items-center gap-2 shrink-0">
+          <LanguageToggle />
           <Button asChild variant="outline" size="sm">
             <Link to={studentLink.href} className="gap-1.5">
               <studentLink.icon className="w-3.5 h-3.5" />
@@ -264,7 +268,7 @@ const Navbar = () => {
         {/* قائمة الجوال — Popover */}
         <Popover open={mobileOpen} onOpenChange={setMobileOpen}>
           <PopoverTrigger asChild className="md:hidden">
-            <Button variant="ghost" size="icon" aria-label="القائمة">
+            <Button variant="ghost" size="icon" aria-label={t("menu")}>
               <Menu className="w-5 h-5" />
             </Button>
           </PopoverTrigger>
@@ -275,14 +279,14 @@ const Navbar = () => {
           >
             <div className="flex flex-col gap-0.5">
               <MobileLink to="/" onClose={() => setMobileOpen(false)}>
-                الرئيسية
+                {t("home")}
               </MobileLink>
 
               <div className="px-3 py-2 text-xs font-bold text-muted-foreground">
-                الدورات
+                {t("courses")}
               </div>
               <MobileLink to="/courses" onClose={() => setMobileOpen(false)}>
-                جميع الدورات
+                {t("allCourses")}
               </MobileLink>
               {categories.slice(0, 5).map((cat) => (
                 <MobileLink
@@ -298,13 +302,13 @@ const Navbar = () => {
               <div className="h-px bg-border my-1" />
 
               <MobileLink to="/services" onClose={() => setMobileOpen(false)}>
-                خدماتنا
+                {t("services")}
               </MobileLink>
               <MobileLink to="/about" onClose={() => setMobileOpen(false)}>
-                من نحن
+                {t("about")}
               </MobileLink>
               <MobileLink to="/contact" onClose={() => setMobileOpen(false)}>
-                تواصل معنا
+                {t("contact")}
               </MobileLink>
 
               <div className="h-px bg-border my-1" />
@@ -317,6 +321,9 @@ const Navbar = () => {
                 <studentLink.icon className="w-4 h-4" />
                 {studentLink.label}
               </Link>
+              <div className="px-1 pt-1">
+                <LanguageToggle className="w-full justify-center" />
+              </div>
             </div>
           </PopoverContent>
         </Popover>
