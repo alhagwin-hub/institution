@@ -4,9 +4,11 @@ import { motion } from "framer-motion";
 import { CheckCircle2, BookOpen, MessageSquarePlus, Home } from "lucide-react";
 import PageTransition from "@/components/PageTransition";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const StudentThanks = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { user, loading } = useStudentAuth();
 
   useEffect(() => {
@@ -32,23 +34,23 @@ const StudentThanks = () => {
             <CheckCircle2 className="w-10 h-10 text-green-600" />
           </motion.div>
           <h1 className="text-2xl md:text-3xl font-black text-foreground mb-3">
-            شكراً جزيلاً
+            {t("student.thanks.title")}
           </h1>
           <p className="text-muted-foreground text-sm mb-8 leading-relaxed">
-            تم إنشاء حسابك بنجاح في معهد بناء المستقبل المشرق. يمكنكِ الآن تصفح الدورات أو إضافة رأيك.
+            {t("student.thanks.message")}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Link
               to="/courses"
               className="inline-flex items-center justify-center gap-2 gradient-primary text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity"
             >
-              <BookOpen className="w-4 h-4" /> تصفح الدورات
+              <BookOpen className="w-4 h-4" /> {t("student.thanks.browseCourses")}
             </Link>
             <Link
               to="/student/testimonial"
               className="inline-flex items-center justify-center gap-2 border border-border bg-background text-foreground font-bold py-3 rounded-xl text-sm hover:bg-muted transition-colors"
             >
-              <MessageSquarePlus className="w-4 h-4" /> أضيفي رأيك
+              <MessageSquarePlus className="w-4 h-4" /> {t("student.thanks.addReview")}
             </Link>
           </div>
           <Link
@@ -56,7 +58,7 @@ const StudentThanks = () => {
             className="mt-5 inline-flex items-center justify-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition-colors"
           >
             <Home className="w-3.5 h-3.5" />
-            الذهاب للوحة الطالبة
+            {t("student.thanks.goDashboard")}
           </Link>
         </motion.div>
       </div>
