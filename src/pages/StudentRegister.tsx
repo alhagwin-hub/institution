@@ -9,19 +9,21 @@ import PageTransition from "@/components/PageTransition";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import { useCourses } from "@/hooks/useCoursesData";
+import { useLanguage } from "@/contexts/LanguageContext";
 
-const schema = z.object({
-  fullName: z.string().trim().min(2, "الاسم قصير جداً").max(100),
-  phone: z.string().trim().regex(/^[0-9+\-\s]{8,20}$/, "رقم جوال غير صحيح"),
-  email: z.string().trim().email("بريد إلكتروني غير صحيح").max(255),
-  password: z.string().min(6, "كلمة السر 6 أحرف على الأقل").max(72),
-  gender: z.union([z.literal("male"), z.literal("female")], { message: "اختر/ـي الجنس" }),
-  userType: z.union([z.literal("visitor"), z.literal("student")], { message: "اختر/ـي النوع" }),
-  courseId: z.string().min(1, "اختر/ـي الدورة أو الدبلوم"),
+const getSchema = (t: (k: string) => string) => z.object({
+  fullName: z.string().trim().min(2, t("student.register.nameShort")).max(100),
+  phone: z.string().trim().regex(/^[0-9+\-\s]{8,20}$/, t("student.register.phoneInvalid")),
+  email: z.string().trim().email(t("student.register.emailInvalid")).max(255),
+  password: z.string().min(6, t("student.register.passwordShort")).max(72),
+  gender: z.union([z.literal("male"), z.literal("female")], { message: t("student.register.chooseGender") }),
+  userType: z.union([z.literal("visitor"), z.literal("student")], { message: t("student.register.chooseType") }),
+  courseId: z.string().min(1, t("student.register.chooseCourse")),
 });
 
 const StudentRegister = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { data: courses = [] } = useCourses();
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -34,6 +36,7 @@ const StudentRegister = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const schema = getSchema(t);
     const parsed = schema.safeParse({ fullName, phone, email, password, gender, userType, courseId });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
@@ -58,10 +61,10 @@ const StudentRegister = () => {
     });
     setLoading(false);
     if (error) {
-      toast.error(error.message.includes("already") ? "هذا البريد مسجل مسبقاً" : error.message);
+      toast.error(error.message.includes("already") ? t("student.register.emailTaken") : error.message);
       return;
     }
-    toast.success("تم إنشاء حسابك بنجاح");
+    toast.success(t("student.register.success"));
     navigate("/student/thanks", { replace: true });
   };
 
@@ -80,17 +83,17 @@ const StudentRegister = () => {
               <GraduationCap className="w-7 h-7 text-white" />
             </div>
             <h1 className="text-xl font-black text-center text-card-foreground mb-1">
-              طالب جديد أو زائر
+              {t("student.register.heading")}
             </h1>
             <p className="text-muted-foreground text-xs text-center mb-6">
-              أنشئ حسابك للوصول لحسابك واستكشاف الدورات
+              {t("student.register.subheading")}
             </p>
             <form onSubmit={handleSubmit} className="space-y-3">
               <input
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="الاسم الكامل"
+                placeholder={t("student.register.fullNamePlaceholder")}
                 required
                 maxLength={100}
                 className="input-base"
@@ -99,7 +102,7 @@ const StudentRegister = () => {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="رقم الجوال"
+                placeholder={t("student.register.phonePlaceholder")}
                 required
                 maxLength={20}
                 className="input-base"
@@ -108,7 +111,7 @@ const StudentRegister = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="البريد الإلكتروني"
+                placeholder={t("student.register.emailPlaceholder")}
                 required
                 maxLength={255}
                 autoComplete="email"
@@ -118,7 +121,7 @@ const StudentRegister = () => {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="كلمة السر (6 أحرف على الأقل)"
+                placeholder={t("student.register.passwordPlaceholder")}
                 required
                 minLength={6}
                 maxLength={72}
@@ -128,11 +131,11 @@ const StudentRegister = () => {
 
               {/* Gender */}
               <div>
-                <label className="text-xs font-semibold text-foreground block mb-2">الجنس</label>
+                <label className="text-xs font-semibold text-foreground block mb-2">{t("student.register.genderLabel")}</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { v: "male", label: "ذكر" },
-                    { v: "female", label: "أنثى" },
+                    { v: "male", label: t("student.register.male") },
+                    { v: "female", label: t("student.register.female") },
                   ].map((g) => (
                     <button
                       key={g.v}
@@ -153,11 +156,11 @@ const StudentRegister = () => {
               {/* User Type - appears after gender is selected */}
               {gender && (
                 <div>
-                  <label className="text-xs font-semibold text-foreground block mb-2">النوع</label>
+                  <label className="text-xs font-semibold text-foreground block mb-2">{t("student.register.typeLabel")}</label>
                   <div className="grid grid-cols-2 gap-2">
                     {[
-                      { v: "visitor", label: gender === "female" ? "زائرة" : "زائر" },
-                      { v: "student", label: gender === "female" ? "طالبة" : "طالب" },
+                      { v: "visitor", label: gender === "female" ? t("student.register.visitorFemale") : t("student.register.visitorMale") },
+                      { v: "student", label: gender === "female" ? t("student.register.studentFemale") : t("student.register.studentMale") },
                     ].map((t) => (
                       <button
                         key={t.v}
@@ -179,7 +182,7 @@ const StudentRegister = () => {
               {/* Course / Diploma */}
               <div>
                 <label className="text-xs font-semibold text-foreground block mb-2">
-                  الدورة أو الدبلوم
+                  {t("student.register.courseLabel")}
                 </label>
                 <select
                   value={courseId}
@@ -187,7 +190,7 @@ const StudentRegister = () => {
                   required
                   className="input-base"
                 >
-                  <option value="">اختر/ـي الدورة أو الدبلوم</option>
+                  <option value="">{t("student.register.coursePlaceholder")}</option>
                   {courses.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.title}
@@ -202,13 +205,13 @@ const StudentRegister = () => {
                 className="w-full gradient-primary text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity disabled:opacity-50 inline-flex items-center justify-center gap-2"
               >
                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                إنشاء حساب
+                {t("student.register.submit")}
               </button>
             </form>
             <p className="mt-5 text-center text-xs text-muted-foreground">
-              لديكِ حساب بالفعل؟{" "}
+              {t("student.register.haveAccount")}{" "}
               <Link to="/student/login" className="text-primary font-semibold hover:underline">
-                تسجيل الدخول
+                {t("student.register.login")}
               </Link>
             </p>
           </motion.div>

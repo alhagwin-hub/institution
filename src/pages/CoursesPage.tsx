@@ -7,8 +7,10 @@ import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import ShaderHero from "@/components/ui/animated-shader-hero";
 import { useCategories, useCourses } from "@/hooks/useCoursesData";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const CoursesPage = () => {
+  const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
   const activeCategory = searchParams.get("category") || "الكل";
 
@@ -41,7 +43,7 @@ const CoursesPage = () => {
               animate={{ opacity: 1, y: 0 }}
               className="text-3xl md:text-5xl font-black text-white mb-3"
             >
-              الدورات والبرامج التدريبية
+              {t("courses.pageTitle")}
             </motion.h1>
             <motion.p
               initial={{ opacity: 0 }}
@@ -49,7 +51,7 @@ const CoursesPage = () => {
               transition={{ delay: 0.2 }}
               className="text-white/70 text-sm"
             >
-              اختر من بين مجموعة متنوعة من الدورات المعتمدة
+              {t("courses.pageSubtitle")}
             </motion.p>
           </div>
         </ShaderHero>
@@ -71,11 +73,11 @@ const CoursesPage = () => {
                     : "bg-muted text-muted-foreground hover:bg-primary-light hover:text-primary"
                 }`}
               >
-                {cat}
+                {cat === "الكل" ? t("courses.all") : cat}
               </button>
             ))}
           </motion.div>
-          <p className="text-muted-foreground text-xs mt-4">عرض {filtered.length} دورة</p>
+          <p className="text-muted-foreground text-xs mt-4">{t("courses.showingCount").replace("{count}", String(filtered.length))}</p>
         </div>
 
         <div className="container pb-20 flex-1">
@@ -129,7 +131,7 @@ const CoursesPage = () => {
                           <span className="font-bold text-primary text-sm">{c.price}</span>
                         </div>
                         <span className="flex items-center justify-center gap-1 w-full gradient-primary text-white py-2.5 rounded-xl font-semibold text-xs">
-                          عرض التفاصيل <ArrowLeft className="w-3.5 h-3.5" />
+                          {t("courses.viewDetails")} <ArrowLeft className="w-3.5 h-3.5" />
                         </span>
                       </div>
                     </Link>
@@ -138,7 +140,7 @@ const CoursesPage = () => {
               })}
               {filtered.length === 0 && (
                 <p className="md:col-span-3 text-center text-muted-foreground py-10">
-                  لا توجد دورات في هذا التصنيف حالياً
+                  {t("courses.emptyCategory")}
                 </p>
               )}
             </motion.div>
