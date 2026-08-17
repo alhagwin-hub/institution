@@ -262,13 +262,9 @@ const CourseDetailPage = () => {
               <h2 className="text-xl font-black text-card-foreground mb-6">{t("courses.whatYouGet")}</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {benefitKeys.map((key, i) => (
-                  <Fragment key={i}>
-                  {(() => { const item = t(key); return null; })()}
-                  </Fragment>
-                )) && benefitKeys.map((key, i) => (
                   <div key={i} className="flex items-start gap-2">
                     <CheckCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    <span className="text-muted-foreground text-xs">{item}</span>
+                    <span className="text-muted-foreground text-xs">{t(key)}</span>
                   </div>
                 ))}
               </div>
@@ -276,7 +272,7 @@ const CourseDetailPage = () => {
 
             {sessions.length > 0 && (
               <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
-                <h2 className="text-xl font-black text-card-foreground mb-6">جدول الجلسات</h2>
+                <h2 className="text-xl font-black text-card-foreground mb-6">{t("courses.sessionsSchedule")}</h2>
                 <div className="space-y-3">
                   {sessions.map((s, i) => (
                     <div key={s.id} className="flex items-start gap-3 bg-muted/50 rounded-xl p-4">
@@ -313,12 +309,12 @@ const CourseDetailPage = () => {
 
             <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
                 className="bg-primary-light border border-primary/10 rounded-2xl p-8 text-center">
-                <h3 className="text-lg font-bold text-card-foreground mb-2">مستعد للتسجيل؟</h3>
-                <p className="text-muted-foreground mb-5 text-sm">سجل الآن وابدأ رحلتك التعليمية معنا</p>
+                <h3 className="text-lg font-bold text-card-foreground mb-2">{t("courses.readyToRegister")}</h3>
+                <p className="text-muted-foreground mb-5 text-sm">{t("courses.registerNowMsg")}</p>
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                   <button onClick={() => navigate(`/courses/${course.id}/enroll`)}
                     className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 transition-opacity shadow-sm inline-flex items-center gap-1">
-                    {hasManualPaymentUrl ? "الدفع اليدوي" : "ادفع الآن"} <ArrowLeft className="w-3.5 h-3.5" />
+                    {hasManualPaymentUrl ? t("courses.manualPayment") : t("courses.payNow")} <ArrowLeft className="w-3.5 h-3.5" />
                   </button>
                   <TabbyPayButton
                     onClick={() => navigate(`/courses/${course.id}/enroll?tabby=1`)}
