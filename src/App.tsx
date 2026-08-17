@@ -6,6 +6,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { StudentAuthProvider } from "@/contexts/StudentAuthContext";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 import Index from "./pages/Index.tsx";
 import CoursesPage from "./pages/CoursesPage.tsx";
 import ServicesPage from "./pages/ServicesPage.tsx";
@@ -62,6 +63,7 @@ const AnimatedRoutes = () => {
 const App = () => (
   <HelmetProvider>
     <QueryClientProvider client={queryClient}>
+      <LanguageProvider>
       <TooltipProvider>
         <Toaster />
         <Sonner />
@@ -74,6 +76,7 @@ const App = () => (
           </StudentAuthProvider>
         </BrowserRouter>
       </TooltipProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   </HelmetProvider>
 );
