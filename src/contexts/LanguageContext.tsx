@@ -1,51 +1,8 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { dict } from "@/i18n";
 
 export type Lang = "ar" | "en";
-
-const dict = {
-  ar: {
-    home: "الرئيسية",
-    courses: "الدورات",
-    allCourses: "جميع الدورات",
-    allCoursesDesc: "تصفح كل الدورات التدريبية المتاحة",
-    services: "خدماتنا",
-    allServices: "جميع خدماتنا",
-    allServicesDesc: "تعرّف على كل ما يقدمه المعهد",
-    programs: "البرامج التدريبية",
-    programsDesc: "دورات معتمدة بشهادات احترافية",
-    consult: "احجز استشارة",
-    consultDesc: "تواصل معنا لخدمة مخصصة",
-    institute: "المعهد",
-    about: "من نحن",
-    contact: "تواصل معنا",
-    myDashboard: "لوحتي",
-    login: "تسجيل الدخول",
-    menu: "القائمة",
-    switchLang: "English",
-  },
-  en: {
-    home: "Home",
-    courses: "Courses",
-    allCourses: "All Courses",
-    allCoursesDesc: "Browse all available training courses",
-    services: "Services",
-    allServices: "All Services",
-    allServicesDesc: "Discover everything the institute offers",
-    programs: "Training Programs",
-    programsDesc: "Accredited courses with professional certificates",
-    consult: "Book a Consultation",
-    consultDesc: "Contact us for a tailored service",
-    institute: "Institute",
-    about: "About Us",
-    contact: "Contact Us",
-    myDashboard: "My Dashboard",
-    login: "Login",
-    menu: "Menu",
-    switchLang: "العربية",
-  },
-} as const;
-
-export type TranslationKey = keyof typeof dict.ar;
+export type TranslationKey = string;
 
 type LanguageContextValue = {
   lang: Lang;
@@ -55,12 +12,15 @@ type LanguageContextValue = {
   t: (key: TranslationKey) => string;
 };
 
+const translate = (lang: Lang, key: TranslationKey) =>
+  dict[lang][key] ?? dict.ar[key] ?? key;
+
 const defaultValue: LanguageContextValue = {
   lang: "ar",
   dir: "rtl",
   setLang: () => {},
   toggleLang: () => {},
-  t: (key: TranslationKey) => dict.ar[key],
+  t: (key) => translate("ar", key),
 };
 
 const LanguageContext = createContext<LanguageContextValue>(defaultValue);
@@ -84,7 +44,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
   const setLang = (l: Lang) => setLangState(l);
   const toggleLang = () => setLangState((p) => (p === "ar" ? "en" : "ar"));
-  const t = (key: TranslationKey) => dict[lang][key];
+  const t = (key: TranslationKey) => translate(lang, key);
 
   return (
     <LanguageContext.Provider value={{ lang, dir, setLang, toggleLang, t }}>
@@ -93,6 +53,4 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export const useLanguage = () => {
-  return useContext(LanguageContext);
-};
+export const useLanguage = () => useContext(LanguageContext);
