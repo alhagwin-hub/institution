@@ -122,6 +122,10 @@ const StudentDashboard = () => {
     rejected: "bg-red-100 text-red-700",
   };
 
+  const visibleInterests = ((interests as any[]) || []).filter(
+    (it) => it.status !== "cancelled" && it.status !== "rejected" && it.status !== "failed",
+  );
+
   return (
     <PageTransition>
       <div className="min-h-screen flex flex-col bg-muted/30">
