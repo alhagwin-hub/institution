@@ -55,7 +55,15 @@ type LanguageContextValue = {
   t: (key: TranslationKey) => string;
 };
 
-const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
+const defaultValue: LanguageContextValue = {
+  lang: "ar",
+  dir: "rtl",
+  setLang: () => {},
+  toggleLang: () => {},
+  t: (key: TranslationKey) => dict.ar[key],
+};
+
+const LanguageContext = createContext<LanguageContextValue>(defaultValue);
 
 const STORAGE_KEY = "site-lang";
 
@@ -86,7 +94,5 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 };
 
 export const useLanguage = () => {
-  const ctx = useContext(LanguageContext);
-  if (!ctx) throw new Error("useLanguage must be used within LanguageProvider");
-  return ctx;
+  return useContext(LanguageContext);
 };
