@@ -22,11 +22,11 @@ const Footer = () => {
           <h4 className="font-bold mb-5 text-white font-heading">{t("common.footer.quickLinks")}</h4>
           <ul className="space-y-3 text-sm text-white/60">
             {[
-              { label: t("nav.home"), href: "/" },
-              { label: t("nav.services"), href: "/services" },
-              { label: t("nav.courses"), href: "/courses" },
-              { label: t("nav.about"), href: "/about" },
-              { label: t("nav.contact"), href: "/contact" },
+              { label: t("home"), href: "/" },
+              { label: t("services"), href: "/services" },
+              { label: t("courses"), href: "/courses" },
+              { label: t("about"), href: "/about" },
+              { label: t("contact"), href: "/contact" },
             ].map((link) => (
               <li key={link.href}>
                 <Link to={link.href} className="hover:text-white transition-colors duration-200">{link.label}</Link>
