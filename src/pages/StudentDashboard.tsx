@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { BookOpen, MessageSquarePlus, LogOut, GraduationCap, Star, Clock } from "lucide-react";
+import { BookOpen, MessageSquarePlus, LogOut, GraduationCap, Star, Clock, CheckCircle2 } from "lucide-react";
 import PageTransition from "@/components/PageTransition";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
@@ -50,6 +50,35 @@ const StudentDashboard = () => {
   });
 
   const { data: testimonials } = useQuery({
+    queryKey: ["student-testimonials", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("testimonials")
+        .select("*")
+        .eq("user_id", user!.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const { data: paidEnrollments } = useQuery({
+    queryKey: ["student-paid-enrollments", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("enrollment_forms")
+        .select("*")
+        .eq("user_id", user!.id)
+        .eq("payment_status", "paid")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const unusedTestimonials = useQuery({
     queryKey: ["student-testimonials", user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
