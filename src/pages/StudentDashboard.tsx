@@ -10,9 +10,11 @@ import Footer from "@/components/Footer";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
+  const { t: translate } = useLanguage();
   const { user, loading, signOut } = useStudentAuth();
 
   useEffect(() => {
@@ -63,7 +65,7 @@ const StudentDashboard = () => {
 
   const handleSignOut = async () => {
     await signOut();
-    toast.success("تم تسجيل الخروج");
+    toast.success(translate("student.dashboard.signOutSuccess"));
     navigate("/", { replace: true });
   };
 
@@ -71,28 +73,28 @@ const StudentDashboard = () => {
 
   const isFemale = profile?.gender === "female";
   const t = {
-    welcome: isFemale ? "مرحباً بكِ" : "مرحباً بك",
-    guest: isFemale ? "الزائرة" : "الزائر",
-    browseTitle: isFemale ? "تصفحي الدورات" : "تصفح الدورات",
-    browseDesc: isFemale ? "سجلي اهتمامك بأي دورة تناسبك" : "سجل اهتمامك بأي دورة تناسبك",
-    addReviewTitle: isFemale ? "أضيفي رأيك" : "أضف رأيك",
-    addReviewDesc: isFemale ? "شاركي تجربتك مع المعهد بتقييم وتعليق" : "شارك تجربتك مع المعهد بتقييم وتعليق",
-    interestsTitle: isFemale ? "الدورات التي تهمكِ" : "الدورات التي تهمك",
-    noInterests: isFemale ? "لم تسجلي اهتماماً بأي دورة بعد." : "لم تسجل اهتماماً بأي دورة بعد.",
-    browseLink: isFemale ? "تصفحي الدورات" : "تصفح الدورات",
-    myReviews: isFemale ? "آرائي" : "آرائي",
-    noReviews: isFemale ? "لم تضيفي رأياً بعد." : "لم تضف رأياً بعد.",
-    addReviewNow: isFemale ? "أضيفي رأيك الآن" : "أضف رأيك الآن",
+    welcome: isFemale ? translate("student.dashboard.welcomeFemale") : translate("student.dashboard.welcomeMale"),
+    guest: isFemale ? translate("student.dashboard.guestFemale") : translate("student.dashboard.guestMale"),
+    browseTitle: isFemale ? translate("student.dashboard.browseTitleFemale") : translate("student.dashboard.browseTitleMale"),
+    browseDesc: isFemale ? translate("student.dashboard.browseDescFemale") : translate("student.dashboard.browseDescMale"),
+    addReviewTitle: isFemale ? translate("student.dashboard.addReviewTitleFemale") : translate("student.dashboard.addReviewTitleMale"),
+    addReviewDesc: isFemale ? translate("student.dashboard.addReviewDescFemale") : translate("student.dashboard.addReviewDescMale"),
+    interestsTitle: isFemale ? translate("student.dashboard.interestsTitleFemale") : translate("student.dashboard.interestsTitleMale"),
+    noInterests: isFemale ? translate("student.dashboard.noInterestsFemale") : translate("student.dashboard.noInterestsMale"),
+    browseLink: isFemale ? translate("student.dashboard.browseLinkFemale") : translate("student.dashboard.browseLinkMale"),
+    myReviews: translate("student.dashboard.myReviews"),
+    noReviews: isFemale ? translate("student.dashboard.noReviewsFemale") : translate("student.dashboard.noReviewsMale"),
+    addReviewNow: isFemale ? translate("student.dashboard.addReviewNowFemale") : translate("student.dashboard.addReviewNowMale"),
   };
 
   const statusLabel: Record<string, string> = {
-    new: "جديد",
-    contacted: "تم التواصل",
-    enrolled: "مسجل",
-    cancelled: "ملغي",
-    pending: "قيد المراجعة",
-    approved: "منشور",
-    rejected: "مرفوض",
+    new: translate("student.dashboard.status.new"),
+    contacted: translate("student.dashboard.status.contacted"),
+    enrolled: translate("student.dashboard.status.enrolled"),
+    cancelled: translate("student.dashboard.status.cancelled"),
+    pending: translate("student.dashboard.status.pending"),
+    approved: translate("student.dashboard.status.approved"),
+    rejected: translate("student.dashboard.status.rejected"),
   };
 
   const statusColor: Record<string, string> = {
@@ -130,12 +132,12 @@ const StudentDashboard = () => {
                 <div className="flex items-center gap-2 mt-1 flex-wrap">
                   {profile?.gender && (
                     <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-primary/10 text-primary">
-                      {profile.gender === "female" ? "أنثى" : "ذكر"}
+                      {profile.gender === "female" ? translate("student.dashboard.female") : translate("student.dashboard.male")}
                     </span>
                   )}
                   {profile?.user_type && (
                     <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-accent/10 text-accent">
-                      {profile.user_type === "student" ? "طالب/ـة" : "زائر/ـة"}
+                      {profile.user_type === "student" ? translate("student.dashboard.studentType") : translate("student.dashboard.visitorType")}
                     </span>
                   )}
                   {profile?.phone && (
@@ -149,7 +151,7 @@ const StudentDashboard = () => {
               className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors"
             >
               <LogOut className="w-4 h-4" />
-              تسجيل خروج
+              {translate("student.dashboard.signOut")}
             </button>
           </motion.div>
 
@@ -193,7 +195,7 @@ const StudentDashboard = () => {
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="font-bold text-sm text-card-foreground line-clamp-1">
-                        {it.courses?.title || "دورة"}
+                        {it.courses?.title || translate("student.dashboard.defaultCourse")}
                       </p>
                       <div className="flex items-center gap-2 mt-1">
                         <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${statusColor[it.status]}`}>

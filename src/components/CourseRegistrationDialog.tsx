@@ -8,6 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { LogIn, Loader2, CheckCircle2 } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CourseRegistrationDialogProps {
   open: boolean;
@@ -17,6 +18,7 @@ interface CourseRegistrationDialogProps {
 }
 
 const CourseRegistrationDialog = ({ open, onOpenChange, courseId, courseTitle }: CourseRegistrationDialogProps) => {
+  const { t } = useLanguage();
   const { toast } = useToast();
   const { user, loading: authLoading } = useStudentAuth();
   const [loading, setLoading] = useState(false);
@@ -61,10 +63,10 @@ const CourseRegistrationDialog = ({ open, onOpenChange, courseId, courseTitle }:
     });
     setLoading(false);
     if (error) {
-      toast({ title: "خطأ", description: error.message, variant: "destructive" });
+      toast({ title: t("courses.reg.errorTitle"), description: error.message, variant: "destructive" });
       return;
     }
-    toast({ title: "تم التسجيل", description: "سيتم التواصل معكِ قريباً" });
+    toast({ title: t("courses.reg.successTitle"), description: t("courses.reg.successMessage") });
     setAlreadyRegistered(true);
     setTimeout(() => onOpenChange(false), 1500);
   };
@@ -73,7 +75,7 @@ const CourseRegistrationDialog = ({ open, onOpenChange, courseId, courseTitle }:
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md" dir="rtl">
         <DialogHeader>
-          <DialogTitle className="text-right text-xl">التسجيل في الدورة</DialogTitle>
+          <DialogTitle className="text-right text-xl">{t("courses.reg.title")}</DialogTitle>
           <p className="text-sm text-muted-foreground text-right mt-1">{courseTitle}</p>
         </DialogHeader>
 
@@ -86,9 +88,9 @@ const CourseRegistrationDialog = ({ open, onOpenChange, courseId, courseTitle }:
             <div className="w-14 h-14 rounded-2xl bg-primary-light flex items-center justify-center mx-auto mb-4">
               <LogIn className="w-7 h-7 text-primary" />
             </div>
-            <h3 className="font-bold text-card-foreground mb-2">سجلي دخولك أولاً</h3>
+            <h3 className="font-bold text-card-foreground mb-2">{t("courses.reg.loginRequired.title")}</h3>
             <p className="text-sm text-muted-foreground mb-5">
-              للتسجيل في الدورات يجب إنشاء حساب أو تسجيل الدخول
+              {t("courses.reg.loginRequired.message")}
             </p>
             <div className="flex gap-2">
               <Link
@@ -96,14 +98,14 @@ const CourseRegistrationDialog = ({ open, onOpenChange, courseId, courseTitle }:
                 onClick={() => onOpenChange(false)}
                 className="flex-1 gradient-primary text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity"
               >
-                تسجيل دخول
+                {t("courses.reg.login")}
               </Link>
               <Link
                 to="/student/register"
                 onClick={() => onOpenChange(false)}
                 className="flex-1 border border-border text-foreground font-bold py-3 rounded-xl text-sm hover:bg-muted transition-colors"
               >
-                إنشاء حساب
+                {t("courses.reg.createAccount")}
               </Link>
             </div>
           </div>
@@ -112,34 +114,34 @@ const CourseRegistrationDialog = ({ open, onOpenChange, courseId, courseTitle }:
             <div className="w-14 h-14 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-7 h-7 text-green-600" />
             </div>
-            <h3 className="font-bold text-card-foreground mb-2">سجلتِ في هذه الدورة بالفعل</h3>
-            <p className="text-sm text-muted-foreground mb-5">سيتم التواصل معكِ قريباً</p>
+            <h3 className="font-bold text-card-foreground mb-2">{t("courses.reg.alreadyRegistered.title")}</h3>
+            <p className="text-sm text-muted-foreground mb-5">{t("courses.reg.alreadyRegistered.message")}</p>
             <Link
               to="/student/dashboard"
               onClick={() => onOpenChange(false)}
               className="inline-block gradient-primary text-white font-bold px-6 py-2.5 rounded-xl text-sm hover:opacity-90 transition-opacity"
             >
-              لوحة الطالبة
+              {t("courses.reg.studentDashboard")}
             </Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 mt-2">
             <div className="space-y-2">
-              <Label>الاسم الكامل</Label>
+              <Label>{t("courses.reg.fullName")}</Label>
               <Input value={profile?.full_name || ""} disabled />
             </div>
             <div className="space-y-2">
-              <Label>رقم الجوال</Label>
+              <Label>{t("courses.reg.phone")}</Label>
               <Input value={profile?.phone || ""} disabled dir="ltr" className="text-right" />
             </div>
             <p className="text-xs text-muted-foreground">
-              لتعديل بياناتك ادخلي{" "}
+              {t("courses.reg.editDataPrefix")}{" "}
               <Link to="/student/dashboard" onClick={() => onOpenChange(false)} className="text-primary font-semibold hover:underline">
-                لوحة الطالبة
+                {t("courses.reg.studentDashboard")}
               </Link>
             </p>
             <Button type="submit" className="w-full" disabled={loading || !profile}>
-              {loading ? "جاري التسجيل..." : "تأكيد التسجيل"}
+              {loading ? t("courses.reg.submitting") : t("courses.reg.confirmRegister")}
             </Button>
           </form>
         )}
