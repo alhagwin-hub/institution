@@ -15,21 +15,6 @@ type Verified = {
   amount: string | null;
 };
 
-const REJECTION_MESSAGES: Record<string, { ar: string; en: string }> = {
-  not_available: {
-    ar: "نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى.",
-    en: "Sorry, Tabby is unable to approve this purchase. Please use an alternative payment method for your order.",
-  },
-  order_amount_too_high: {
-    ar: "قيمة الطلب تفوق الحد الأقصى المسموح به حاليًا مع تابي. يُرجى تخفيض قيمة السلة أو استخدام وسيلة دفع أخرى.",
-    en: "This purchase is above your current spending limit with Tabby, try a smaller cart or use another payment method.",
-  },
-  order_amount_too_low: {
-    ar: "قيمة الطلب أقل من الحد الأدنى المطلوب لاستخدام خدمة تابي. يُرجى زيادة قيمة الطلب أو استخدام وسيلة دفع أخرى.",
-    en: "The purchase amount is below the minimum amount required to use Tabby, please use another payment method.",
-  },
-};
-
 const PaymentResultPage = () => {
   const { t, dir } = useLanguage();
   const [params] = useSearchParams();
@@ -59,9 +44,13 @@ const PaymentResultPage = () => {
   const status = verified?.tabby_status;
   const isPaid = status === "AUTHORIZED" || status === "CLOSED";
   const isCancelled = status === "EXPIRED" || (!status && redirectStatus === "cancel");
-  const isRejected = status === "REJECTED" || (!status && redirectStatus === "failure");
   const reason = verified?.rejection_reason ?? "not_available";
-  const rejection = REJECTION_MESSAGES[reason] ?? REJECTION_MESSAGES.not_available;
+  const rejectionMessage =
+    reason === "order_amount_too_high"
+      ? t("pay.reason.amountTooHigh")
+      : reason === "order_amount_too_low"
+      ? t("pay.reason.amountTooLow")
+      : t("pay.reason.notAvailable");
 
   const view = loading
     ? {
@@ -69,9 +58,7 @@ const PaymentResultPage = () => {
         spin: true,
         tone: "bg-muted border-border text-foreground",
         title: t("pay.verifying.title"),
-        titleEn: "Verifying your payment",
         message: t("pay.verifying.msg"),
-        messageEn: "Please wait while we confirm your Tabby payment.",
       }
     : isPaid
     ? {
@@ -79,9 +66,7 @@ const PaymentResultPage = () => {
         spin: false,
         tone: "bg-emerald-50 border-emerald-200 text-emerald-800",
         title: t("pay.confirmed.title"),
-        titleEn: "Payment confirmed",
         message: t("pay.confirmed.msg"),
-        messageEn: "Thank you! Your Tabby payment was confirmed and your enrollment is being processed.",
       }
     : isCancelled
     ? {
@@ -89,28 +74,14 @@ const PaymentResultPage = () => {
         spin: false,
         tone: "bg-amber-50 border-amber-200 text-amber-800",
         title: t("pay.cancelled.title"),
-        titleEn: "Payment cancelled",
         message: t("pay.cancelled.msg"),
-        messageEn: "You cancelled the Tabby payment. You can try again anytime.",
-      }
-    : isRejected || verified
-    ? {
-        icon: AlertCircle,
-        spin: false,
-        tone: "bg-red-50 border-red-200 text-red-800",
-        title: t("pay.notApproved.title"),
-        titleEn: "Payment not approved",
-        message: rejection.ar,
-        messageEn: rejection.en,
       }
     : {
         icon: AlertCircle,
         spin: false,
         tone: "bg-red-50 border-red-200 text-red-800",
-        title: t("pay.incomplete.title"),
-        titleEn: "Payment incomplete",
-        message: rejection.ar,
-        messageEn: rejection.en,
+        title: t("pay.notApproved.title"),
+        message: rejectionMessage,
       };
 
   const Icon = view.icon;
@@ -123,16 +94,15 @@ const PaymentResultPage = () => {
         <main className="flex-1 container mx-auto px-4 py-16 flex items-center justify-center">
           <div className={`w-full max-w-xl rounded-3xl border p-8 text-center ${view.tone}`}>
             <Icon className={`w-14 h-14 mx-auto mb-4 ${view.spin ? "animate-spin" : ""}`} />
-            <h1 className="text-2xl font-bold mb-1">{view.title}</h1>
-            <p className="text-sm opacity-80 mb-4" dir="ltr">{view.titleEn}</p>
+            <h1 className="text-2xl font-bold mb-3">{view.title}</h1>
             <p className="text-sm leading-relaxed">{view.message}</p>
-            <p className="text-sm leading-relaxed opacity-80 mt-2" dir="ltr">{view.messageEn}</p>
 
             {isPaid && verified?.amount && (
               <p className="mt-4 text-sm font-semibold">{t("pay.amountPaid")} {verified.amount} {t("pay.riyal")}</p>
             )}
 
             <div className="mt-8 flex flex-wrap gap-3 justify-center">
+
               {courseId && (
                 <Link
                   to={`/courses/${courseId}`}
