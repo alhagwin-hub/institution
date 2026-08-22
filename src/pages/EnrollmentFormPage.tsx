@@ -35,7 +35,7 @@ const EnrollmentFormPage = () => {
   const { data: courses = [] } = useCourses();
   const course = courses.find((c) => c.id === id);
   const { user, loading: authLoading } = useStudentAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const [form, setForm] = useState(initial);
   const [agreed, setAgreed] = useState(false);
