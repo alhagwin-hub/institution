@@ -1,8 +1,16 @@
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
 };
+
+const TABBY_WEBHOOKS_API = "https://api.tabby.ai/api/v1/webhooks";
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -14,29 +22,72 @@ Deno.serve(async (req) => {
     const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
 
     if (!SECRET_KEY || !MERCHANT_CODE) {
-      return new Response(
-        JSON.stringify({ error: "Tabby credentials not configured" }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return json({ error: "Tabby credentials not configured" }, 500);
     }
 
+    const authHeaders = {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${SECRET_KEY}`,
+      "X-Merchant-Code": MERCHANT_CODE,
+    };
+
     const webhookUrl = `${SUPABASE_URL}/functions/v1/tabby-webhook`;
+    const environment = SECRET_KEY.startsWith("sk_test_") ? "test" : "production";
+
+    // List existing webhooks for this merchant_code + secret key pair
+    const listRes = await fetch(TABBY_WEBHOOKS_API, { headers: authHeaders });
+    const listRaw = await listRes.text();
+    let existing: any[] = [];
+    try {
+      const parsed = JSON.parse(listRaw);
+      existing = Array.isArray(parsed) ? parsed : (parsed?.webhooks ?? []);
+    } catch { /* ignore */ }
+
+    if (!listRes.ok) {
+      console.error("List webhooks failed", listRes.status, listRaw);
+    }
+
+    // Read-only inspection
+    if (req.method === "GET") {
+      return json({ ok: listRes.ok, environment, webhook_url: webhookUrl, webhooks: existing });
+    }
 
     const payload = {
       url: webhookUrl,
-      header: {
-        title: "X-Tabby-Signature",
-        value: WEBHOOK_SECRET,
-      },
+      is_test: environment === "test",
+      header: { title: "X-Tabby-Signature", value: WEBHOOK_SECRET },
     };
 
-    const res = await fetch("https://api.tabby.ai/api/v1/webhooks", {
+    const match = existing.find((w) => w?.url === webhookUrl);
+
+    // Idempotent: update the existing registration instead of creating duplicates
+    if (match?.id) {
+      const upRes = await fetch(`${TABBY_WEBHOOKS_API}/${encodeURIComponent(match.id)}`, {
+        method: "PUT",
+        headers: authHeaders,
+        body: JSON.stringify(payload),
+      });
+      const upRaw = await upRes.text();
+      let upData: unknown;
+      try { upData = JSON.parse(upRaw); } catch { upData = { raw: upRaw }; }
+      if (!upRes.ok) {
+        console.error("Update webhook failed", upRes.status, upRaw);
+        return json({ error: "Update failed", http_status: upRes.status, details: upData }, 502);
+      }
+      return json({ ok: true, action: "updated", environment, webhook_url: webhookUrl, tabby: upData });
+    }
+
+    // Tabby allows up to 4 webhooks per merchant_code + key pair
+    if (existing.length >= 4) {
+      return json(
+        { error: "webhook_limit_reached", environment, webhooks: existing },
+        409,
+      );
+    }
+
+    const res = await fetch(TABBY_WEBHOOKS_API, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${SECRET_KEY}`,
-        "X-Merchant-Code": MERCHANT_CODE,
-      },
+      headers: authHeaders,
       body: JSON.stringify(payload),
     });
 
@@ -46,20 +97,11 @@ Deno.serve(async (req) => {
 
     if (!res.ok) {
       console.error("Register webhook failed", res.status, raw);
-      return new Response(
-        JSON.stringify({ error: "Registration failed", http_status: res.status, details: data }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return json({ error: "Registration failed", http_status: res.status, details: data }, 502);
     }
 
-    return new Response(
-      JSON.stringify({ ok: true, webhook_url: webhookUrl, tabby: data }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return json({ ok: true, action: "created", environment, webhook_url: webhookUrl, tabby: data });
   } catch (e) {
-    return new Response(
-      JSON.stringify({ error: (e as Error).message }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return json({ error: (e as Error).message }, 500);
   }
 });
