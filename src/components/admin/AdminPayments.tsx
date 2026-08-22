@@ -58,6 +58,26 @@ const AdminPayments = () => {
     }
   };
 
+  const [reconciling, setReconciling] = useState(false);
+  const reconcile = async () => {
+    setReconciling(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("tabby-reconcile", { body: {} });
+      if (error || (data as { error?: string })?.error) {
+        console.error("tabby reconcile:", error, data);
+        toast.error("تعذر تحصيل المدفوعات المعلقة");
+      } else {
+        const checked = (data as { checked?: number })?.checked ?? 0;
+        toast.success(`تمت مراجعة ${checked} عملية وتحصيل المعتمدة منها`);
+        refetch();
+      }
+    } catch {
+      toast.error("تعذر الاتصال بخدمة تابي");
+    } finally {
+      setReconciling(false);
+    }
+  };
+
   const { data: items, isLoading, refetch, isFetching } = useQuery({
     queryKey: ["admin-payments"],
     queryFn: async () => {
