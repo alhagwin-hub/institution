@@ -52,8 +52,9 @@ Deno.serve(async (req) => {
       return json({ ok: listRes.ok, environment, webhook_url: webhookUrl, webhooks: existing });
     }
 
-    // Documented body: { url, header: { title, value } }
+    // Documented body: { is_test, url, header: { title, value } }
     const payload = {
+      is_test: environment === "test",
       url: webhookUrl,
       header: { title: "X-Tabby-Signature", value: WEBHOOK_SECRET },
     };
