@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
         console.error("Delete webhook failed", delRes.status, delRaw);
         return json({ error: "Delete failed", http_status: delRes.status, details: delData }, 502);
       }
-      return json({ ok: true, action: "deleted", environment, id: targetId });
+      return json({ status: "ok", action: "deleted", environment, id: targetId });
     }
 
     // Documented body: { url, header: { title, value } }
