@@ -37,6 +37,7 @@ Deno.serve(async (req) => {
 
     const body = await req.json().catch(() => ({}));
     const enrollmentId: string | undefined = body?.enrollment_id;
+    const lang: string = body?.lang === "en" ? "en" : "ar";
     if (!enrollmentId) {
       return new Response(
         JSON.stringify({ error: "enrollment_id is required" }),
@@ -183,6 +184,7 @@ Deno.serve(async (req) => {
 
     // Loyalty level = number of successfully placed orders (any payment method)
     const loyaltyLevel = previousOrders.filter((o) => o.payment_status === "paid").length;
+    console.log("Tabby buyer_history", JSON.stringify({ registeredSince, loyaltyLevel, order_history_count: orderHistory.length }));
 
     const attachmentBody = JSON.stringify({
       education_details: {
@@ -251,7 +253,7 @@ Deno.serve(async (req) => {
           is_phone_number_verified: true,
           is_email_verified: true,
         },
-        order_history: orderHistory,
+        order_history: Array.isArray(orderHistory) ? orderHistory : [],
         meta: {
           customer: enrollment.user_id || enrollment.id,
           order_id: enrollment.id,
@@ -261,7 +263,7 @@ Deno.serve(async (req) => {
           content_type: "application/vnd.tabby.v1+json",
         },
       },
-      lang: "ar",
+      lang,
       merchant_code: MERCHANT_CODE,
       merchant_urls: {
         success: `${returnBase}&status=success`,

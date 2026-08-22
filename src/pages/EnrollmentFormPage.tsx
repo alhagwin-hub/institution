@@ -64,7 +64,7 @@ const EnrollmentFormPage = () => {
     setTabbyLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke("tabby-checkout", {
-        body: { enrollment_id: idToPay },
+        body: { enrollment_id: idToPay, lang },
       });
       if (error) {
         toast.error(t("enroll.tabby.rejection.default"));

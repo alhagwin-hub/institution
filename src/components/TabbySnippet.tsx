@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 type Variant = "promo" | "card";
 
@@ -70,6 +71,7 @@ const parsePrice = (value: string | number | null | undefined): number | null =>
 };
 
 const TabbySnippet = ({ price, variant = "promo", source = "product", className }: TabbySnippetProps) => {
+  const { lang } = useLanguage();
   const ref = useRef<HTMLDivElement>(null);
   const reactId = useId();
   const domId = `tabby-${variant}-${reactId.replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -89,13 +91,14 @@ const TabbySnippet = ({ price, variant = "promo", source = "product", className 
       if (typeof Ctor !== "function") return;
 
       ref.current.innerHTML = "";
+      setReady(false);
       try {
         // eslint-disable-next-line new-cap
         new Ctor({
           selector: `#${domId}`,
           currency: "SAR",
           price: amount.toFixed(2),
-          lang: "ar",
+          lang,
           shouldInheritBg: false,
           publicKey: config.publicKey,
           merchantCode: config.merchantCode,
@@ -110,7 +113,7 @@ const TabbySnippet = ({ price, variant = "promo", source = "product", className 
     return () => {
       cancelled = true;
     };
-  }, [amount, variant, source, domId]);
+  }, [amount, variant, source, domId, lang]);
 
   if (!amount) return null;
 
