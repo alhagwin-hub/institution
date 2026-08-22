@@ -58,6 +58,26 @@ const AdminPayments = () => {
     }
   };
 
+  const [reconciling, setReconciling] = useState(false);
+  const reconcile = async () => {
+    setReconciling(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("tabby-reconcile", { body: {} });
+      if (error || (data as { error?: string })?.error) {
+        console.error("tabby reconcile:", error, data);
+        toast.error("تعذر تحصيل المدفوعات المعلقة");
+      } else {
+        const checked = (data as { checked?: number })?.checked ?? 0;
+        toast.success(`تمت مراجعة ${checked} عملية وتحصيل المعتمدة منها`);
+        refetch();
+      }
+    } catch {
+      toast.error("تعذر الاتصال بخدمة تابي");
+    } finally {
+      setReconciling(false);
+    }
+  };
+
   const { data: items, isLoading, refetch, isFetching } = useQuery({
     queryKey: ["admin-payments"],
     queryFn: async () => {
@@ -100,6 +120,15 @@ const AdminPayments = () => {
             تسجيل Webhook تابي
           </button>
           <button
+            onClick={reconcile}
+            disabled={reconciling}
+            className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`w-4 h-4 ${reconciling ? "animate-spin" : ""}`} />
+            تحصيل المدفوعات المعلقة
+          </button>
+          <button
+
             onClick={() => refetch()}
             disabled={isFetching}
             className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors disabled:opacity-50"

@@ -221,6 +221,7 @@ export type Database = {
           payment_status: string | null
           phone: string | null
           program_start_date: string | null
+          tabby_payment_id: string | null
           user_id: string | null
           webhook_received_at: string | null
         }
@@ -241,6 +242,7 @@ export type Database = {
           payment_status?: string | null
           phone?: string | null
           program_start_date?: string | null
+          tabby_payment_id?: string | null
           user_id?: string | null
           webhook_received_at?: string | null
         }
@@ -261,6 +263,7 @@ export type Database = {
           payment_status?: string | null
           phone?: string | null
           program_start_date?: string | null
+          tabby_payment_id?: string | null
           user_id?: string | null
           webhook_received_at?: string | null
         }
