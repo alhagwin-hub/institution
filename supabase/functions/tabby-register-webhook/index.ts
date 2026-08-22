@@ -52,13 +52,19 @@ Deno.serve(async (req) => {
       return json({ ok: listRes.ok, environment, webhook_url: webhookUrl, webhooks: existing });
     }
 
+    // Documented body: { url, header: { title, value } }
     const payload = {
       url: webhookUrl,
-      is_test: environment === "test",
       header: { title: "X-Tabby-Signature", value: WEBHOOK_SECRET },
     };
 
-    const match = existing.find((w) => w?.url === webhookUrl);
+    let forceCreate = false;
+    try {
+      const body = await req.json();
+      forceCreate = body?.force_create === true;
+    } catch { /* no body */ }
+
+    const match = forceCreate ? undefined : existing.find((w) => w?.url === webhookUrl);
 
     // Idempotent: update the existing registration instead of creating duplicates
     if (match?.id) {
