@@ -120,6 +120,15 @@ const AdminPayments = () => {
             تسجيل Webhook تابي
           </button>
           <button
+            onClick={reconcile}
+            disabled={reconciling}
+            className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors disabled:opacity-50"
+          >
+            <RefreshCw className={`w-4 h-4 ${reconciling ? "animate-spin" : ""}`} />
+            تحصيل المدفوعات المعلقة
+          </button>
+          <button
+
             onClick={() => refetch()}
             disabled={isFetching}
             className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors disabled:opacity-50"
