@@ -52,6 +52,30 @@ Deno.serve(async (req) => {
       return json({ ok: listRes.ok, environment, webhook_url: webhookUrl, webhooks: existing });
     }
 
+    // Remove a webhook: DELETE https://api.tabby.ai/api/v1/webhooks/{id}
+    if (req.method === "DELETE") {
+      let targetId = "";
+      try {
+        const body = await req.json();
+        targetId = (body?.id ?? body?.webhook_id ?? "").toString();
+      } catch { /* no body */ }
+      if (!targetId) {
+        return json({ error: "Missing 'id' in request body" }, 400);
+      }
+      const delRes = await fetch(`${TABBY_WEBHOOKS_API}/${encodeURIComponent(targetId)}`, {
+        method: "DELETE",
+        headers: authHeaders,
+      });
+      if (!delRes.ok && delRes.status !== 204) {
+        const delRaw = await delRes.text();
+        let delData: unknown;
+        try { delData = JSON.parse(delRaw); } catch { delData = { raw: delRaw }; }
+        console.error("Delete webhook failed", delRes.status, delRaw);
+        return json({ error: "Delete failed", http_status: delRes.status, details: delData }, 502);
+      }
+      return json({ ok: true, action: "deleted", environment, id: targetId });
+    }
+
     // Documented body: { url, header: { title, value } }
     // is_test is deprecated — environment is determined by the secret key (sk_test_ vs sk_)
     const payload = {
