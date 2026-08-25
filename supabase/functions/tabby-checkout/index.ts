@@ -126,7 +126,7 @@ Deno.serve(async (req) => {
     if (enrollment.user_id) {
       const { data: prev } = await supabase
         .from("enrollment_forms")
-        .select("id, course_title, paid_amount, payment_status, created_at, email, phone, full_name_ar, full_name_en")
+        .select("id, course_id, course_title, paid_amount, payment_status, created_at, email, phone, full_name_ar, full_name_en")
         .eq("user_id", enrollment.user_id)
         .neq("id", enrollment.id)
         .order("created_at", { ascending: false })
@@ -134,35 +134,65 @@ Deno.serve(async (req) => {
       previousOrders = prev ?? [];
     }
 
-    const toAmount = (v: unknown) => {
-      const n = parseFloat(String(v ?? "").replace(/[^\d.]/g, ""));
-      return isNaN(n) || n <= 0 ? amount : n.toFixed(2);
+    const parseAmount = (v: unknown) => {
+      const raw = String(v ?? "")
+        .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+        .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+      const n = parseFloat(raw.replace(/[^\d.]/g, ""));
+      return isNaN(n) || n <= 0 ? null : n;
     };
 
-    const orderHistory = previousOrders.map((o) => ({
-      purchased_at: new Date(o.created_at ?? Date.now()).toISOString(),
-      amount: toAmount(o.paid_amount),
-      status: TABBY_ORDER_STATUS[String(o.payment_status ?? "unknown")] ?? "unknown",
-      payment_method: "card",
-      buyer: {
-        name: o.full_name_en || o.full_name_ar || buyerName,
-        email: o.email || buyerEmail,
-        phone: normalizePhone(o.phone) || buyerPhone,
-        ...(buyerDob ? { dob: buyerDob } : {}),
-      },
-      shipping_address: shippingAddress,
-      items: [
-        {
-          reference_id: o.id,
-          title: o.course_title || "Training course",
-          description: o.course_title || "Training course",
-          quantity: 1,
-          unit_price: toAmount(o.paid_amount),
-          category: "Education",
-          is_refundable: false,
+    // Fallback per-order amount: use the price of that order's course when
+    // paid_amount is missing, instead of reusing the current order amount.
+    const priceByCourse = new Map<string, number>();
+    const prevCourseIds = [...new Set(previousOrders.map((o) => o.course_id).filter(Boolean))];
+    if (prevCourseIds.length) {
+      const { data: prevCourses } = await supabase
+        .from("courses")
+        .select("id, price")
+        .in("id", prevCourseIds);
+      for (const c of prevCourses ?? []) {
+        const p = parseAmount((c as any).price);
+        if (p) priceByCourse.set((c as any).id, p);
+      }
+    }
+
+    const orderAmount = (o: any) => {
+      const paid = parseAmount(o.paid_amount);
+      if (paid) return paid.toFixed(2);
+      const coursePrice = o.course_id ? priceByCourse.get(o.course_id) : undefined;
+      if (coursePrice) return coursePrice.toFixed(2);
+      return amount;
+    };
+
+    const orderHistory = previousOrders.map((o) => {
+      const orderAmt = orderAmount(o);
+      return {
+        purchased_at: new Date(o.created_at ?? Date.now()).toISOString(),
+        amount: orderAmt,
+        status: TABBY_ORDER_STATUS[String(o.payment_status ?? "unknown")] ?? "unknown",
+        payment_method: "card",
+        buyer: {
+          name: o.full_name_en || o.full_name_ar || buyerName,
+          email: o.email || buyerEmail,
+          phone: normalizePhone(o.phone) || buyerPhone,
+          ...(buyerDob ? { dob: buyerDob } : {}),
         },
-      ],
-    }));
+        shipping_address: shippingAddress,
+        items: [
+          {
+            reference_id: o.course_id || o.id,
+            title: o.course_title || "Training course",
+            description: o.course_title || "Training course",
+            quantity: 1,
+            unit_price: orderAmt,
+            category: "Education",
+            is_refundable: false,
+          },
+        ],
+      };
+    });
+
 
     // Registration date: profile creation, else first order date, else this enrollment
     let registeredSince: string | null = null;
