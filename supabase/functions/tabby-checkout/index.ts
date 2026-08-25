@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { TABBY_ORDER_STATUS, parseAmount, buildOrderHistory } from "./orderHistory.ts";
 
 const TABBY_API = "https://api.tabby.ai/api/v2/checkout";
 
@@ -10,15 +11,6 @@ const DEFAULT_BUSINESS_ADDRESS = {
   zip: "12211",
 };
 
-// Map internal payment statuses to Tabby-approved order history statuses
-const TABBY_ORDER_STATUS: Record<string, string> = {
-  paid: "complete",
-  pending: "processing",
-  failed: "canceled",
-  cancelled: "canceled",
-  refunded: "refunded",
-  unknown: "unknown",
-};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -134,13 +126,6 @@ Deno.serve(async (req) => {
       previousOrders = prev ?? [];
     }
 
-    const parseAmount = (v: unknown) => {
-      const raw = String(v ?? "")
-        .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-        .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-      const n = parseFloat(raw.replace(/[^\d.]/g, ""));
-      return isNaN(n) || n <= 0 ? null : n;
-    };
 
     // Fallback per-order amount: use the price of that order's course when
     // paid_amount is missing, instead of reusing the current order amount.
@@ -157,40 +142,16 @@ Deno.serve(async (req) => {
       }
     }
 
-    const orderAmount = (o: any) => {
-      const paid = parseAmount(o.paid_amount);
-      if (paid) return paid.toFixed(2);
-      const coursePrice = o.course_id ? priceByCourse.get(o.course_id) : undefined;
-      if (coursePrice) return coursePrice.toFixed(2);
-      return amount;
-    };
 
-    const orderHistory = previousOrders.map((o) => {
-      const orderAmt = orderAmount(o);
-      return {
-        purchased_at: new Date(o.created_at ?? Date.now()).toISOString(),
-        amount: orderAmt,
-        status: TABBY_ORDER_STATUS[String(o.payment_status ?? "unknown")] ?? "unknown",
-        payment_method: "card",
-        buyer: {
-          name: o.full_name_en || o.full_name_ar || buyerName,
-          email: o.email || buyerEmail,
-          phone: normalizePhone(o.phone) || buyerPhone,
-          ...(buyerDob ? { dob: buyerDob } : {}),
-        },
-        shipping_address: shippingAddress,
-        items: [
-          {
-            reference_id: o.course_id || o.id,
-            title: o.course_title || "Training course",
-            description: o.course_title || "Training course",
-            quantity: 1,
-            unit_price: orderAmt,
-            category: "Education",
-            is_refundable: false,
-          },
-        ],
-      };
+    const orderHistory = buildOrderHistory(previousOrders, {
+      priceByCourse,
+      currentAmount: amount,
+      shippingAddress,
+      buyerName,
+      buyerEmail,
+      buyerPhone,
+      buyerDob,
+      normalizePhone,
     });
 
 
