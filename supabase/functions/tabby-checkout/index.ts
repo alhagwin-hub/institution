@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { TABBY_ORDER_STATUS, parseAmount, buildOrderHistory } from "./orderHistory.ts";
+import { parseAmount, buildOrderHistory } from "./orderHistory.ts";
 
 const TABBY_API = "https://api.tabby.ai/api/v2/checkout";
 
