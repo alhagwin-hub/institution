@@ -1,39 +1,30 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, CreditCard, RefreshCw, Webhook } from "lucide-react";
+import { Loader2, CreditCard, RefreshCw, Webhook, Printer, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import {
+  STATUS_LABEL,
+  STATUS_COLOR,
+  fmtDate as fmt,
+  printPaymentsReport,
+  printPaymentReceipt,
+  type PaymentRow as Payment,
+} from "@/lib/paymentReport";
 
-type Payment = {
-  id: string;
-  full_name_ar: string | null;
-  course_title: string | null;
-  paid_amount: string | null;
-  payment_status: string | null;
-  webhook_received_at: string | null;
-  created_at: string | null;
-};
+const STATUSES = [
+  "all",
+  "paid",
+  "captured",
+  "authorized",
+  "pending",
+  "failed",
+  "rejected",
+  "cancelled",
+  "expired",
+  "refunded",
+] as const;
 
-const STATUS_LABEL: Record<string, string> = {
-  paid: "مدفوع",
-  failed: "فشل",
-  pending: "قيد الانتظار",
-};
-const STATUS_COLOR: Record<string, string> = {
-  paid: "bg-green-100 text-green-700",
-  failed: "bg-red-100 text-red-700",
-  pending: "bg-yellow-100 text-yellow-700",
-};
-
-const fmt = (d: string | null) => {
-  if (!d) return "—";
-  return new Date(d).toLocaleString("ar-SA", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-};
-
-const STATUSES = ["all", "paid", "pending", "failed"] as const;
 
 const AdminPayments = () => {
   const [filter, setFilter] = useState<(typeof STATUSES)[number]>("all");
