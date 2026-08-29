@@ -128,6 +128,7 @@ export const printPaymentsReport = (rows: PaymentRow[], filterLabel: string) => 
         <td>${esc(r.phone)}</td>
         <td>${esc(r.course_title)}</td>
         <td>${esc(r.paid_amount)}</td>
+        <td>${esc(paymentMethod(r))}</td>
         <td>${esc(STATUS_LABEL[r.payment_status || "pending"] || r.payment_status)}</td>
         <td>${esc(fmtDate(r.created_at))}</td>
       </tr>`
