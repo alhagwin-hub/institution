@@ -175,6 +175,7 @@ const AdminPayments = () => {
                 <th className="p-3 font-semibold">الحالة</th>
                 <th className="p-3 font-semibold">آخر تحديث</th>
                 <th className="p-3 font-semibold">تاريخ الطلب</th>
+                <th className="p-3 font-semibold">طباعة</th>
               </tr>
             </thead>
             <tbody>
