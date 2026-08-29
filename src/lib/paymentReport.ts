@@ -116,7 +116,7 @@ export const printPaymentsReport = (rows: PaymentRow[], filterLabel: string) => 
   <table>
     <thead><tr>
       <th>#</th><th>اسم الطالبة</th><th>رقم الهوية</th><th>الجوال</th>
-      <th>المقرر المدفوع</th><th>المبلغ</th><th>الحالة</th><th>تاريخ الطلب</th>
+      <th>المقرر المدفوع</th><th>المبلغ</th><th>طريقة الدفع</th><th>الحالة</th><th>تاريخ الطلب</th>
     </tr></thead>
     <tbody>
       ${rows
