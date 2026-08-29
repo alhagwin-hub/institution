@@ -203,7 +203,21 @@ const AdminPayments = () => {
                     <td className="p-3 text-xs text-muted-foreground whitespace-nowrap">
                       {fmt(p.created_at)}
                     </td>
+                    <td className="p-3">
+                      <button
+                        onClick={() => {
+                          if (!printPaymentReceipt(p))
+                            toast.error("الرجاء السماح بالنوافذ المنبثقة للطباعة");
+                        }}
+                        title="طباعة تقرير الطالبة"
+                        className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-border hover:bg-muted transition-colors"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        PDF
+                      </button>
+                    </td>
                   </tr>
+
                 );
               })}
             </tbody>
