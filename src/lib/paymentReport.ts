@@ -46,6 +46,14 @@ export const fmtDate = (d: string | null | undefined) =>
     ? new Date(d).toLocaleString("ar-SA", { dateStyle: "medium", timeStyle: "short" })
     : "—";
 
+/** يحدّد طريقة الدفع بناءً على وجود معرّف عملية تابي. */
+export const paymentMethod = (r: PaymentRow) =>
+  r.tabby_payment_id
+    ? "تابي — ادفع لاحقًا (Tabby — Pay Later)"
+    : r.payment_status && ["paid", "captured", "authorized"].includes(r.payment_status)
+      ? "تابي (Tabby)"
+      : "—";
+
 const esc = (v: unknown) =>
   String(v ?? "—").replace(/[&<>"]/g, (c) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string
@@ -108,7 +116,7 @@ export const printPaymentsReport = (rows: PaymentRow[], filterLabel: string) => 
   <table>
     <thead><tr>
       <th>#</th><th>اسم الطالبة</th><th>رقم الهوية</th><th>الجوال</th>
-      <th>المقرر المدفوع</th><th>المبلغ</th><th>الحالة</th><th>تاريخ الطلب</th>
+      <th>المقرر المدفوع</th><th>المبلغ</th><th>طريقة الدفع</th><th>الحالة</th><th>تاريخ الطلب</th>
     </tr></thead>
     <tbody>
       ${rows
@@ -120,6 +128,7 @@ export const printPaymentsReport = (rows: PaymentRow[], filterLabel: string) => 
         <td>${esc(r.phone)}</td>
         <td>${esc(r.course_title)}</td>
         <td>${esc(r.paid_amount)}</td>
+        <td>${esc(paymentMethod(r))}</td>
         <td>${esc(STATUS_LABEL[r.payment_status || "pending"] || r.payment_status)}</td>
         <td>${esc(fmtDate(r.created_at))}</td>
       </tr>`
@@ -143,6 +152,7 @@ export const printPaymentReceipt = (r: PaymentRow) => {
     <tr><td>الجوال</td><td>${esc(r.phone)}</td></tr>
     <tr><td>البريد الإلكتروني</td><td>${esc(r.email)}</td></tr>
     <tr><td>المؤهل العلمي</td><td>${esc(r.education_level)}</td></tr>
+    <tr><td>طريقة الدفع</td><td>${esc(paymentMethod(r))}</td></tr>
   </tbody></table>
   <h2>المقرر والدفع</h2>
   <table><thead><tr><th>المقرر المدفوع</th><th>المبلغ</th><th>الحالة</th><th>تاريخ الطلب</th><th>آخر تحديث</th></tr></thead>
