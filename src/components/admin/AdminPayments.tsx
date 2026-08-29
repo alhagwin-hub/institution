@@ -101,7 +101,21 @@ const AdminPayments = () => {
           <CreditCard className="w-5 h-5 text-primary" />
           حالة المدفوعات
         </h2>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            onClick={() => {
+              if (!filtered.length) return toast.error("لا توجد سجلات للطباعة");
+              const ok = printPaymentsReport(
+                filtered,
+                filter === "all" ? "كل الحالات" : STATUS_LABEL[filter] || filter
+              );
+              if (!ok) toast.error("الرجاء السماح بالنوافذ المنبثقة للطباعة");
+            }}
+            className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+          >
+            <FileText className="w-4 h-4" />
+            طباعة تقرير PDF
+          </button>
           <button
             onClick={registerWebhook}
             disabled={registering}
