@@ -1,39 +1,30 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, CreditCard, RefreshCw, Webhook } from "lucide-react";
+import { Loader2, CreditCard, RefreshCw, Webhook, Printer, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import {
+  STATUS_LABEL,
+  STATUS_COLOR,
+  fmtDate as fmt,
+  printPaymentsReport,
+  printPaymentReceipt,
+  type PaymentRow as Payment,
+} from "@/lib/paymentReport";
 
-type Payment = {
-  id: string;
-  full_name_ar: string | null;
-  course_title: string | null;
-  paid_amount: string | null;
-  payment_status: string | null;
-  webhook_received_at: string | null;
-  created_at: string | null;
-};
+const STATUSES = [
+  "all",
+  "paid",
+  "captured",
+  "authorized",
+  "pending",
+  "failed",
+  "rejected",
+  "cancelled",
+  "expired",
+  "refunded",
+] as const;
 
-const STATUS_LABEL: Record<string, string> = {
-  paid: "مدفوع",
-  failed: "فشل",
-  pending: "قيد الانتظار",
-};
-const STATUS_COLOR: Record<string, string> = {
-  paid: "bg-green-100 text-green-700",
-  failed: "bg-red-100 text-red-700",
-  pending: "bg-yellow-100 text-yellow-700",
-};
-
-const fmt = (d: string | null) => {
-  if (!d) return "—";
-  return new Date(d).toLocaleString("ar-SA", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-};
-
-const STATUSES = ["all", "paid", "pending", "failed"] as const;
 
 const AdminPayments = () => {
   const [filter, setFilter] = useState<(typeof STATUSES)[number]>("all");
@@ -84,7 +75,7 @@ const AdminPayments = () => {
       const { data, error } = await supabase
         .from("enrollment_forms")
         .select(
-          "id, full_name_ar, course_title, paid_amount, payment_status, webhook_received_at, created_at"
+          "id, full_name_ar, full_name_en, national_id, nationality, phone, email, education_level, course_title, paid_amount, payment_status, tabby_payment_id, webhook_received_at, created_at"
         )
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -110,7 +101,21 @@ const AdminPayments = () => {
           <CreditCard className="w-5 h-5 text-primary" />
           حالة المدفوعات
         </h2>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            onClick={() => {
+              if (!filtered.length) return toast.error("لا توجد سجلات للطباعة");
+              const ok = printPaymentsReport(
+                filtered,
+                filter === "all" ? "كل الحالات" : STATUS_LABEL[filter] || filter
+              );
+              if (!ok) toast.error("الرجاء السماح بالنوافذ المنبثقة للطباعة");
+            }}
+            className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+          >
+            <FileText className="w-4 h-4" />
+            طباعة تقرير PDF
+          </button>
           <button
             onClick={registerWebhook}
             disabled={registering}
@@ -170,6 +175,7 @@ const AdminPayments = () => {
                 <th className="p-3 font-semibold">الحالة</th>
                 <th className="p-3 font-semibold">آخر تحديث</th>
                 <th className="p-3 font-semibold">تاريخ الطلب</th>
+                <th className="p-3 font-semibold">طباعة</th>
               </tr>
             </thead>
             <tbody>
@@ -197,7 +203,21 @@ const AdminPayments = () => {
                     <td className="p-3 text-xs text-muted-foreground whitespace-nowrap">
                       {fmt(p.created_at)}
                     </td>
+                    <td className="p-3">
+                      <button
+                        onClick={() => {
+                          if (!printPaymentReceipt(p))
+                            toast.error("الرجاء السماح بالنوافذ المنبثقة للطباعة");
+                        }}
+                        title="طباعة تقرير الطالبة"
+                        className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-border hover:bg-muted transition-colors"
+                      >
+                        <Printer className="w-3.5 h-3.5" />
+                        PDF
+                      </button>
+                    </td>
                   </tr>
+
                 );
               })}
             </tbody>
