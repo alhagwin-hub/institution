@@ -75,7 +75,7 @@ const AdminPayments = () => {
       const { data, error } = await supabase
         .from("enrollment_forms")
         .select(
-          "id, full_name_ar, course_title, paid_amount, payment_status, webhook_received_at, created_at"
+          "id, full_name_ar, full_name_en, national_id, nationality, phone, email, education_level, course_title, paid_amount, payment_status, tabby_payment_id, webhook_received_at, created_at"
         )
         .order("created_at", { ascending: false });
       if (error) throw error;
