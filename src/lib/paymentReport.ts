@@ -152,6 +152,7 @@ export const printPaymentReceipt = (r: PaymentRow) => {
     <tr><td>الجوال</td><td>${esc(r.phone)}</td></tr>
     <tr><td>البريد الإلكتروني</td><td>${esc(r.email)}</td></tr>
     <tr><td>المؤهل العلمي</td><td>${esc(r.education_level)}</td></tr>
+    <tr><td>طريقة الدفع</td><td>${esc(paymentMethod(r))}</td></tr>
   </tbody></table>
   <h2>المقرر والدفع</h2>
   <table><thead><tr><th>المقرر المدفوع</th><th>المبلغ</th><th>الحالة</th><th>تاريخ الطلب</th><th>آخر تحديث</th></tr></thead>
