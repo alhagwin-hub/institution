@@ -98,16 +98,18 @@ const EnrollmentFormPage = () => {
     setForm((p) => ({ ...p, [k]: v }));
 
   const allFieldsFilled = Object.values(form).every((v) => v.trim() !== "");
-  const canSubmit = allFieldsFilled && agreed && !loading;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const openTerms = () => {
     if (!allFieldsFilled) {
       toast.error(t("enroll.err.fillAll"));
       return;
     }
-    if (!agreed) {
-      toast.error(t("enroll.err.mustAgree"));
+    setTermsOpen(true);
+  };
+
+  const submitForm = async () => {
+    if (!allFieldsFilled) {
+      toast.error(t("enroll.err.fillAll"));
       return;
     }
     if (!user) {
@@ -115,6 +117,7 @@ const EnrollmentFormPage = () => {
       navigate("/student/login");
       return;
     }
+    setTermsOpen(false);
     setLoading(true);
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
@@ -127,7 +130,7 @@ const EnrollmentFormPage = () => {
       ...form,
       date_of_birth: form.date_of_birth || null,
       program_start_date: form.program_start_date || null,
-      agreed,
+      agreed: true,
       user_id: user.id,
       course_id: course?.id ?? null,
       course_title: course?.title ?? null,
@@ -144,6 +147,7 @@ const EnrollmentFormPage = () => {
       }
       return;
     }
+    setAgreed(true);
     setEnrollmentId(data?.id ?? null);
     toast.success(t("enroll.success.saved"));
     setDone(true);
