@@ -51,6 +51,7 @@ const EnrollmentFormPage = () => {
       case "not_available":
         return t("enroll.tabby.rejection.not_available");
       case "order_amount_too_high":
+      case "not_enough_limit":
         return t("enroll.tabby.rejection.order_amount_too_high");
       case "order_amount_too_low":
         return t("enroll.tabby.rejection.order_amount_too_low");
