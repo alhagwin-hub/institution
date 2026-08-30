@@ -274,12 +274,13 @@ const EnrollmentFormPage = () => {
                   <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer flex-1">
                     <input
                       type="checkbox"
+                      required
                       checked={agreed}
                       onChange={(e) => setAgreed(e.target.checked)}
-                      className="mt-0.5"
+                      className="mt-0.5 accent-primary w-4 h-4"
                     />
                     <span>
-                      {t("enroll.agreeText")}
+                      {t("enroll.agreeText")} <span className="text-destructive">*</span>
                     </span>
                   </label>
                   <div className="shrink-0">
@@ -289,8 +290,8 @@ const EnrollmentFormPage = () => {
 
                 <button
                   type="submit"
-                  disabled={loading}
-                  className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 disabled:opacity-60 inline-flex items-center justify-center gap-2"
+                  disabled={!canSubmit}
+                  className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                 >
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                   {t("enroll.saveAndContinue")}
