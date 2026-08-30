@@ -160,12 +160,13 @@ export const EnrollmentTermsAgreementDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[88vh]" dir={dir}>
-        <DialogHeader>
+      <DialogContent className="max-w-2xl max-h-[88vh] overflow-hidden flex flex-col" dir={dir}>
+        <DialogHeader className="shrink-0">
           <DialogTitle className="text-right">{t("enroll.terms.title")}</DialogTitle>
         </DialogHeader>
-        <ScrollArea
-          className="h-[58vh] pl-3"
+        <div
+          className="h-[58vh] overflow-y-auto pl-3 -ml-1"
+          dir={dir}
           onScroll={(e) => {
             const el = e.currentTarget as HTMLElement;
             if (el.scrollHeight - el.scrollTop - el.clientHeight < 60) {
@@ -174,9 +175,9 @@ export const EnrollmentTermsAgreementDialog = ({
           }}
         >
           <TermsBody />
-        </ScrollArea>
+        </div>
 
-        <div className="border-t border-border pt-4 mt-2 space-y-3">
+        <div className="border-t border-border pt-4 mt-2 space-y-3 shrink-0">
           <label className="flex items-start gap-2 text-xs text-card-foreground cursor-pointer">
             <input
               type="checkbox"
