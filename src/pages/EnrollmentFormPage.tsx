@@ -39,6 +39,7 @@ const EnrollmentFormPage = () => {
 
   const [form, setForm] = useState(initial);
   const [agreed, setAgreed] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [enrollmentId, setEnrollmentId] = useState<string | null>(null);
