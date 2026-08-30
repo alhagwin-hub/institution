@@ -96,8 +96,15 @@ const EnrollmentFormPage = () => {
   const update = (k: keyof typeof initial, v: string) =>
     setForm((p) => ({ ...p, [k]: v }));
 
+  const allFieldsFilled = Object.values(form).every((v) => v.trim() !== "");
+  const canSubmit = allFieldsFilled && agreed && !loading;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!allFieldsFilled) {
+      toast.error(t("enroll.err.fillAll"));
+      return;
+    }
     if (!agreed) {
       toast.error(t("enroll.err.mustAgree"));
       return;
@@ -250,7 +257,7 @@ const EnrollmentFormPage = () => {
                   {fields.map((f) => (
                     <div key={f.k} className={f.k === "full_name_ar" || f.k === "full_name_en" ? "md:col-span-2" : ""}>
                       <label className="block text-xs font-semibold text-card-foreground mb-1.5">
-                        {f.label}
+                        {f.label} <span className="text-destructive">*</span>
                       </label>
                       <input
                         required
