@@ -275,27 +275,10 @@ const EnrollmentFormPage = () => {
                   ))}
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-2">
-                  <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer flex-1">
-                    <input
-                      type="checkbox"
-                      required
-                      checked={agreed}
-                      onChange={(e) => setAgreed(e.target.checked)}
-                      className="mt-0.5 accent-primary w-4 h-4"
-                    />
-                    <span>
-                      {t("enroll.agreeText")} <span className="text-destructive">*</span>
-                    </span>
-                  </label>
-                  <div className="shrink-0">
-                    <EnrollmentTermsDialog />
-                  </div>
-                </div>
-
                 <button
-                  type="submit"
-                  disabled={!canSubmit}
+                  type="button"
+                  onClick={openTerms}
+                  disabled={!allFieldsFilled || loading}
                   className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                 >
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -307,6 +290,12 @@ const EnrollmentFormPage = () => {
         </section>
         <Footer />
       </div>
+      <EnrollmentTermsAgreementDialog
+        open={termsOpen}
+        onOpenChange={setTermsOpen}
+        onAgree={submitForm}
+        loading={loading}
+      />
     </PageTransition>
   );
 };
