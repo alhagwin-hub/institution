@@ -10,7 +10,7 @@ import PageTransition from "@/components/PageTransition";
 import { supabase } from "@/integrations/supabase/client";
 import { useCourses } from "@/hooks/useCoursesData";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
-import EnrollmentTermsDialog from "@/components/EnrollmentTermsDialog";
+import { EnrollmentTermsAgreementDialog } from "@/components/EnrollmentTermsDialog";
 import TabbyPayButton from "@/components/TabbyPayButton";
 import TabbySnippet from "@/components/TabbySnippet";
 import { useLanguage } from "@/contexts/LanguageContext";
