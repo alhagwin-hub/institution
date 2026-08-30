@@ -257,7 +257,7 @@ const EnrollmentFormPage = () => {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={(e) => { e.preventDefault(); openTerms(); }} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {fields.map((f) => (
                     <div key={f.k} className={f.k === "full_name_ar" || f.k === "full_name_en" ? "md:col-span-2" : ""}>
@@ -276,9 +276,8 @@ const EnrollmentFormPage = () => {
                 </div>
 
                 <button
-                  type="button"
-                  onClick={openTerms}
-                  disabled={!allFieldsFilled || loading}
+                  type="submit"
+                  disabled={loading}
                   className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                 >
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
