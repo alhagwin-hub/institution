@@ -10,7 +10,7 @@ import PageTransition from "@/components/PageTransition";
 import { supabase } from "@/integrations/supabase/client";
 import { useCourses } from "@/hooks/useCoursesData";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
-import EnrollmentTermsDialog from "@/components/EnrollmentTermsDialog";
+import { EnrollmentTermsAgreementDialog } from "@/components/EnrollmentTermsDialog";
 import TabbyPayButton from "@/components/TabbyPayButton";
 import TabbySnippet from "@/components/TabbySnippet";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -39,6 +39,7 @@ const EnrollmentFormPage = () => {
 
   const [form, setForm] = useState(initial);
   const [agreed, setAgreed] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [enrollmentId, setEnrollmentId] = useState<string | null>(null);
@@ -97,16 +98,18 @@ const EnrollmentFormPage = () => {
     setForm((p) => ({ ...p, [k]: v }));
 
   const allFieldsFilled = Object.values(form).every((v) => v.trim() !== "");
-  const canSubmit = allFieldsFilled && agreed && !loading;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const openTerms = () => {
     if (!allFieldsFilled) {
       toast.error(t("enroll.err.fillAll"));
       return;
     }
-    if (!agreed) {
-      toast.error(t("enroll.err.mustAgree"));
+    setTermsOpen(true);
+  };
+
+  const submitForm = async () => {
+    if (!allFieldsFilled) {
+      toast.error(t("enroll.err.fillAll"));
       return;
     }
     if (!user) {
@@ -114,6 +117,7 @@ const EnrollmentFormPage = () => {
       navigate("/student/login");
       return;
     }
+    setTermsOpen(false);
     setLoading(true);
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) {
@@ -126,7 +130,7 @@ const EnrollmentFormPage = () => {
       ...form,
       date_of_birth: form.date_of_birth || null,
       program_start_date: form.program_start_date || null,
-      agreed,
+      agreed: true,
       user_id: user.id,
       course_id: course?.id ?? null,
       course_title: course?.title ?? null,
@@ -143,6 +147,7 @@ const EnrollmentFormPage = () => {
       }
       return;
     }
+    setAgreed(true);
     setEnrollmentId(data?.id ?? null);
     toast.success(t("enroll.success.saved"));
     setDone(true);
@@ -252,7 +257,7 @@ const EnrollmentFormPage = () => {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={(e) => { e.preventDefault(); openTerms(); }} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {fields.map((f) => (
                     <div key={f.k} className={f.k === "full_name_ar" || f.k === "full_name_en" ? "md:col-span-2" : ""}>
@@ -270,27 +275,9 @@ const EnrollmentFormPage = () => {
                   ))}
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-2">
-                  <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer flex-1">
-                    <input
-                      type="checkbox"
-                      required
-                      checked={agreed}
-                      onChange={(e) => setAgreed(e.target.checked)}
-                      className="mt-0.5 accent-primary w-4 h-4"
-                    />
-                    <span>
-                      {t("enroll.agreeText")} <span className="text-destructive">*</span>
-                    </span>
-                  </label>
-                  <div className="shrink-0">
-                    <EnrollmentTermsDialog />
-                  </div>
-                </div>
-
                 <button
                   type="submit"
-                  disabled={!canSubmit}
+                  disabled={loading}
                   className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
                 >
                   {loading && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -302,6 +289,12 @@ const EnrollmentFormPage = () => {
         </section>
         <Footer />
       </div>
+      <EnrollmentTermsAgreementDialog
+        open={termsOpen}
+        onOpenChange={setTermsOpen}
+        onAgree={submitForm}
+        loading={loading}
+      />
     </PageTransition>
   );
 };
