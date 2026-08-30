@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -137,8 +138,8 @@ type ControlledProps = {
 
 /**
  * Controlled terms dialog: shown when the user clicks "Save and continue to payment".
- * The user must read the terms, scroll through them, then tick the checkbox at the
- * bottom to enable the "Agree and continue to payment" button.
+ * The user must scroll through the terms, then tick the checkbox at the bottom to
+ * enable the "Save and continue to payment" button.
  */
 export const EnrollmentTermsAgreementDialog = ({
   open,
@@ -150,7 +151,6 @@ export const EnrollmentTermsAgreementDialog = ({
   const [agreed, setAgreed] = useState(false);
   const [reachedBottom, setReachedBottom] = useState(false);
 
-  // reset internal state whenever the dialog opens/closes
   useEffect(() => {
     if (open) {
       setAgreed(false);
@@ -167,8 +167,7 @@ export const EnrollmentTermsAgreementDialog = ({
         <ScrollArea
           className="h-[58vh] pl-3"
           onScroll={(e) => {
-            const el = e.currentTarget;
-            // allow agreement only after the user has scrolled near the bottom
+            const el = e.currentTarget as HTMLElement;
             if (el.scrollHeight - el.scrollTop - el.clientHeight < 60) {
               setReachedBottom(true);
             }
@@ -209,8 +208,6 @@ export const EnrollmentTermsAgreementDialog = ({
     </Dialog>
   );
 };
-
-import { useEffect, useState } from "react";
 
 /** Simple review-only trigger button (kept for any standalone usage). */
 const EnrollmentTermsDialog = () => {
