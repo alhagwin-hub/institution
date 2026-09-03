@@ -1,13 +1,30 @@
 import { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Save } from "lucide-react";
+import { Loader2, Save, Upload, Building2, CalendarDays, BookOpen, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import AdminSchedule from "@/components/admin/AdminSchedule";
+import AdminCourses from "@/components/admin/AdminCourses";
+import { INSTITUTE_DEFAULTS } from "@/hooks/useInstituteInfo";
+import logoFallback from "@/assets/logo.png";
 
-const AdminSettings = () => {
+const FIELDS: { key: string; label: string; dir?: "ltr" | "rtl"; placeholder?: string }[] = [
+  { key: "site_name", label: "اسم المعهد" },
+  { key: "site_tagline", label: "الشعار / العنوان الفرعي" },
+  { key: "institute_address", label: "العنوان" },
+  { key: "institute_phone", label: "رقم الهاتف", dir: "ltr", placeholder: "+966559469814" },
+  { key: "institute_whatsapp", label: "رقم واتساب (بدون +)", dir: "ltr", placeholder: "966559469814" },
+  { key: "institute_email", label: "البريد الإلكتروني", dir: "ltr" },
+  { key: "institute_hours", label: "أوقات العمل" },
+  { key: "institute_twitter", label: "رابط تويتر (X)", dir: "ltr" },
+  { key: "institute_instagram", label: "رابط إنستغرام", dir: "ltr" },
+];
+
+const InstituteInfoForm = () => {
   const qc = useQueryClient();
-  const [siteName, setSiteName] = useState("");
-  const [siteTagline, setSiteTagline] = useState("");
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [uploading, setUploading] = useState(false);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-settings"],
@@ -24,28 +41,50 @@ const AdminSettings = () => {
 
   useEffect(() => {
     if (data) {
-      setSiteName(data.site_name || "");
-      setSiteTagline(data.site_tagline || "");
+      const next: Record<string, string> = {};
+      FIELDS.forEach((f) => {
+        next[f.key] = data[f.key] ?? (INSTITUTE_DEFAULTS as Record<string, string>)[f.key] ?? "";
+      });
+      next.institute_logo_url = data.institute_logo_url || "";
+      setValues(next);
     }
   }, [data]);
 
+  const set = (k: string, v: string) => setValues((p) => ({ ...p, [k]: v }));
+
+  const handleLogoUpload = async (file: File) => {
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop();
+      const path = `logo-${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error } = await supabase.storage
+        .from("course-images")
+        .upload(path, file, { cacheControl: "3600", upsert: false });
+      if (error) throw error;
+      const { data } = supabase.storage.from("course-images").getPublicUrl(path);
+      set("institute_logo_url", data.publicUrl);
+      toast.success("تم رفع الشعار");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const saveMut = useMutation({
     mutationFn: async () => {
-      const updates = [
-        { key: "site_name", value: siteName },
-        { key: "site_tagline", value: siteTagline },
-      ];
-      for (const u of updates) {
+      const keys = [...FIELDS.map((f) => f.key), "institute_logo_url"];
+      for (const key of keys) {
         const { error } = await supabase
           .from("site_settings")
-          .upsert(u, { onConflict: "key" });
+          .upsert({ key, value: values[key] ?? "" }, { onConflict: "key" });
         if (error) throw error;
       }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["admin-settings"] });
       qc.invalidateQueries({ queryKey: ["site_settings"] });
-      toast.success("تم حفظ الإعدادات");
+      toast.success("تم حفظ إعدادات المعهد");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -58,41 +97,106 @@ const AdminSettings = () => {
     );
 
   return (
-    <div className="max-w-xl">
-      <h2 className="font-bold text-lg mb-5">إعدادات الموقع</h2>
-      <div className="bg-card rounded-2xl border border-border p-6 space-y-4">
+    <div className="max-w-2xl">
+      <div className="bg-card rounded-2xl border border-border p-6 space-y-5">
         <div>
-          <label className="text-xs font-semibold text-muted-foreground block mb-1.5">
-            اسم الموقع / المعهد
-          </label>
-          <input
-            value={siteName}
-            onChange={(e) => setSiteName(e.target.value)}
-            className="input-base"
-          />
+          <label className="text-xs font-semibold text-muted-foreground block mb-2">شعار المعهد</label>
+          <div className="flex gap-3 items-start">
+            <div className="w-28 h-28 rounded-xl overflow-hidden bg-muted ring-1 ring-border shrink-0 flex items-center justify-center">
+              {values.institute_logo_url || logoFallback ? (
+                <img
+                  src={values.institute_logo_url || logoFallback}
+                  alt="شعار المعهد"
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <ImageIcon className="w-6 h-6 text-muted-foreground" />
+              )}
+            </div>
+            <div className="flex-1 space-y-2">
+              <input
+                value={values.institute_logo_url || ""}
+                onChange={(e) => set("institute_logo_url", e.target.value)}
+                placeholder="رابط الشعار..."
+                className="input-base text-xs"
+                dir="ltr"
+              />
+              <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer px-3 py-2 rounded-lg border border-border hover:bg-muted transition-colors">
+                {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+                رفع شعار جديد
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  disabled={uploading}
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleLogoUpload(f);
+                  }}
+                />
+              </label>
+            </div>
+          </div>
         </div>
-        <div>
-          <label className="text-xs font-semibold text-muted-foreground block mb-1.5">
-            الشعار / العنوان الفرعي
-          </label>
-          <input
-            value={siteTagline}
-            onChange={(e) => setSiteTagline(e.target.value)}
-            className="input-base"
-          />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {FIELDS.map((f) => (
+            <div key={f.key}>
+              <label className="text-xs font-semibold text-muted-foreground block mb-1.5">{f.label}</label>
+              <input
+                value={values[f.key] ?? ""}
+                onChange={(e) => set(f.key, e.target.value)}
+                placeholder={f.placeholder}
+                dir={f.dir}
+                className="input-base"
+              />
+            </div>
+          ))}
         </div>
+
         <button
           onClick={() => saveMut.mutate()}
           disabled={saveMut.isPending}
           className="inline-flex items-center gap-2 gradient-primary text-white font-bold px-5 py-2.5 rounded-xl text-sm disabled:opacity-50"
         >
-          <Save className="w-4 h-4" />
+          {saveMut.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           حفظ التغييرات
         </button>
       </div>
-
     </div>
   );
 };
+
+const AdminSettings = () => (
+  <div>
+    <h2 className="font-bold text-lg mb-5">إعدادات المعهد</h2>
+    <Tabs defaultValue="info" className="w-full">
+      <TabsList className="mb-6 flex flex-wrap w-full h-auto gap-1 max-w-2xl">
+        <TabsTrigger value="info" className="gap-2 flex-1 min-w-[130px]">
+          <Building2 className="w-4 h-4" />
+          <span>بيانات المعهد</span>
+        </TabsTrigger>
+        <TabsTrigger value="calendar" className="gap-2 flex-1 min-w-[130px]">
+          <CalendarDays className="w-4 h-4" />
+          <span>تقويم الدورات</span>
+        </TabsTrigger>
+        <TabsTrigger value="curricula" className="gap-2 flex-1 min-w-[130px]">
+          <BookOpen className="w-4 h-4" />
+          <span>المناهج والدورات</span>
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="info">
+        <InstituteInfoForm />
+      </TabsContent>
+      <TabsContent value="calendar">
+        <AdminSchedule />
+      </TabsContent>
+      <TabsContent value="curricula">
+        <AdminCourses />
+      </TabsContent>
+    </Tabs>
+  </div>
+);
 
 export default AdminSettings;
