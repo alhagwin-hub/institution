@@ -12,6 +12,7 @@ import {
   Info,
   Sparkles,
   Briefcase,
+  Bot,
 } from "lucide-react";
 import logo from "@/assets/logo.png";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
