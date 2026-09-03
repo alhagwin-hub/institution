@@ -1,11 +1,13 @@
 import { motion } from "framer-motion";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useInstituteInfo } from "@/hooks/useInstituteInfo";
 
 const WhatsAppButton = () => {
   const { t } = useLanguage();
+  const info = useInstituteInfo();
   return (
   <motion.a
-    href={`https://wa.me/966559469814?text=${encodeURIComponent(t("common.whatsapp.text"))}`}
+    href={`https://wa.me/${info.institute_whatsapp}?text=${encodeURIComponent(t("common.whatsapp.text"))}`}
     target="_blank"
     rel="noopener noreferrer"
     className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#25D366] rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow"
