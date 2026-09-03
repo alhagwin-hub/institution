@@ -14,6 +14,7 @@ import AboutPage from "./pages/AboutPage.tsx";
 import ContactPage from "./pages/ContactPage.tsx";
 import CourseDetailPage from "./pages/CourseDetailPage.tsx";
 import EnrollmentFormPage from "./pages/EnrollmentFormPage.tsx";
+import AssistantPage from "./pages/AssistantPage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import AdminLogin from "./pages/AdminLogin.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
@@ -43,6 +44,7 @@ const AnimatedRoutes = () => {
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/assistant" element={<AssistantPage />} />
         <Route path="/admin-login" element={<AdminLogin />} />
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/student/login" element={<StudentLogin />} />
