@@ -60,7 +60,7 @@ const ContactPage = () => {
               </div>
               <h3 className="text-lg font-bold text-foreground mb-2">{t("contact.whatsapp.title")}</h3>
               <p className="text-muted-foreground mb-6 text-sm">{t("contact.whatsapp.subtitle")}</p>
-              <a href={`https://wa.me/966559469814?text=${encodeURIComponent(t("contact.whatsapp.message"))}`} target="_blank" rel="noopener noreferrer"
+              <a href={`https://wa.me/${info.institute_whatsapp}?text=${encodeURIComponent(t("contact.whatsapp.message"))}`} target="_blank" rel="noopener noreferrer"
                 className="gradient-primary text-white px-7 py-3 rounded-xl font-semibold text-sm hover:opacity-90 transition-opacity shadow-sm">
                 {t("contact.whatsapp.button")}
               </a>
