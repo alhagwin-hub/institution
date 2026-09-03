@@ -335,6 +335,9 @@ const Navbar = () => {
               <MobileLink to="/contact" onClose={() => setMobileOpen(false)}>
                 {t("contact")}
               </MobileLink>
+              <MobileLink to="/assistant" onClose={() => setMobileOpen(false)}>
+                {t("assistant.nav")}
+              </MobileLink>
 
               <div className="h-px bg-border my-1" />
 
