@@ -6,15 +6,17 @@ import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import ShaderHero from "@/components/ui/animated-shader-hero";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useInstituteInfo } from "@/hooks/useInstituteInfo";
 
 const ContactPage = () => {
   const { t } = useLanguage();
+  const info = useInstituteInfo();
 
   const contactItems = [
-    { icon: Phone, title: t("contact.phone.title"), content: <a href="tel:+966559469814" className="text-muted-foreground hover:text-primary transition-colors" dir="ltr">+966 55 946 9814</a> },
-    { icon: Mail, title: t("contact.email.title"), content: <a href="mailto:info@bbf-institute.com" className="text-muted-foreground hover:text-primary transition-colors">info@bbf-institute.com</a> },
-    { icon: MapPin, title: t("contact.location.title"), content: <p className="text-muted-foreground">{t("contact.location.content")}</p> },
-    { icon: Clock, title: t("contact.hours.title"), content: <p className="text-muted-foreground">{t("contact.hours.content")}</p> },
+    { icon: Phone, title: t("contact.phone.title"), content: <a href={`tel:${info.institute_phone}`} className="text-muted-foreground hover:text-primary transition-colors" dir="ltr">{info.institute_phone}</a> },
+    { icon: Mail, title: t("contact.email.title"), content: <a href={`mailto:${info.institute_email}`} className="text-muted-foreground hover:text-primary transition-colors">{info.institute_email}</a> },
+    { icon: MapPin, title: t("contact.location.title"), content: <p className="text-muted-foreground">{info.institute_address || t("contact.location.content")}</p> },
+    { icon: Clock, title: t("contact.hours.title"), content: <p className="text-muted-foreground">{info.institute_hours || t("contact.hours.content")}</p> },
   ];
 
   return (
