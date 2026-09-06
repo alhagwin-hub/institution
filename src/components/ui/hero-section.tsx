@@ -137,7 +137,7 @@ export const FinancialHero = ({
             >
               <img
                 src={imageUrl1}
-                alt=""
+                alt="قاعة تدريب في معهد بناء المستقبل المشرق العالي للتدريب"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-tr from-primary/30 via-transparent to-transparent" />
@@ -152,7 +152,7 @@ export const FinancialHero = ({
             >
               <img
                 src={imageUrl2}
-                alt=""
+                alt="متدربون خلال دورة معتمدة في معهد بناء المستقبل المشرق"
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-bl from-primary/20 via-transparent to-transparent" />

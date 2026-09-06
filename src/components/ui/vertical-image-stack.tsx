@@ -4,11 +4,11 @@ import { motion, type PanInfo } from "framer-motion";
 export type StackImage = { id: string | number; src: string; alt: string };
 
 const defaultImages: StackImage[] = [
-  { id: 1, src: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80", alt: "تدريب" },
-  { id: 2, src: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80", alt: "محاضرة" },
-  { id: 3, src: "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&w=900&q=80", alt: "تخرج" },
-  { id: 4, src: "https://images.unsplash.com/photo-1531545514256-b1400bc00f31?auto=format&fit=crop&w=900&q=80", alt: "ورشة" },
-  { id: 5, src: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=80", alt: "تعاون" },
+  { id: 1, src: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=80", alt: "متدربون في دورة تدريبية جماعية بمعهد بناء المستقبل المشرق" },
+  { id: 2, src: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=900&q=80", alt: "محاضرة تعليمية داخل قاعة المعهد" },
+  { id: 3, src: "https://images.unsplash.com/photo-1546410531-bb4caa6b424d?auto=format&fit=crop&w=900&q=80", alt: "خريجو دورات المعهد يحتفلون بشهاداتهم المعتمدة" },
+  { id: 4, src: "https://images.unsplash.com/photo-1531545514256-b1400bc00f31?auto=format&fit=crop&w=900&q=80", alt: "ورشة عمل تطبيقية ضمن مناهج المعهد التدريبية" },
+  { id: 5, src: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=80", alt: "تعاون بين المتدربين في مشروع تدريبي بالمعهد" },
 ];
 
 export function VerticalImageStack({ images = defaultImages }: { images?: StackImage[] }) {

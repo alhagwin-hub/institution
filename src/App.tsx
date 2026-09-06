@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import PaymentResultPage from "./pages/PaymentResultPage";
@@ -30,8 +31,19 @@ import Terms from "./pages/Terms.tsx";
 import WhatsAppButton from "./components/WhatsAppButton.tsx";
 import InstallAppBanner from "./components/InstallAppBanner.tsx";
 import GeometricBackground from "./components/ui/geometric-background.tsx";
+import Seo from "./components/Seo.tsx";
 
 const queryClient = new QueryClient();
+
+const BRAND = "معهد بناء المستقبل المشرق";
+
+// Wraps routes that don't define their own <Seo> so every route has a unique title/description/og:*.
+const withSeo = (element: ReactNode, title: string, description: string, path: string) => (
+  <>
+    <Seo title={`${title} | ${BRAND}`} description={description} path={path} />
+    {element}
+  </>
+);
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -40,24 +52,24 @@ const AnimatedRoutes = () => {
         <Route path="/" element={<Index />} />
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/courses/:id" element={<CourseDetailPage />} />
-        <Route path="/courses/:id/enroll" element={<EnrollmentFormPage />} />
+        <Route path="/courses/:id/enroll" element={withSeo(<EnrollmentFormPage />, "استمارة التسجيل في دورة", "سجّل بياناتك في استمارة الالتحاق بالدورة قبل إتمام الدفع الإلكتروني في معهد بناء المستقبل المشرق.", "/courses")} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/assistant" element={<AssistantPage />} />
-        <Route path="/admin-login" element={<AdminLogin />} />
-        <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/student/login" element={<StudentLogin />} />
-        <Route path="/student/register" element={<StudentRegister />} />
-        <Route path="/student/dashboard" element={<StudentDashboard />} />
-        <Route path="/student/thanks" element={<StudentThanks />} />
-        <Route path="/student/testimonial" element={<AddTestimonial />} />
-        <Route path="/student/forgot-password" element={<StudentForgotPassword />} />
-        <Route path="/student/reset-password" element={<StudentResetPassword />} />
-        <Route path="/payment/result" element={<PaymentResultPage />} />
-        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="*" element={<NotFound />} />
+        <Route path="/admin-login" element={withSeo(<AdminLogin />, "دخول لوحة الإدارة", "تسجيل دخول إدارة معهد بناء المستقبل المشرق العالي للتدريب.", "/admin-login")} />
+        <Route path="/admin" element={withSeo(<AdminDashboard />, "لوحة تحكم الإدارة", "لوحة إدارة الدورات والطلبات والمدفوعات في معهد بناء المستقبل المشرق.", "/admin")} />
+        <Route path="/student/login" element={withSeo(<StudentLogin />, "تسجيل دخول الطالب", "سجّل دخولك لحسابك في معهد بناء المستقبل المشرق لمتابعة دوراتك المدفوعة.", "/student/login")} />
+        <Route path="/student/register" element={withSeo(<StudentRegister />, "إنشاء حساب طالب", "أنشئ حسابك في معهد بناء المستقبل المشرق للتسجيل في الدورات التدريبية المعتمدة.", "/student/register")} />
+        <Route path="/student/dashboard" element={withSeo(<StudentDashboard />, "لوحة الطالب", "تابع دوراتك المدفوعة وبياناتك في معهد بناء المستقبل المشرق.", "/student/dashboard")} />
+        <Route path="/student/thanks" element={withSeo(<StudentThanks />, "شكرًا لتسجيلك", "تم استلام طلبك بنجاح في معهد بناء المستقبل المشرق.", "/student/thanks")} />
+        <Route path="/student/testimonial" element={withSeo(<AddTestimonial />, "شاركنا رأيك", "شارك تجربتك ورأيك في دورات معهد بناء المستقبل المشرق.", "/student/testimonial")} />
+        <Route path="/student/forgot-password" element={withSeo(<StudentForgotPassword />, "استعادة كلمة المرور", "استعد كلمة مرور حسابك في معهد بناء المستقبل المشرق.", "/student/forgot-password")} />
+        <Route path="/student/reset-password" element={withSeo(<StudentResetPassword />, "إعادة تعيين كلمة المرور", "عيّن كلمة مرور جديدة لحسابك في معهد بناء المستقبل المشرق.", "/student/reset-password")} />
+        <Route path="/payment/result" element={withSeo(<PaymentResultPage />, "نتيجة عملية الدفع", "تحقق من نتيجة عملية الدفع لدورتك في معهد بناء المستقبل المشرق.", "/payment/result")} />
+        <Route path="/privacy-policy" element={withSeo(<PrivacyPolicy />, "سياسة الخصوصية", "سياسة الخصوصية وحماية بيانات المتدربين في معهد بناء المستقبل المشرق العالي للتدريب.", "/privacy-policy")} />
+        <Route path="/terms" element={withSeo(<Terms />, "الشروط والأحكام", "الشروط والأحكام المنظمة للتسجيل والدفع في دورات معهد بناء المستقبل المشرق.", "/terms")} />
+        <Route path="*" element={withSeo(<NotFound />, "الصفحة غير موجودة", "الصفحة المطلوبة غير متوفرة في موقع معهد بناء المستقبل المشرق.", "/404")} />
     </Routes>
   );
 };
