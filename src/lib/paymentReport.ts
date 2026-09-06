@@ -59,9 +59,9 @@ const esc = (v: unknown) =>
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string
   );
 
-const logoUrl = () => new URL(logo, window.location.origin).href;
+const defaultLogoUrl = () => new URL(logo, window.location.origin).href;
 
-const shell = (title: string, body: string) => `<!doctype html>
+const shell = (title: string, body: string, logoSrc = defaultLogoUrl()) => `<!doctype html>
 <html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>
   @page { size: A4; margin: 14mm; }
@@ -83,7 +83,7 @@ const shell = (title: string, body: string) => `<!doctype html>
 </style></head>
 <body>
 <header>
-  <img src="${logoUrl()}" alt="شعار المعهد" />
+  <img src="${logoSrc}" alt="شعار المعهد" />
   <div>
     <div class="inst">معهد بناء المستقبل المشرق العالي للتدريب</div>
     <div class="sub">Bright Future Building Higher Training Institute</div>
@@ -104,7 +104,7 @@ const openPrint = (html: string) => {
   return true;
 };
 
-export const printPaymentsReport = (rows: PaymentRow[], filterLabel: string) => {
+export const printPaymentsReport = (rows: PaymentRow[], filterLabel: string, logoSrc?: string) => {
   const total = rows.reduce((s, r) => {
     const n = parseFloat(String(r.paid_amount || "").replace(/[^\d.]/g, ""));
     return s + (isNaN(n) ? 0 : n);
@@ -136,10 +136,10 @@ export const printPaymentsReport = (rows: PaymentRow[], filterLabel: string) => 
         .join("")}
     </tbody>
   </table>`;
-  return openPrint(shell("تقرير حالات الدفع", body));
+  return openPrint(shell("تقرير حالات الدفع", body, logoSrc));
 };
 
-export const printPaymentReceipt = (r: PaymentRow) => {
+export const printPaymentReceipt = (r: PaymentRow, logoSrc?: string) => {
   const body = `
   <h1>تقرير عملية دفع</h1>
   <div class="meta">رقم السجل: ${esc(r.id)}</div>
@@ -164,5 +164,5 @@ export const printPaymentReceipt = (r: PaymentRow) => {
     <td>${esc(fmtDate(r.webhook_received_at))}</td>
   </tr></tbody></table>
   ${r.tabby_payment_id ? `<div class="meta" style="margin-top:10px">معرّف عملية تابي: ${esc(r.tabby_payment_id)}</div>` : ""}`;
-  return openPrint(shell("تقرير عملية دفع", body));
+  return openPrint(shell("تقرير عملية دفع", body, logoSrc));
 };

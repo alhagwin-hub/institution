@@ -14,7 +14,7 @@ import {
   Briefcase,
   Bot,
 } from "lucide-react";
-import logo from "@/assets/logo.png";
+import { useInstituteInfo } from "@/hooks/useInstituteInfo";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import { useCategories } from "@/hooks/useCoursesData";
 import {
@@ -42,6 +42,7 @@ const Navbar = () => {
   const { user } = useStudentAuth();
   const { data: categories = [] } = useCategories();
   const { t, dir } = useLanguage();
+  const info = useInstituteInfo();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -67,7 +68,7 @@ const Navbar = () => {
         <Link to="/" className="flex items-center gap-2 group shrink-0">
           <div className="bg-white/95 rounded-2xl overflow-hidden inline-block shadow-sm">
             <img
-              src={logo}
+              src={info.logo}
               alt="معهد بناء المستقبل المشرق"
               className="h-12 w-12 object-cover block group-hover:scale-105 transition-transform"
             />
