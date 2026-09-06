@@ -1,0 +1,20 @@
+# معهد بناء المستقبل المشرق العالي للتدريب | Bright Future Building Institute
+
+> معهد تدريبي معتمد من المؤسسة العامة للتدريب التقني والمهني في المملكة العربية السعودية، يقدم دورات إدارية وحاسب آلي ولغة إنجليزية وشهادات احترافية ودبلومات مع إمكانية الدفع الإلكتروني والتقسيط.
+
+An accredited Saudi training institute offering administrative, IT, English language,
+professional certification and diploma programs, with online registration and payment.
+
+## Pages
+
+- [الرئيسية / Home](/): نبذة عن المعهد وأبرز الدورات والخدمات.
+- [الدورات / Courses](/courses): قائمة الدورات التدريبية وتصنيفاتها وأسعارها.
+- [الخدمات / Services](/services): خدمات التدريب والاستشارات التي يقدمها المعهد.
+- [من نحن / About](/about): رؤية المعهد ورسالته واعتماداته.
+- [تواصل معنا / Contact](/contact): العنوان وأرقام التواصل وساعات العمل.
+- [المساعد الرقمي / Digital Assistant](/assistant): مساعد يجيب عن أسئلة الدورات والمناهج والتسجيل.
+
+## Optional
+
+- [سياسة الخصوصية / Privacy Policy](/privacy-policy): كيفية التعامل مع بيانات المستخدمين.
+- [الشروط والأحكام / Terms](/terms): شروط التسجيل والدفع والاسترجاع.

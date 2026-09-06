@@ -1,3 +1,4 @@
+import Seo from "@/components/Seo";
 import { GraduationCap, Languages, Baby, Monitor, Award, Briefcase, MessageSquare, ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -22,6 +23,11 @@ const ServicesPage = () => {
 
   return (
     <PageTransition>
+      <Seo
+        title={"خدمات التدريب والاستشارات | معهد بناء المستقبل المشرق"}
+        description={"خدمات المعهد التدريبية: برامج تدريب للأفراد والمنشآت، استشارات تطوير، شهادات معتمدة وحقائب تدريبية احترافية."}
+        path="/services"
+      />
       <div className="min-h-screen flex flex-col">
         <TopBar />
         <Navbar />

@@ -1,3 +1,4 @@
+import Seo from "@/components/Seo";
 import { Phone, Mail, MapPin, Clock } from "lucide-react";
 import { motion } from "framer-motion";
 import TopBar from "@/components/TopBar";
@@ -21,6 +22,12 @@ const ContactPage = () => {
 
   return (
     <PageTransition>
+      <Seo
+        title={"تواصل معنا | معهد بناء المستقبل المشرق"}
+        description={"أرقام التواصل والعنوان وساعات العمل والواتساب للتسجيل والاستفسار عن الدورات في معهد بناء المستقبل المشرق."}
+        path="/contact"
+        jsonLd={{"@context":"https://schema.org","@type":"LocalBusiness","name":"معهد بناء المستقبل المشرق العالي للتدريب","url":"https://bbf.edu.sa/contact","telephone":"+966559469814","image":"https://bbf.edu.sa/logo.png","address":{"@type":"PostalAddress","addressCountry":"SA"},"openingHours":"Sa-Th 08:00-21:00"}}
+      />
       <div className="min-h-screen flex flex-col">
         <TopBar />
         <Navbar />

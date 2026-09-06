@@ -1,3 +1,4 @@
+import Seo from "@/components/Seo";
 import { ShieldCheck, Users, Lightbulb, BookOpen, HeadphonesIcon, Award } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -41,6 +42,11 @@ const AboutPage = () => {
 
   return (
     <PageTransition>
+      <Seo
+        title={"من نحن | معهد بناء المستقبل المشرق العالي للتدريب"}
+        description={"تعرف على معهد بناء المستقبل المشرق العالي للتدريب: الرؤية والرسالة والاعتمادات وفريق المدربين وبيئة التدريب."}
+        path="/about"
+      />
       <div className="min-h-screen flex flex-col">
         <TopBar />
         <Navbar />

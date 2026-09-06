@@ -1,3 +1,4 @@
+import Seo from "@/components/Seo";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2, CalendarDays, MapPin, XCircle, AlertCircle } from "lucide-react";
 
@@ -177,6 +178,24 @@ const CourseDetailPage = () => {
 
   return (
     <PageTransition>
+      <Seo
+        title={`${course.title} | معهد بناء المستقبل المشرق`}
+        description={(course.description || `دورة ${course.title} التدريبية المعتمدة في معهد بناء المستقبل المشرق العالي للتدريب.`).slice(0, 155)}
+        path={`/courses/${course.id}`}
+        type="article"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "Course",
+          name: course.title,
+          description: course.description || undefined,
+          url: `https://bbf.edu.sa/courses/${course.id}`,
+          provider: {
+            "@type": "Organization",
+            name: "معهد بناء المستقبل المشرق العالي للتدريب",
+            url: "https://bbf.edu.sa",
+          },
+        }}
+      />
       <div className="min-h-screen flex flex-col">
         <TopBar /><Navbar />
 
