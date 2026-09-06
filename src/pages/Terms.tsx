@@ -1,4 +1,3 @@
-import { Helmet } from "react-helmet-async";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
@@ -9,15 +8,6 @@ const Terms = () => {
 
   return (
     <PageTransition>
-      <Helmet>
-        <title>{t("legal.terms.pageTitle")}</title>
-        <meta
-          name="description"
-          content={t("legal.terms.metaDesc")}
-        />
-        <link rel="canonical" href="/terms" />
-      </Helmet>
-
       <Navbar />
 
       <main className="container py-16 max-w-4xl">

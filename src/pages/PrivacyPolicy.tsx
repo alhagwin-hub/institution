@@ -1,4 +1,3 @@
-import { Helmet } from "react-helmet-async";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
@@ -9,15 +8,6 @@ const PrivacyPolicy = () => {
 
   return (
     <PageTransition>
-      <Helmet>
-        <title>{t("legal.privacy.pageTitle")}</title>
-        <meta
-          name="description"
-          content={t("legal.privacy.metaDesc")}
-        />
-        <link rel="canonical" href="/privacy-policy" />
-      </Helmet>
-
       <Navbar />
 
       <main className="container py-16 max-w-4xl">
