@@ -37,6 +37,13 @@ const CoursesPage = () => {
         title={"الدورات التدريبية | معهد بناء المستقبل المشرق"}
         description={"تصفح جميع الدورات التدريبية المعتمدة: إدارية، حاسب آلي، لغة إنجليزية، برامج أطفال، شهادات احترافية ودبلومات مع الأسعار ومواعيد التسجيل."}
         path="/courses"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "الدورات التدريبية",
+          url: "https://bbf.edu.sa/courses",
+          isPartOf: { "@type": "WebSite", name: "معهد بناء المستقبل المشرق العالي للتدريب", url: "https://bbf.edu.sa" },
+        }}
       />
       <div className="min-h-screen flex flex-col">
         <TopBar />
