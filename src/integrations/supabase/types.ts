@@ -106,6 +106,53 @@ export type Database = {
           },
         ]
       }
+      course_sections: {
+        Row: {
+          capacity: number | null
+          course_id: string
+          created_at: string
+          end_date: string | null
+          id: string
+          name: string
+          notes: string | null
+          start_date: string | null
+          trainer_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          capacity?: number | null
+          course_id: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          start_date?: string | null
+          trainer_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          capacity?: number | null
+          course_id?: string
+          created_at?: string
+          end_date?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          start_date?: string | null
+          trainer_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_sections_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_sessions: {
         Row: {
           course_id: string
@@ -113,6 +160,7 @@ export type Database = {
           end_time: string | null
           id: string
           location: string | null
+          section_id: string | null
           session_date: string
           sort_order: number
           start_time: string | null
@@ -125,6 +173,7 @@ export type Database = {
           end_time?: string | null
           id?: string
           location?: string | null
+          section_id?: string | null
           session_date: string
           sort_order?: number
           start_time?: string | null
@@ -137,6 +186,7 @@ export type Database = {
           end_time?: string | null
           id?: string
           location?: string | null
+          section_id?: string | null
           session_date?: string
           sort_order?: number
           start_time?: string | null
@@ -149,6 +199,13 @@ export type Database = {
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "course_sessions_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
             referencedColumns: ["id"]
           },
         ]
@@ -372,6 +429,35 @@ export type Database = {
           },
         ]
       }
+      section_students: {
+        Row: {
+          created_at: string
+          id: string
+          section_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          section_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          section_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "section_students_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       session_attendance: {
         Row: {
           created_at: string
@@ -518,6 +604,22 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_section_trainer: {
+        Args: { _section_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_student_in_section: {
+        Args: { _section_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_trainer_of_student: {
+        Args: { _student_id: string; _trainer_id: string }
+        Returns: boolean
+      }
+      session_belongs_to_trainer: {
+        Args: { _session_id: string; _trainer_id: string }
         Returns: boolean
       }
     }
