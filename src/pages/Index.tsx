@@ -1,3 +1,4 @@
+import Seo from "@/components/Seo";
 import { Link } from "react-router-dom";
 import { Award, GraduationCap, Languages, Briefcase, Star, CheckCircle, Quote, User, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
@@ -46,6 +47,12 @@ const Index = () => {
 
   return (
   <PageTransition>
+      <Seo
+        title={"معهد بناء المستقبل المشرق | دورات تدريبية معتمدة بالسعودية"}
+        description={"معهد تدريبي معتمد من المؤسسة العامة للتدريب التقني والمهني: دورات إدارية وحاسب آلي ولغة إنجليزية وشهادات احترافية ودبلومات مع تسجيل ودفع إلكتروني."}
+        path="/"
+        jsonLd={{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"معهد بناء المستقبل المشرق العالي للتدريب","url":"https://bbf.edu.sa/"},{"@type":"Organization","name":"معهد بناء المستقبل المشرق العالي للتدريب","url":"https://bbf.edu.sa/","telephone":"+966559469814","logo":"https://bbf.edu.sa/logo.png","address":{"@type":"PostalAddress","addressCountry":"SA"}}]}}
+      />
     <div className="min-h-screen">
       <TopBar />
       <Navbar />

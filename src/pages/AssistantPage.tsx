@@ -1,3 +1,4 @@
+import Seo from "@/components/Seo";
 import { useEffect, useRef, useState } from "react";
 import { Bot, Send, User, Loader2 } from "lucide-react";
 import TopBar from "@/components/TopBar";
@@ -88,6 +89,11 @@ const AssistantPage = () => {
 
   return (
     <PageTransition>
+      <Seo
+        title={"المساعد الرقمي | معهد بناء المستقبل المشرق"}
+        description={"اسأل المساعد الرقمي عن الدورات والمناهج وطريقة التسجيل والدفع في معهد بناء المستقبل المشرق العالي للتدريب."}
+        path="/assistant"
+      />
       <div className="min-h-screen flex flex-col" dir={dir}>
         <TopBar />
         <Navbar />

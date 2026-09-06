@@ -1,3 +1,4 @@
+import Seo from "@/components/Seo";
 import { useSearchParams, Link } from "react-router-dom";
 import { Clock, ArrowLeft, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
@@ -32,6 +33,11 @@ const CoursesPage = () => {
 
   return (
     <PageTransition>
+      <Seo
+        title={"الدورات التدريبية | معهد بناء المستقبل المشرق"}
+        description={"تصفح جميع الدورات التدريبية المعتمدة: إدارية، حاسب آلي، لغة إنجليزية، برامج أطفال، شهادات احترافية ودبلومات مع الأسعار ومواعيد التسجيل."}
+        path="/courses"
+      />
       <div className="min-h-screen flex flex-col">
         <TopBar />
         <Navbar />
