@@ -11,6 +11,7 @@ import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
+import StudentSections from "@/components/student/StudentSections";
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
@@ -197,6 +198,8 @@ const StudentDashboard = () => {
               <p className="text-xs text-muted-foreground">{t.addReviewDesc}</p>
             </Link>
           </div>
+
+          <StudentSections userId={user.id} />
 
           {/* Paid / completed courses */}
           <div className="mb-8">
