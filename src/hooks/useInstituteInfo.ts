@@ -3,7 +3,7 @@ import logoFallback from "@/assets/logo.png";
 
 export const INSTITUTE_DEFAULTS = {
   institute_logo_url: "",
-  institute_address: "المملكة العربية السعودية",
+  institute_address: "سعد بن الحارث، خميس مشيط 62451، المملكة العربية السعودية",
   institute_phone: "+966559469814",
   institute_whatsapp: "966559469814",
   institute_email: "info@bbf-institute.com",
