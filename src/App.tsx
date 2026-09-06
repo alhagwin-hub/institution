@@ -38,7 +38,7 @@ const queryClient = new QueryClient();
 const BRAND = "معهد بناء المستقبل المشرق";
 
 // Wraps routes that don't define their own <Seo> so every route has a unique title/description/og:*.
-const withSeo = (element: React.ReactNode, title: string, description: string, path: string) => (
+const withSeo = (element: ReactNode, title: string, description: string, path: string) => (
   <>
     <Seo title={`${title} | ${BRAND}`} description={description} path={path} />
     {element}
