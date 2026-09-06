@@ -199,7 +199,7 @@ const StudentDashboard = () => {
             </Link>
           </div>
 
-          <StudentSections userId={user.id} />
+          {user && <StudentSections userId={user.id} />}
 
           {/* Paid / completed courses */}
           <div className="mb-8">
