@@ -209,7 +209,7 @@ const AdminPayments = () => {
                     <td className="p-3">
                       <button
                         onClick={() => {
-                          if (!printPaymentReceipt(p))
+                          if (!printPaymentReceipt(p, info.logo))
                             toast.error("الرجاء السماح بالنوافذ المنبثقة للطباعة");
                         }}
                         title="طباعة تقرير الطالبة"
