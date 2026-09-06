@@ -7,6 +7,7 @@ import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
+import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import { useCourses } from "@/hooks/useCoursesData";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
@@ -178,6 +179,11 @@ const EnrollmentFormPage = () => {
 
   return (
     <PageTransition>
+      <Seo
+        title={`استمارة التسجيل${course ? ` في ${course.title}` : ""} | معهد بناء المستقبل المشرق`}
+        description="سجّل بياناتك في استمارة الالتحاق بالدورة قبل إتمام الدفع الإلكتروني في معهد بناء المستقبل المشرق."
+        path={`/courses/${id}/enroll`}
+      />
       <div className="min-h-screen flex flex-col">
         <TopBar />
         <Navbar />
