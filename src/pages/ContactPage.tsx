@@ -26,7 +26,7 @@ const ContactPage = () => {
         title={"تواصل معنا | معهد بناء المستقبل المشرق"}
         description={"أرقام التواصل والعنوان وساعات العمل والواتساب للتسجيل والاستفسار عن الدورات في معهد بناء المستقبل المشرق."}
         path="/contact"
-        jsonLd={{"@context":"https://schema.org","@type":"LocalBusiness","name":"معهد بناء المستقبل المشرق العالي للتدريب","url":"https://bbf.edu.sa/contact","telephone":"+966559469814","image":"https://bbf.edu.sa/logo.png","address":{"@type":"PostalAddress","addressCountry":"SA"},"openingHours":"Sa-Th 08:00-21:00"}}
+        jsonLd={{"@context":"https://schema.org","@type":"LocalBusiness","name":"معهد بناء المستقبل المشرق العالي للتدريب","url":"https://bbf.edu.sa/contact","telephone":"+966559469814","image":"https://bbf.edu.sa/logo.png","address":{"@type":"PostalAddress","streetAddress":"سعد بن الحارث","addressLocality":"خميس مشيط","postalCode":"62451","addressCountry":"SA"},"openingHours":"Sa-Th 08:00-21:00"}}
       />
       <div className="min-h-screen flex flex-col">
         <TopBar />
