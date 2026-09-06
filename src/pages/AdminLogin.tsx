@@ -4,6 +4,7 @@ import { Lock, Home, Eye, EyeOff } from "lucide-react";
 import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { isCurrentUserAdmin } from "@/lib/adminAuth";
+import { getCurrentUserRoles } from "@/lib/roles";
 import { toast } from "sonner";
 import PageTransition from "@/components/PageTransition";
 import { AnimatedCharacters } from "@/components/ui/animated-characters-login";
@@ -39,6 +40,13 @@ const AdminLogin = () => {
 
     const isAdmin = await isCurrentUserAdmin();
     if (!isAdmin) {
+      const roles = await getCurrentUserRoles();
+      if (roles.includes("trainer")) {
+        toast.success("تم تسجيل الدخول بنجاح");
+        navigate("/trainer");
+        setIsLoading(false);
+        return;
+      }
       await supabase.auth.signOut();
       toast.error("هذا الحساب لا يملك صلاحيات الإدارة");
       setIsLoading(false);

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList, Loader2, Layout, Users, CalendarDays } from "lucide-react";
+import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList, Loader2, Layout, Users, CalendarDays, Layers } from "lucide-react";
 import { CreditCard } from "lucide-react";
 import { isCurrentUserAdmin, adminLogout } from "@/lib/adminAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminCourses from "@/components/admin/AdminCourses";
 import AdminSchedule from "@/components/admin/AdminSchedule";
+import AdminSections from "@/components/admin/AdminSections";
 import AdminCategories from "@/components/admin/AdminCategories";
 import AdminSettings from "@/components/admin/AdminSettings";
 import AdminHomeSelector from "@/components/admin/AdminHomeSelector";
@@ -102,6 +103,10 @@ const AdminDashboard = () => {
               <CalendarDays className="w-4 h-4" />
               <span>الجدولة والحضور</span>
             </TabsTrigger>
+            <TabsTrigger value="sections" className="gap-2 flex-1 min-w-[120px]">
+              <Layers className="w-4 h-4" />
+              <span>الشُعب</span>
+            </TabsTrigger>
             <TabsTrigger value="categories" className="gap-2 flex-1 min-w-[110px]">
               <Tag className="w-4 h-4" />
               <span>التصنيفات</span>
@@ -145,6 +150,9 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="schedule">
             <AdminSchedule />
+          </TabsContent>
+          <TabsContent value="sections">
+            <AdminSections />
           </TabsContent>
           <TabsContent value="categories">
             <AdminCategories />

@@ -31,6 +31,7 @@ type Session = {
   end_time: string | null;
   location: string | null;
   sort_order: number;
+  section_id: string | null;
 };
 
 const STATUS = [
@@ -47,6 +48,7 @@ const emptySession = {
   end_time: "",
   location: "",
   sort_order: 0,
+  section_id: "",
 };
 
 const AdminSchedule = () => {
@@ -64,6 +66,20 @@ const AdminSchedule = () => {
       const { data, error } = await supabase.from("courses").select("id,title").order("sort_order");
       if (error) throw error;
       return data as Course[];
+    },
+  });
+
+  const { data: sections } = useQuery({
+    queryKey: ["schedule-sections", courseId],
+    enabled: !!courseId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("course_sections")
+        .select("id,name")
+        .eq("course_id", courseId)
+        .order("created_at");
+      if (error) throw error;
+      return data as { id: string; name: string }[];
     },
   });
 
@@ -92,6 +108,7 @@ const AdminSchedule = () => {
         end_time: form.end_time || null,
         location: form.location || null,
         sort_order: form.sort_order,
+        section_id: form.section_id || null,
       };
       if (editing) {
         const { error } = await supabase.from("course_sessions").update(payload).eq("id", editing.id);
@@ -137,6 +154,7 @@ const AdminSchedule = () => {
       end_time: s.end_time || "",
       location: s.location || "",
       sort_order: s.sort_order,
+      section_id: s.section_id || "",
     });
     setOpen(true);
   };
@@ -247,6 +265,18 @@ const AdminSchedule = () => {
             <DialogTitle>{editing ? "تعديل جلسة" : "جلسة جديدة"}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
+            <Field label="الشعبة (اختياري)">
+              <select
+                value={form.section_id}
+                onChange={(e) => setForm({ ...form, section_id: e.target.value })}
+                className="input-base"
+              >
+                <option value="">— كل طلاب الدورة —</option>
+                {sections?.map((sec) => (
+                  <option key={sec.id} value={sec.id}>{sec.name}</option>
+                ))}
+              </select>
+            </Field>
             <Field label="عنوان الجلسة">
               <input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="input-base" placeholder="المحاضرة الأولى" />
             </Field>
