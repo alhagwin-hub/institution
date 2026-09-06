@@ -52,7 +52,7 @@ const AnimatedRoutes = () => {
         <Route path="/" element={<Index />} />
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/courses/:id" element={<CourseDetailPage />} />
-        <Route path="/courses/:id/enroll" element={withSeo(<EnrollmentFormPage />, "استمارة التسجيل في دورة", "سجّل بياناتك في استمارة الالتحاق بالدورة قبل إتمام الدفع الإلكتروني في معهد بناء المستقبل المشرق.", "/courses")} />
+        <Route path="/courses/:id/enroll" element={<EnrollmentFormPage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
