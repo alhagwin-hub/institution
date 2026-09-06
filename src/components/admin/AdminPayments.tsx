@@ -11,6 +11,7 @@ import {
   printPaymentReceipt,
   type PaymentRow as Payment,
 } from "@/lib/paymentReport";
+import { useInstituteInfo } from "@/hooks/useInstituteInfo";
 
 const STATUSES = [
   "all",
@@ -27,6 +28,7 @@ const STATUSES = [
 
 
 const AdminPayments = () => {
+  const info = useInstituteInfo();
   const [filter, setFilter] = useState<(typeof STATUSES)[number]>("all");
   const [registering, setRegistering] = useState(false);
 
@@ -107,7 +109,8 @@ const AdminPayments = () => {
               if (!filtered.length) return toast.error("لا توجد سجلات للطباعة");
               const ok = printPaymentsReport(
                 filtered,
-                filter === "all" ? "كل الحالات" : STATUS_LABEL[filter] || filter
+                filter === "all" ? "كل الحالات" : STATUS_LABEL[filter] || filter,
+                info.logo
               );
               if (!ok) toast.error("الرجاء السماح بالنوافذ المنبثقة للطباعة");
             }}
