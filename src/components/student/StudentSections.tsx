@@ -65,11 +65,10 @@ const StudentSections = ({ userId }: { userId: string }) => {
         .from("section_students")
         .select("section_id, course_sections(id,name,start_date,end_date,notes,is_live,courses(title,image_url))")
         .eq("user_id", userId);
-    },
-    refetchInterval: 15000,
       if (error) throw error;
       return data as unknown as SectionRow[];
     },
+    refetchInterval: 15000,
   });
 
   const sections = (rows || []).map((r) => r.course_sections).filter(Boolean) as NonNullable<SectionRow["course_sections"]>[];
