@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import StudentSections from "@/components/student/StudentSections";
+import { getCurrentUserRoles } from "@/lib/roles";
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
@@ -21,6 +22,14 @@ const StudentDashboard = () => {
   useEffect(() => {
     if (!loading && !user) navigate("/student/login", { replace: true });
   }, [user, loading, navigate]);
+
+  const { data: myRoles } = useQuery({
+    queryKey: ["my-roles", user?.id],
+    queryFn: () => getCurrentUserRoles(),
+    enabled: !!user,
+    refetchOnWindowFocus: true,
+  });
+  const isTrainer = (myRoles || []).includes("trainer");
 
   const { data: profile } = useQuery({
     queryKey: ["student-profile", user?.id],
@@ -166,6 +175,16 @@ const StudentDashboard = () => {
                 </div>
               </div>
             </div>
+            <div className="flex items-center gap-2">
+            {isTrainer && (
+              <Link
+                to="/trainer"
+                className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl gradient-primary text-white"
+              >
+                <GraduationCap className="w-4 h-4" />
+                {translate("trainer.dashboard.open") === "trainer.dashboard.open" ? "لوحة المدرب" : translate("trainer.dashboard.open")}
+              </Link>
+            )}
             <button
               onClick={handleSignOut}
               className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl border border-border hover:bg-muted transition-colors"
@@ -173,6 +192,7 @@ const StudentDashboard = () => {
               <LogOut className="w-4 h-4" />
               {translate("student.dashboard.signOut")}
             </button>
+            </div>
           </motion.div>
 
           {/* Quick actions */}
