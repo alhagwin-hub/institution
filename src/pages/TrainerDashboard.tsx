@@ -203,6 +203,12 @@ const TrainerDashboard = () => {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setActiveTab("live")}
+              className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white transition-colors shadow-sm"
+            >
+              <Radio className="w-4 h-4" /> <span className="hidden sm:inline">البث المباشر</span>
+            </button>
             <Link to="/" className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors">
               <Home className="w-4 h-4" /> <span className="hidden sm:inline">الموقع</span>
             </Link>
