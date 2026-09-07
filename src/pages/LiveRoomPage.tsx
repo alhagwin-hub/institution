@@ -175,7 +175,7 @@ const LiveRoomPage = () => {
   }, [camOn, state]);
 
   const endLive = async () => {
-    if (role === "trainer") {
+    if (role === "trainer" && sectionId && sectionId !== "personal" && !sectionId.startsWith("trainer-")) {
       await supabase.from("course_sections").update({ is_live: false }).eq("id", sectionId);
     }
     roomRef.current?.disconnect();
