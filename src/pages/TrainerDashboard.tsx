@@ -305,9 +305,15 @@ const TrainerDashboard = () => {
 
             {activeTab === "sections" && (
               <>
+                {(!sections || sections.length === 0) && (
+                  <div className="p-12 text-center bg-card rounded-3xl border border-border">
+                    <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+                    <p className="text-sm text-muted-foreground">لم يتم إسناد أي شعبة لك بعد. تواصل مع الإدارة.</p>
+                  </div>
+                )}
                 {/* Sections switcher */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {sections.map((s) => {
+                  {(sections ?? []).map((s) => {
                     const isActive = current?.id === s.id;
                     return (
                       <motion.button
