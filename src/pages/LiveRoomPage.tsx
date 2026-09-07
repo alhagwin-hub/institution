@@ -329,6 +329,12 @@ const LiveRoomPage = () => {
           <span className="inline-flex items-center gap-1.5 text-xs text-white/70">
             <Users className="w-4 h-4" /> {count} {c.participants}
           </span>
+          {recording && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-red-400">
+              <Circle className="w-2.5 h-2.5 fill-red-500 text-red-500 animate-pulse" /> {c.recording}{" "}
+              {String(Math.floor(recSeconds / 60)).padStart(2, "0")}:{String(recSeconds % 60).padStart(2, "0")}
+            </span>
+          )}
         </div>
         <button onClick={() => setChatOpen(!chatOpen)} className="p-2 rounded-xl bg-white/10 hover:bg-white/20 lg:hidden">
           <MessageSquare className="w-5 h-5" />
