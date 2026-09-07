@@ -61,6 +61,7 @@ const AnimatedRoutes = () => {
         <Route path="/admin-login" element={withSeo(<AdminLogin />, "دخول لوحة الإدارة", "تسجيل دخول إدارة معهد بناء المستقبل المشرق العالي للتدريب.", "/admin-login")} />
         <Route path="/admin" element={withSeo(<AdminDashboard />, "لوحة تحكم الإدارة", "لوحة إدارة الدورات والطلبات والمدفوعات في معهد بناء المستقبل المشرق.", "/admin")} />
         <Route path="/trainer" element={<TrainerDashboard />} />
+        <Route path="/live/:sectionId" element={<LiveRoomPage />} />
         <Route path="/student/login" element={withSeo(<StudentLogin />, "تسجيل دخول الطالب", "سجّل دخولك لحسابك في معهد بناء المستقبل المشرق لمتابعة دوراتك المدفوعة.", "/student/login")} />
         <Route path="/student/register" element={withSeo(<StudentRegister />, "إنشاء حساب طالب", "أنشئ حسابك في معهد بناء المستقبل المشرق للتسجيل في الدورات التدريبية المعتمدة.", "/student/register")} />
         <Route path="/student/dashboard" element={withSeo(<StudentDashboard />, "لوحة الطالب", "تابع دوراتك المدفوعة وبياناتك في معهد بناء المستقبل المشرق.", "/student/dashboard")} />
