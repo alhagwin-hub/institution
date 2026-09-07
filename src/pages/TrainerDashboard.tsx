@@ -20,6 +20,7 @@ type Section = {
   start_date: string | null;
   end_date: string | null;
   notes: string | null;
+  is_live: boolean;
   courses: { title: string } | null;
 };
 type Session = {
@@ -55,6 +56,7 @@ const TrainerDashboard = () => {
   const [ready, setReady] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"sections" | "live">("sections");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Session | null>(null);
   const [form, setForm] = useState({ ...emptySession });
@@ -82,10 +84,11 @@ const TrainerDashboard = () => {
   const { data: sections, isLoading } = useQuery({
     queryKey: ["trainer-sections", userId],
     enabled: !!userId,
+    refetchInterval: 10000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("course_sections")
-        .select("id,name,course_id,capacity,start_date,end_date,notes,courses(title)")
+        .select("id,name,course_id,capacity,start_date,end_date,notes,is_live,courses(title)")
         .eq("trainer_id", userId!)
         .order("created_at");
       if (error) throw error;
@@ -163,6 +166,18 @@ const TrainerDashboard = () => {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const endBroadcastMut = useMutation({
+    mutationFn: async (sectionId: string) => {
+      const { error } = await supabase.from("course_sections").update({ is_live: false }).eq("id", sectionId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
+      toast.success("تم إيقاف البث المباشر");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/", { replace: true });
@@ -208,145 +223,218 @@ const TrainerDashboard = () => {
           </div>
         ) : (
           <>
-            {/* Sections switcher */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {sections.map((s) => {
-                const isActive = current?.id === s.id;
+            {/* Tabs */}
+            <div className="flex gap-2 border-b border-border pb-0 overflow-x-auto">
+              {[
+                { id: "sections", label: "الشُعب والجلسات", icon: Users },
+                { id: "live", label: "البث المباشر", icon: Radio },
+              ].map((t) => {
+                const Icon = t.icon;
+                const active = activeTab === (t.id as typeof activeTab);
                 return (
-                  <motion.button
-                    key={s.id}
-                    whileHover={{ y: -2 }}
-                    onClick={() => { setActiveSection(s.id); setExpanded(null); }}
-                    className={`p-5 rounded-2xl border text-right transition-all ${
-                      isActive ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-card hover:border-primary/50"
+                  <button
+                    key={t.id}
+                    onClick={() => setActiveTab(t.id as typeof activeTab)}
+                    className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold border-b-2 transition-colors whitespace-nowrap ${
+                      active ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    <p className="text-[11px] text-muted-foreground mb-1">{s.courses?.title}</p>
-                    <p className="font-black text-card-foreground">{s.name}</p>
-                    <Link
-                      to={`/live/${s.id}`}
-                      onClick={(e) => e.stopPropagation()}
-                      className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-red-600 text-white hover:bg-red-500 transition-colors"
-                    >
-                      <Radio className="w-3.5 h-3.5" /> ابدأ البث المباشر
-                    </Link>
-                    <div className="flex flex-wrap gap-3 mt-2 text-[11px] text-muted-foreground">
-                      {s.start_date && (
-                        <span className="inline-flex items-center gap-1">
-                          <CalendarDays className="w-3.5 h-3.5" /> {new Date(s.start_date).toLocaleDateString("ar")}
-                        </span>
-                      )}
-                      {s.capacity && <span>السعة: {s.capacity}</span>}
-                    </div>
-                  </motion.button>
+                    <Icon className="w-4 h-4" /> {t.label}
+                  </button>
                 );
               })}
             </div>
 
-            {current && (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Students */}
-                <div className="bg-card rounded-3xl border border-border p-5">
-                  <div className="flex items-center gap-2 mb-4">
-                    <Users className="w-4 h-4 text-primary" />
-                    <h2 className="font-bold text-sm">طلاب {current.name}</h2>
-                    <span className="text-[11px] text-muted-foreground">({students?.length || 0})</span>
-                  </div>
-                  {!students || students.length === 0 ? (
-                    <p className="text-xs text-muted-foreground text-center py-8">لا يوجد طلاب في هذه الشعبة</p>
-                  ) : (
-                    <div className="divide-y divide-border">
-                      {students.map((st) => (
-                        <div key={st.user_id} className="py-2.5">
-                          <p className="text-xs font-bold text-card-foreground">{st.full_name || "متدرب"}</p>
-                          {st.phone && (
-                            <p className="text-[11px] text-muted-foreground inline-flex items-center gap-1 mt-0.5" dir="ltr">
-                              <Phone className="w-3 h-3" /> {st.phone}
-                            </p>
-                          )}
+            {activeTab === "live" && (
+              <section className="space-y-4">
+                <h2 className="font-bold text-sm inline-flex items-center gap-2">
+                  <Radio className="w-4 h-4 text-primary" /> إدارة البث المباشر
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {sections.map((s) => (
+                    <motion.div
+                      key={s.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="bg-card rounded-2xl border border-border p-5"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[11px] text-muted-foreground truncate">{s.courses?.title}</p>
+                          <h3 className="font-bold text-card-foreground truncate">{s.name}</h3>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                        <span className={`shrink-0 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full ${s.is_live ? "bg-red-100 text-red-700" : "bg-muted text-muted-foreground"}`}>
+                          <span className={`w-1.5 h-1.5 rounded-full ${s.is_live ? "bg-red-600 animate-pulse" : "bg-muted-foreground"}`} />
+                          {s.is_live ? "مباشر الآن" : "غير مباشر"}
+                        </span>
+                      </div>
+                      <div className="mt-4 flex gap-2">
+                        {!s.is_live ? (
+                          <Link
+                            to={`/live/${s.id}`}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 gradient-primary text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
+                          >
+                            <Radio className="w-3.5 h-3.5" /> ابدأ البث المباشر
+                          </Link>
+                        ) : (
+                          <button
+                            onClick={() => endBroadcastMut.mutate(s.id)}
+                            disabled={endBroadcastMut.isPending}
+                            className="flex-1 inline-flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
+                          >
+                            <Radio className="w-3.5 h-3.5" /> إيقاف البث
+                          </button>
+                        )}
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {activeTab === "sections" && (
+              <>
+                {/* Sections switcher */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {sections.map((s) => {
+                    const isActive = current?.id === s.id;
+                    return (
+                      <motion.button
+                        key={s.id}
+                        whileHover={{ y: -2 }}
+                        onClick={() => { setActiveSection(s.id); setExpanded(null); }}
+                        className={`p-5 rounded-2xl border text-right transition-all ${
+                          isActive ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-card hover:border-primary/50"
+                        }`}
+                      >
+                        <p className="text-[11px] text-muted-foreground mb-1">{s.courses?.title}</p>
+                        <p className="font-black text-card-foreground">{s.name}</p>
+                        <Link
+                          to={`/live/${s.id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-red-600 text-white hover:bg-red-500 transition-colors"
+                        >
+                          <Radio className="w-3.5 h-3.5" /> ابدأ البث المباشر
+                        </Link>
+                        <div className="flex flex-wrap gap-3 mt-2 text-[11px] text-muted-foreground">
+                          {s.start_date && (
+                            <span className="inline-flex items-center gap-1">
+                              <CalendarDays className="w-3.5 h-3.5" /> {new Date(s.start_date).toLocaleDateString("ar")}
+                            </span>
+                          )}
+                          {s.capacity && <span>السعة: {s.capacity}</span>}
+                        </div>
+                      </motion.button>
+                    );
+                  })}
                 </div>
 
-                {/* Sessions */}
-                <div className="lg:col-span-2 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h2 className="font-bold text-sm inline-flex items-center gap-2">
-                      <CalendarDays className="w-4 h-4 text-primary" /> جدول {current.name}
-                    </h2>
-                    <button
-                      onClick={() => { setEditing(null); setForm({ ...emptySession, sort_order: (sessions?.length || 0) + 1 }); setOpen(true); }}
-                      className="inline-flex items-center gap-2 gradient-primary text-white text-xs font-bold px-4 py-2 rounded-xl"
-                    >
-                      <Plus className="w-4 h-4" /> جلسة جديدة
-                    </button>
-                  </div>
-
-                  {!sessions || sessions.length === 0 ? (
-                    <p className="p-10 text-center text-sm text-muted-foreground bg-card rounded-2xl border border-border">
-                      لا توجد جلسات بعد
-                    </p>
-                  ) : (
-                    sessions.map((s) => (
-                      <div key={s.id} className="bg-card rounded-2xl border border-border overflow-hidden">
-                        <div className="p-4 flex items-start gap-3">
-                          <div className="w-10 h-10 rounded-xl gradient-primary text-white flex items-center justify-center shrink-0">
-                            <CalendarDays className="w-5 h-5" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="font-bold text-sm text-card-foreground">{s.title}</p>
-                            <div className="flex flex-wrap gap-3 mt-1 text-xs text-muted-foreground">
-                              <span className="inline-flex items-center gap-1">
-                                <CalendarDays className="w-3.5 h-3.5" /> {new Date(s.session_date).toLocaleDateString("ar")}
-                              </span>
-                              {(s.start_time || s.end_time) && (
-                                <span className="inline-flex items-center gap-1">
-                                  <Clock className="w-3.5 h-3.5" />
-                                  {s.start_time?.slice(0, 5)}{s.end_time ? ` - ${s.end_time.slice(0, 5)}` : ""}
-                                </span>
-                              )}
-                              {s.location && (
-                                <span className="inline-flex items-center gap-1">
-                                  <MapPin className="w-3.5 h-3.5" /> {s.location}
-                                </span>
+                {current && (
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Students */}
+                    <div className="bg-card rounded-3xl border border-border p-5">
+                      <div className="flex items-center gap-2 mb-4">
+                        <Users className="w-4 h-4 text-primary" />
+                        <h2 className="font-bold text-sm">طلاب {current.name}</h2>
+                        <span className="text-[11px] text-muted-foreground">({students?.length || 0})</span>
+                      </div>
+                      {!students || students.length === 0 ? (
+                        <p className="text-xs text-muted-foreground text-center py-8">لا يوجد طلاب في هذه الشعبة</p>
+                      ) : (
+                        <div className="divide-y divide-border">
+                          {students.map((st) => (
+                            <div key={st.user_id} className="py-2.5">
+                              <p className="text-xs font-bold text-card-foreground">{st.full_name || "متدرب"}</p>
+                              {st.phone && (
+                                <p className="text-[11px] text-muted-foreground inline-flex items-center gap-1 mt-0.5" dir="ltr">
+                                  <Phone className="w-3 h-3" /> {st.phone}
+                                </p>
                               )}
                             </div>
-                          </div>
-                          <div className="flex gap-1 shrink-0">
-                            <button
-                              onClick={() => {
-                                setEditing(s);
-                                setForm({
-                                  title: s.title, session_date: s.session_date,
-                                  start_time: s.start_time || "", end_time: s.end_time || "",
-                                  location: s.location || "", sort_order: s.sort_order,
-                                });
-                                setOpen(true);
-                              }}
-                              className="p-1.5 rounded-lg hover:bg-muted text-primary"
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </button>
-                            <button onClick={() => deleteMut.mutate(s.id)} className="p-1.5 rounded-lg hover:bg-destructive/10 text-destructive">
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
+                          ))}
                         </div>
+                      )}
+                    </div>
+
+                    {/* Sessions */}
+                    <div className="lg:col-span-2 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h2 className="font-bold text-sm inline-flex items-center gap-2">
+                          <CalendarDays className="w-4 h-4 text-primary" /> جدول {current.name}
+                        </h2>
                         <button
-                          onClick={() => setExpanded(expanded === s.id ? null : s.id)}
-                          className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold py-2 border-t border-border hover:bg-muted/50 text-primary"
+                          onClick={() => { setEditing(null); setForm({ ...emptySession, sort_order: (sessions?.length || 0) + 1 }); setOpen(true); }}
+                          className="inline-flex items-center gap-2 gradient-primary text-white text-xs font-bold px-4 py-2 rounded-xl"
                         >
-                          <Users className="w-3.5 h-3.5" /> الحضور
-                          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${expanded === s.id ? "rotate-180" : ""}`} />
+                          <Plus className="w-4 h-4" /> جلسة جديدة
                         </button>
-                        {expanded === s.id && <Attendance sessionId={s.id} students={students || []} />}
                       </div>
-                    ))
-                  )}
-                </div>
-              </div>
+
+                      {!sessions || sessions.length === 0 ? (
+                        <p className="p-10 text-center text-sm text-muted-foreground bg-card rounded-2xl border border-border">
+                          لا توجد جلسات بعد
+                        </p>
+                      ) : (
+                        sessions.map((s) => (
+                          <div key={s.id} className="bg-card rounded-2xl border border-border overflow-hidden">
+                            <div className="p-4 flex items-start gap-3">
+                              <div className="w-10 h-10 rounded-xl gradient-primary text-white flex items-center justify-center shrink-0">
+                                <CalendarDays className="w-5 h-5" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="font-bold text-sm text-card-foreground">{s.title}</p>
+                                <div className="flex flex-wrap gap-3 mt-1 text-xs text-muted-foreground">
+                                  <span className="inline-flex items-center gap-1">
+                                    <CalendarDays className="w-3.5 h-3.5" /> {new Date(s.session_date).toLocaleDateString("ar")}
+                                  </span>
+                                  {(s.start_time || s.end_time) && (
+                                    <span className="inline-flex items-center gap-1">
+                                      <Clock className="w-3.5 h-3.5" />
+                                      {s.start_time?.slice(0, 5)}{s.end_time ? ` - ${s.end_time.slice(0, 5)}` : ""}
+                                    </span>
+                                  )}
+                                  {s.location && (
+                                    <span className="inline-flex items-center gap-1">
+                                      <MapPin className="w-3.5 h-3.5" /> {s.location}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="flex gap-1 shrink-0">
+                                <button
+                                  onClick={() => {
+                                    setEditing(s);
+                                    setForm({
+                                      title: s.title, session_date: s.session_date,
+                                      start_time: s.start_time || "", end_time: s.end_time || "",
+                                      location: s.location || "", sort_order: s.sort_order,
+                                    });
+                                    setOpen(true);
+                                  }}
+                                  className="p-1.5 rounded-lg hover:bg-muted text-primary"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" />
+                                </button>
+                                <button onClick={() => deleteMut.mutate(s.id)} className="p-1.5 rounded-lg hover:bg-destructive/10 text-destructive">
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                            <button
+                              onClick={() => setExpanded(expanded === s.id ? null : s.id)}
+                              className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold py-2 border-t border-border hover:bg-muted/50 text-primary"
+                            >
+                              <Users className="w-3.5 h-3.5" /> الحضور
+                              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${expanded === s.id ? "rotate-180" : ""}`} />
+                            </button>
+                            {expanded === s.id && <Attendance sessionId={s.id} students={students || []} />}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
           </>
         )}
