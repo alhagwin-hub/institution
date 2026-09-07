@@ -13,6 +13,7 @@ type SectionRow = {
     start_date: string | null;
     end_date: string | null;
     notes: string | null;
+    is_live: boolean;
     courses: { title: string; image_url: string | null } | null;
   } | null;
 };
@@ -57,8 +58,10 @@ const StudentSections = ({ userId }: { userId: string }) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("section_students")
-        .select("section_id, course_sections(id,name,start_date,end_date,notes,courses(title,image_url))")
+        .select("section_id, course_sections(id,name,start_date,end_date,notes,is_live,courses(title,image_url))")
         .eq("user_id", userId);
+    },
+    refetchInterval: 15000,
       if (error) throw error;
       return data as unknown as SectionRow[];
     },
