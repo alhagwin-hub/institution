@@ -140,8 +140,9 @@ const LiveRoomPage = () => {
 
       await room.connect(data.url, data.token);
 
+      const personalRoom = !!data.personal;
       if (data.role === "trainer") {
-        await supabase.from("course_sections").update({ is_live: true }).eq("id", sectionId);
+        if (!personalRoom) await supabase.from("course_sections").update({ is_live: true }).eq("id", sectionId);
         // Auto-start camera + mic
         try {
           await room.localParticipant.setCameraEnabled(true);
