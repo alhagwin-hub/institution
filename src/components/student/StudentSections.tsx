@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { CalendarDays, Clock, MapPin, Users, Layers, CheckCircle2 } from "lucide-react";
+import { CalendarDays, Clock, MapPin, Users, Layers, CheckCircle2, Radio } from "lucide-react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -147,6 +148,15 @@ const StudentSections = ({ userId }: { userId: string }) => {
               <div className="gradient-hero text-white p-5">
                 <p className="text-[11px] text-white/70">{current.courses?.title}</p>
                 <h3 className="font-black text-lg">{current.name}</h3>
+                {current.is_live && (
+                  <Link
+                    to={`/live/${current.id}`}
+                    className="mt-3 inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors"
+                  >
+                    <Radio className="w-4 h-4 animate-pulse" /> {c.joinLive}
+                    <span className="bg-white/20 text-[10px] px-2 py-0.5 rounded-full">{c.liveNow}</span>
+                  </Link>
+                )}
                 <div className="flex flex-wrap gap-4 mt-2 text-[11px] text-white/80">
                   {current.start_date && (
                     <span className="inline-flex items-center gap-1">
