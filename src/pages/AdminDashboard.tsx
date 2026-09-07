@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList, Loader2, Layout, Users, CalendarDays, Layers } from "lucide-react";
+import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList, Loader2, Layout, Users, CalendarDays, Layers, Video } from "lucide-react";
 import { CreditCard } from "lucide-react";
 import { isCurrentUserAdmin, adminLogout } from "@/lib/adminAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -16,6 +16,7 @@ import AdminCourseInterests from "@/components/admin/AdminCourseInterests";
 import AdminHeroImages from "@/components/admin/AdminHeroImages";
 import AdminUsers from "@/components/admin/AdminUsers";
 import AdminPayments from "@/components/admin/AdminPayments";
+import AdminRecordings from "@/components/admin/AdminRecordings";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -135,6 +136,10 @@ const AdminDashboard = () => {
               <CreditCard className="w-4 h-4" />
               <span>المدفوعات</span>
             </TabsTrigger>
+            <TabsTrigger value="recordings" className="gap-2 flex-1 min-w-[120px]">
+              <Video className="w-4 h-4" />
+              <span>التسجيلات</span>
+            </TabsTrigger>
             <TabsTrigger value="users" className="gap-2 flex-1 min-w-[120px]">
               <Users className="w-4 h-4" />
               <span>المستخدمون</span>
@@ -174,6 +179,9 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="payments">
             <AdminPayments />
+          </TabsContent>
+          <TabsContent value="recordings">
+            <AdminRecordings />
           </TabsContent>
           <TabsContent value="users">
             <AdminUsers />
