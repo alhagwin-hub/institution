@@ -222,13 +222,12 @@ const TrainerDashboard = () => {
       <main className="container py-8 space-y-6">
         {isLoading ? (
           <div className="flex justify-center p-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
-        ) : !sections || sections.length === 0 ? (
-          <div className="p-12 text-center bg-card rounded-3xl border border-border">
-            <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">لم يتم إسناد أي شعبة لك بعد. تواصل مع الإدارة.</p>
-          </div>
         ) : (
+          <></>
+        )}
+        {!isLoading && (
           <>
+
             {/* Tabs */}
             <div className="flex gap-2 border-b border-border pb-0 overflow-x-auto">
               {[
