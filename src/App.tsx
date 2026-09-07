@@ -20,6 +20,7 @@ import NotFound from "./pages/NotFound.tsx";
 import AdminLogin from "./pages/AdminLogin.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
 import TrainerDashboard from "./pages/TrainerDashboard.tsx";
+import LiveRoomPage from "./pages/LiveRoomPage.tsx";
 import StudentLogin from "./pages/StudentLogin.tsx";
 import StudentRegister from "./pages/StudentRegister.tsx";
 import StudentDashboard from "./pages/StudentDashboard.tsx";
