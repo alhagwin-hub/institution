@@ -10,7 +10,8 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const { section_id } = await req.json();
+    const body = await req.json();
+    const section_id: string | undefined = body?.section_id;
     if (!section_id || typeof section_id !== "string") {
       return new Response(JSON.stringify({ error: "section_id required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
@@ -26,26 +27,41 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const { data: section } = await supabase
-      .from("course_sections")
-      .select("id, name, trainer_id, courses(title)")
-      .eq("id", section_id)
-      .single();
-    if (!section) {
-      return new Response(JSON.stringify({ error: "Section not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    // Admin or assigned trainer → publisher; enrolled student → viewer
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
     const roleList = (roles || []).map((r: { role: string }) => r.role);
     const isAdmin = roleList.includes("admin");
-    const isTrainer = section.trainer_id === user.id || isAdmin;
+    const isTrainerRole = roleList.includes("trainer");
 
-    if (!isTrainer) {
-      const { data: membership } = await supabase
-        .from("section_students").select("user_id").eq("section_id", section_id).eq("user_id", user.id).maybeSingle();
-      if (!membership) {
-        return new Response(JSON.stringify({ error: "Not enrolled in this section" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    // Personal / instant room: "personal" (own room) or "trainer-<uuid>" (join a trainer's room)
+    const isPersonal = section_id === "personal" || section_id.startsWith("trainer-");
+    let roomName = `section-${section_id}`;
+    let isTrainer = false;
+
+    if (isPersonal) {
+      const ownerId = section_id === "personal" ? user.id : section_id.slice("trainer-".length);
+      if (!isTrainerRole && !isAdmin && ownerId === user.id) {
+        return new Response(JSON.stringify({ error: "Not a trainer" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      roomName = `trainer-${ownerId}`;
+      isTrainer = ownerId === user.id || isAdmin;
+    } else {
+      const { data: section } = await supabase
+        .from("course_sections")
+        .select("id, name, trainer_id, courses(title)")
+        .eq("id", section_id)
+        .single();
+      if (!section) {
+        return new Response(JSON.stringify({ error: "Section not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+
+      isTrainer = section.trainer_id === user.id || isAdmin;
+
+      if (!isTrainer) {
+        const { data: membership } = await supabase
+          .from("section_students").select("user_id").eq("section_id", section_id).eq("user_id", user.id).maybeSingle();
+        if (!membership) {
+          return new Response(JSON.stringify({ error: "Not enrolled in this section" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
       }
     }
 
