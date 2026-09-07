@@ -94,6 +94,12 @@ const LiveRoomPage = () => {
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const msgId = useRef(0);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const [recording, setRecording] = useState(false);
+  const [savingRec, setSavingRec] = useState(false);
+  const [recSeconds, setRecSeconds] = useState(0);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const recStartRef = useRef(0);
 
   const refreshTracks = useCallback((room: Room) => {
     const tracks: { id: string; track: RemoteTrack }[] = [];
