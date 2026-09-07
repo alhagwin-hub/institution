@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
   Loader2, LogOut, Home, Users, CalendarDays, Clock, MapPin, Plus, Pencil, Trash2,
-  GraduationCap, ChevronDown, Phone,
+  GraduationCap, ChevronDown, Phone, Radio,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -223,6 +223,13 @@ const TrainerDashboard = () => {
                   >
                     <p className="text-[11px] text-muted-foreground mb-1">{s.courses?.title}</p>
                     <p className="font-black text-card-foreground">{s.name}</p>
+                    <Link
+                      to={`/live/${s.id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-red-600 text-white hover:bg-red-500 transition-colors"
+                    >
+                      <Radio className="w-3.5 h-3.5" /> ابدأ البث المباشر
+                    </Link>
                     <div className="flex flex-wrap gap-3 mt-2 text-[11px] text-muted-foreground">
                       {s.start_date && (
                         <span className="inline-flex items-center gap-1">
