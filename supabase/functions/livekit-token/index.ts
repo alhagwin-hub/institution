@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
       ttl: "4h",
     });
     at.addGrant({
-      room: `section-${section_id}`,
+      room: roomName,
       roomJoin: true,
       canPublish: isTrainer,
       canSubscribe: true,
@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
     });
 
     return new Response(
-      JSON.stringify({ token: await at.toJwt(), url: Deno.env.get("LIVEKIT_URL"), role: isTrainer ? "trainer" : "student", room: `section-${section_id}` }),
+      JSON.stringify({ token: await at.toJwt(), url: Deno.env.get("LIVEKIT_URL"), role: isTrainer ? "trainer" : "student", room: roomName, personal: isPersonal }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {
