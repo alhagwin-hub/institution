@@ -408,6 +408,22 @@ const LiveRoomPage = () => {
                     className={`p-3.5 rounded-full transition-colors ${sharing ? "bg-primary" : "bg-white/10 hover:bg-white/20"}`}>
                     <MonitorUp className="w-5 h-5" />
                   </button>
+                  <button
+                    onClick={recording ? stopRecording : startRecording}
+                    disabled={savingRec}
+                    title={recording ? c.stopRec : c.startRec}
+                    className={`inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-bold transition-colors disabled:opacity-60 ${
+                      recording ? "bg-red-600 hover:bg-red-500" : "bg-white/10 hover:bg-white/20"
+                    }`}
+                  >
+                    {savingRec ? (
+                      <><Upload className="w-4 h-4 animate-pulse" /> {c.recSaving}</>
+                    ) : recording ? (
+                      <><Square className="w-4 h-4 fill-current" /> {c.stopRec}</>
+                    ) : (
+                      <><Circle className="w-4 h-4 fill-red-500 text-red-500" /> {c.startRec}</>
+                    )}
+                  </button>
                 </>
               )}
               <button onClick={endLive} title={c.leave} className="p-3.5 rounded-full bg-red-600 hover:bg-red-500 transition-colors">
