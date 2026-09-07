@@ -6,6 +6,7 @@ import {
 } from "livekit-client";
 import {
   Loader2, Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff, Users, Send, Radio, MessageSquare, X,
+  Circle, Square, Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,6 +33,15 @@ const copy = {
     noAccess: "لا تملك صلاحية الدخول لهذه المحاضرة",
     ended: "انتهت المحاضرة",
     trainerView: "أنت تبث الآن لطلاب شعبتك",
+    startRec: "بدء تسجيل المحاضرة",
+    stopRec: "إيقاف التسجيل",
+    recording: "جارٍ التسجيل",
+    recStarted: "بدأ تسجيل المحاضرة",
+    recSaving: "جارٍ حفظ التسجيل...",
+    recSaved: "تم حفظ تسجيل المحاضرة",
+    recFailed: "تعذر حفظ التسجيل",
+    recNoTracks: "شغّل الكاميرا أو المايك قبل بدء التسجيل",
+    recUnsupported: "المتصفح لا يدعم التسجيل، جرّب Chrome",
   },
   en: {
     connecting: "Connecting to the lecture...",
@@ -50,6 +60,15 @@ const copy = {
     noAccess: "You don't have access to this lecture",
     ended: "Lecture ended",
     trainerView: "You are now broadcasting to your section",
+    startRec: "Start recording",
+    stopRec: "Stop recording",
+    recording: "Recording",
+    recStarted: "Recording started",
+    recSaving: "Saving the recording...",
+    recSaved: "Recording saved",
+    recFailed: "Could not save the recording",
+    recNoTracks: "Turn on the camera or mic before recording",
+    recUnsupported: "Your browser doesn't support recording, try Chrome",
   },
 } as const;
 
@@ -75,6 +94,12 @@ const LiveRoomPage = () => {
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const msgId = useRef(0);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const [recording, setRecording] = useState(false);
+  const [savingRec, setSavingRec] = useState(false);
+  const [recSeconds, setRecSeconds] = useState(0);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const recStartRef = useRef(0);
 
   const refreshTracks = useCallback((room: Room) => {
     const tracks: { id: string; track: RemoteTrack }[] = [];
@@ -174,7 +199,80 @@ const LiveRoomPage = () => {
     }
   }, [camOn, state]);
 
+  const isRealSection = !!sectionId && sectionId !== "personal" && !sectionId.startsWith("trainer-");
+
+  const uploadRecording = async (blob: Blob, seconds: number) => {
+    setSavingRec(true);
+    toast.loading(c.recSaving, { id: "rec-save" });
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error("no user");
+      const path = `${user.id}/${Date.now()}.webm`;
+      const { error: upErr } = await supabase.storage
+        .from("lecture-recordings")
+        .upload(path, blob, { contentType: "video/webm", upsert: false });
+      if (upErr) throw upErr;
+      const { error: insErr } = await supabase.from("lecture_recordings").insert({
+        section_id: isRealSection ? sectionId! : null,
+        trainer_id: user.id,
+        room_name: isRealSection ? `section-${sectionId}` : `trainer-${user.id}`,
+        title: new Date().toLocaleString(lang === "en" ? "en-GB" : "ar-SA"),
+        storage_path: path,
+        duration_seconds: seconds,
+      });
+      if (insErr) throw insErr;
+      toast.success(c.recSaved, { id: "rec-save" });
+    } catch {
+      toast.error(c.recFailed, { id: "rec-save" });
+    } finally {
+      setSavingRec(false);
+    }
+  };
+
+  const startRecording = () => {
+    const room = roomRef.current;
+    if (!room) return;
+    if (typeof MediaRecorder === "undefined") { toast.error(c.recUnsupported); return; }
+    const tracks: MediaStreamTrack[] = [];
+    room.localParticipant.trackPublications.forEach((pub) => {
+      const mt = pub.track?.mediaStreamTrack;
+      if (mt) tracks.push(mt);
+    });
+    if (tracks.length === 0) { toast.error(c.recNoTracks); return; }
+    const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
+      .find((m) => MediaRecorder.isTypeSupported(m));
+    const rec = new MediaRecorder(new MediaStream(tracks), mime ? { mimeType: mime } : undefined);
+    chunksRef.current = [];
+    rec.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
+    rec.onstop = () => {
+      const seconds = Math.round((Date.now() - recStartRef.current) / 1000);
+      const blob = new Blob(chunksRef.current, { type: rec.mimeType || "video/webm" });
+      chunksRef.current = [];
+      if (blob.size > 0) void uploadRecording(blob, seconds);
+    };
+    rec.start(1000);
+    recorderRef.current = rec;
+    recStartRef.current = Date.now();
+    setRecSeconds(0);
+    setRecording(true);
+    toast.success(c.recStarted);
+  };
+
+  const stopRecording = () => {
+    const rec = recorderRef.current;
+    if (rec && rec.state !== "inactive") rec.stop();
+    recorderRef.current = null;
+    setRecording(false);
+  };
+
+  useEffect(() => {
+    if (!recording) return;
+    const t = setInterval(() => setRecSeconds(Math.round((Date.now() - recStartRef.current) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [recording]);
+
   const endLive = async () => {
+    if (recording) stopRecording();
     if (role === "trainer" && sectionId && sectionId !== "personal" && !sectionId.startsWith("trainer-")) {
       await supabase.from("course_sections").update({ is_live: false }).eq("id", sectionId);
     }
@@ -231,6 +329,12 @@ const LiveRoomPage = () => {
           <span className="inline-flex items-center gap-1.5 text-xs text-white/70">
             <Users className="w-4 h-4" /> {count} {c.participants}
           </span>
+          {recording && (
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-red-400">
+              <Circle className="w-2.5 h-2.5 fill-red-500 text-red-500 animate-pulse" /> {c.recording}{" "}
+              {String(Math.floor(recSeconds / 60)).padStart(2, "0")}:{String(recSeconds % 60).padStart(2, "0")}
+            </span>
+          )}
         </div>
         <button onClick={() => setChatOpen(!chatOpen)} className="p-2 rounded-xl bg-white/10 hover:bg-white/20 lg:hidden">
           <MessageSquare className="w-5 h-5" />
@@ -309,6 +413,22 @@ const LiveRoomPage = () => {
                   <button onClick={toggleShare} title={sharing ? c.stopShare : c.shareScreen}
                     className={`p-3.5 rounded-full transition-colors ${sharing ? "bg-primary" : "bg-white/10 hover:bg-white/20"}`}>
                     <MonitorUp className="w-5 h-5" />
+                  </button>
+                  <button
+                    onClick={recording ? stopRecording : startRecording}
+                    disabled={savingRec}
+                    title={recording ? c.stopRec : c.startRec}
+                    className={`inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-bold transition-colors disabled:opacity-60 ${
+                      recording ? "bg-red-600 hover:bg-red-500" : "bg-white/10 hover:bg-white/20"
+                    }`}
+                  >
+                    {savingRec ? (
+                      <><Upload className="w-4 h-4 animate-pulse" /> {c.recSaving}</>
+                    ) : recording ? (
+                      <><Square className="w-4 h-4 fill-current" /> {c.stopRec}</>
+                    ) : (
+                      <><Circle className="w-4 h-4 fill-red-500 text-red-500" /> {c.startRec}</>
+                    )}
                   </button>
                 </>
               )}

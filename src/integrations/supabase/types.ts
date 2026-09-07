@@ -364,6 +364,50 @@ export type Database = {
           },
         ]
       }
+      lecture_recordings: {
+        Row: {
+          created_at: string
+          duration_seconds: number
+          id: string
+          room_name: string
+          section_id: string | null
+          storage_path: string
+          title: string
+          trainer_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          room_name: string
+          section_id?: string | null
+          storage_path: string
+          title?: string
+          trainer_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          duration_seconds?: number
+          id?: string
+          room_name?: string
+          section_id?: string | null
+          storage_path?: string
+          title?: string
+          trainer_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lecture_recordings_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           agreed_to_terms: boolean
