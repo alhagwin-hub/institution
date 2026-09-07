@@ -36,6 +36,8 @@ const copy = {
     done: "انتهت",
     attendance: "حضوري",
     present: "حاضر", late: "متأخر", absent: "غائب", excused: "معذور",
+    joinLive: "انضم للمحاضرة المباشرة",
+    liveNow: "مباشر الآن",
   },
   en: {
     title: "My sections & schedule",
@@ -45,6 +47,8 @@ const copy = {
     done: "Done",
     attendance: "My attendance",
     present: "Present", late: "Late", absent: "Absent", excused: "Excused",
+    joinLive: "Join live lecture",
+    liveNow: "Live now",
   },
 } as const;
 
