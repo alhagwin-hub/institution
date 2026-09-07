@@ -60,6 +60,15 @@ const copy = {
     noAccess: "You don't have access to this lecture",
     ended: "Lecture ended",
     trainerView: "You are now broadcasting to your section",
+    startRec: "Start recording",
+    stopRec: "Stop recording",
+    recording: "Recording",
+    recStarted: "Recording started",
+    recSaving: "Saving the recording...",
+    recSaved: "Recording saved",
+    recFailed: "Could not save the recording",
+    recNoTracks: "Turn on the camera or mic before recording",
+    recUnsupported: "Your browser doesn't support recording, try Chrome",
   },
 } as const;
 
