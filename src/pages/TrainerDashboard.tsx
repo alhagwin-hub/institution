@@ -255,10 +255,34 @@ const TrainerDashboard = () => {
                 <h2 className="font-bold text-sm inline-flex items-center gap-2">
                   <Radio className="w-4 h-4 text-primary" /> إدارة البث المباشر
                 </h2>
+                <div className="p-6 bg-card rounded-3xl border border-border flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
+                  <div>
+                    <p className="font-bold text-sm">بث فوري</p>
+                    <p className="text-xs text-muted-foreground mt-1">ابدأ بثًا مباشرًا فورًا حتى بدون شعبة، وشارك الرابط مع من تريد حضوره.</p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Link
+                      to="/live/personal"
+                      className="inline-flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
+                    >
+                      <Radio className="w-3.5 h-3.5" /> ابدأ البث الآن
+                    </Link>
+                    <button
+                      onClick={() => {
+                        if (!userId) return;
+                        navigator.clipboard.writeText(`${window.location.origin}/live/trainer-${userId}`);
+                        toast.success("تم نسخ رابط البث");
+                      }}
+                      className="inline-flex items-center justify-center gap-1.5 border border-border text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-muted transition-colors"
+                    >
+                      نسخ رابط الحضور
+                    </button>
+                  </div>
+                </div>
                 {(!sections || sections.length === 0) && (
                   <div className="p-10 text-center bg-card rounded-3xl border border-border">
                     <Radio className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-                    <p className="text-sm text-muted-foreground">لا توجد شعبة مسندة لك حتى الآن، ولذلك لا يمكن بدء البث. اطلب من الإدارة إنشاء شعبة وإسنادها لك من تبويب «الشُعب».</p>
+                    <p className="text-sm text-muted-foreground">لا توجد شعبة مسندة لك حتى الآن. تقدر تستخدم «البث الفوري» بالأعلى، أو اطلب من الإدارة إنشاء شعبة وإسنادها لك.</p>
                   </div>
                 )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
