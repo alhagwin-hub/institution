@@ -113,6 +113,7 @@ export type Database = {
           created_at: string
           end_date: string | null
           id: string
+          is_live: boolean
           name: string
           notes: string | null
           start_date: string | null
@@ -125,6 +126,7 @@ export type Database = {
           created_at?: string
           end_date?: string | null
           id?: string
+          is_live?: boolean
           name: string
           notes?: string | null
           start_date?: string | null
@@ -137,6 +139,7 @@ export type Database = {
           created_at?: string
           end_date?: string | null
           id?: string
+          is_live?: boolean
           name?: string
           notes?: string | null
           start_date?: string | null
