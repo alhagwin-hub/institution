@@ -222,13 +222,12 @@ const TrainerDashboard = () => {
       <main className="container py-8 space-y-6">
         {isLoading ? (
           <div className="flex justify-center p-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
-        ) : !sections || sections.length === 0 ? (
-          <div className="p-12 text-center bg-card rounded-3xl border border-border">
-            <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-            <p className="text-sm text-muted-foreground">لم يتم إسناد أي شعبة لك بعد. تواصل مع الإدارة.</p>
-          </div>
         ) : (
+          <></>
+        )}
+        {!isLoading && (
           <>
+
             {/* Tabs */}
             <div className="flex gap-2 border-b border-border pb-0 overflow-x-auto">
               {[
@@ -256,8 +255,14 @@ const TrainerDashboard = () => {
                 <h2 className="font-bold text-sm inline-flex items-center gap-2">
                   <Radio className="w-4 h-4 text-primary" /> إدارة البث المباشر
                 </h2>
+                {(!sections || sections.length === 0) && (
+                  <div className="p-10 text-center bg-card rounded-3xl border border-border">
+                    <Radio className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+                    <p className="text-sm text-muted-foreground">لا توجد شعبة مسندة لك حتى الآن، ولذلك لا يمكن بدء البث. اطلب من الإدارة إنشاء شعبة وإسنادها لك من تبويب «الشُعب».</p>
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {sections.map((s) => (
+                  {(sections ?? []).map((s) => (
                     <motion.div
                       key={s.id}
                       initial={{ opacity: 0, y: 6 }}
@@ -300,9 +305,15 @@ const TrainerDashboard = () => {
 
             {activeTab === "sections" && (
               <>
+                {(!sections || sections.length === 0) && (
+                  <div className="p-12 text-center bg-card rounded-3xl border border-border">
+                    <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+                    <p className="text-sm text-muted-foreground">لم يتم إسناد أي شعبة لك بعد. تواصل مع الإدارة.</p>
+                  </div>
+                )}
                 {/* Sections switcher */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {sections.map((s) => {
+                  {(sections ?? []).map((s) => {
                     const isActive = current?.id === s.id;
                     return (
                       <motion.button
