@@ -255,8 +255,14 @@ const TrainerDashboard = () => {
                 <h2 className="font-bold text-sm inline-flex items-center gap-2">
                   <Radio className="w-4 h-4 text-primary" /> إدارة البث المباشر
                 </h2>
+                {(!sections || sections.length === 0) && (
+                  <div className="p-10 text-center bg-card rounded-3xl border border-border">
+                    <Radio className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
+                    <p className="text-sm text-muted-foreground">لا توجد شعبة مسندة لك حتى الآن، ولذلك لا يمكن بدء البث. اطلب من الإدارة إنشاء شعبة وإسنادها لك من تبويب «الشُعب».</p>
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {sections.map((s) => (
+                  {(sections ?? []).map((s) => (
                     <motion.div
                       key={s.id}
                       initial={{ opacity: 0, y: 6 }}
