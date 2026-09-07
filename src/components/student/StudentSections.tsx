@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { CalendarDays, Clock, MapPin, Users, Layers, CheckCircle2 } from "lucide-react";
+import { CalendarDays, Clock, MapPin, Users, Layers, CheckCircle2, Radio } from "lucide-react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -13,6 +14,7 @@ type SectionRow = {
     start_date: string | null;
     end_date: string | null;
     notes: string | null;
+    is_live: boolean;
     courses: { title: string; image_url: string | null } | null;
   } | null;
 };
@@ -35,6 +37,8 @@ const copy = {
     done: "انتهت",
     attendance: "حضوري",
     present: "حاضر", late: "متأخر", absent: "غائب", excused: "معذور",
+    joinLive: "انضم للمحاضرة المباشرة",
+    liveNow: "مباشر الآن",
   },
   en: {
     title: "My sections & schedule",
@@ -44,6 +48,8 @@ const copy = {
     done: "Done",
     attendance: "My attendance",
     present: "Present", late: "Late", absent: "Absent", excused: "Excused",
+    joinLive: "Join live lecture",
+    liveNow: "Live now",
   },
 } as const;
 
@@ -57,11 +63,12 @@ const StudentSections = ({ userId }: { userId: string }) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("section_students")
-        .select("section_id, course_sections(id,name,start_date,end_date,notes,courses(title,image_url))")
+        .select("section_id, course_sections(id,name,start_date,end_date,notes,is_live,courses(title,image_url))")
         .eq("user_id", userId);
       if (error) throw error;
       return data as unknown as SectionRow[];
     },
+    refetchInterval: 15000,
   });
 
   const sections = (rows || []).map((r) => r.course_sections).filter(Boolean) as NonNullable<SectionRow["course_sections"]>[];
@@ -140,6 +147,15 @@ const StudentSections = ({ userId }: { userId: string }) => {
               <div className="gradient-hero text-white p-5">
                 <p className="text-[11px] text-white/70">{current.courses?.title}</p>
                 <h3 className="font-black text-lg">{current.name}</h3>
+                {current.is_live && (
+                  <Link
+                    to={`/live/${current.id}`}
+                    className="mt-3 inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors"
+                  >
+                    <Radio className="w-4 h-4 animate-pulse" /> {c.joinLive}
+                    <span className="bg-white/20 text-[10px] px-2 py-0.5 rounded-full">{c.liveNow}</span>
+                  </Link>
+                )}
                 <div className="flex flex-wrap gap-4 mt-2 text-[11px] text-white/80">
                   {current.start_date && (
                     <span className="inline-flex items-center gap-1">

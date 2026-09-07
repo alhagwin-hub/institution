@@ -1,0 +1,74 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { AccessToken } from "npm:livekit-server-sdk@2";
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    const { section_id } = await req.json();
+    if (!section_id || typeof section_id !== "string") {
+      return new Response(JSON.stringify({ error: "section_id required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    if (authErr || !user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    const { data: section } = await supabase
+      .from("course_sections")
+      .select("id, name, trainer_id, courses(title)")
+      .eq("id", section_id)
+      .single();
+    if (!section) {
+      return new Response(JSON.stringify({ error: "Section not found" }), { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    // Admin or assigned trainer → publisher; enrolled student → viewer
+    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
+    const roleList = (roles || []).map((r: { role: string }) => r.role);
+    const isAdmin = roleList.includes("admin");
+    const isTrainer = section.trainer_id === user.id || isAdmin;
+
+    if (!isTrainer) {
+      const { data: membership } = await supabase
+        .from("section_students").select("user_id").eq("section_id", section_id).eq("user_id", user.id).maybeSingle();
+      if (!membership) {
+        return new Response(JSON.stringify({ error: "Not enrolled in this section" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+    }
+
+    const { data: profile } = await supabase.from("profiles").select("full_name").eq("user_id", user.id).maybeSingle();
+
+    const at = new AccessToken(Deno.env.get("LIVEKIT_API_KEY")!, Deno.env.get("LIVEKIT_API_SECRET")!, {
+      identity: user.id,
+      name: profile?.full_name || (isTrainer ? "Trainer" : "Student"),
+      ttl: "4h",
+    });
+    at.addGrant({
+      room: `section-${section_id}`,
+      roomJoin: true,
+      canPublish: isTrainer,
+      canSubscribe: true,
+      canPublishData: true,
+    });
+
+    return new Response(
+      JSON.stringify({ token: await at.toJwt(), url: Deno.env.get("LIVEKIT_URL"), role: isTrainer ? "trainer" : "student", room: `section-${section_id}` }),
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  } catch (e) {
+    return new Response(JSON.stringify({ error: (e as Error).message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+  }
+});

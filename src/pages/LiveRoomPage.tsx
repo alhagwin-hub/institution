@@ -1,0 +1,354 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import {
+  Room, RoomEvent, Track, type RemoteParticipant, type RemoteTrackPublication,
+  type RemoteTrack, ConnectionState,
+} from "livekit-client";
+import {
+  Loader2, Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff, Users, Send, Radio, MessageSquare, X,
+} from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/contexts/LanguageContext";
+import Seo from "@/components/Seo";
+
+type ChatMsg = { id: number; from: string; text: string; mine: boolean; ts: number };
+
+const copy = {
+  ar: {
+    connecting: "جارٍ الاتصال بالمحاضرة...",
+    waiting: "بانتظار بدء المدرب للبث...",
+    live: "مباشر",
+    participants: "المشاركون",
+    startCamera: "تشغيل الكاميرا",
+    stopCamera: "إيقاف الكاميرا",
+    mute: "كتم الصوت",
+    unmute: "تشغيل الصوت",
+    shareScreen: "مشاركة الشاشة",
+    stopShare: "إيقاف المشاركة",
+    leave: "إنهاء المحاضرة",
+    chatPlaceholder: "اكتب رسالة...",
+    chat: "الدردشة",
+    noAccess: "لا تملك صلاحية الدخول لهذه المحاضرة",
+    ended: "انتهت المحاضرة",
+    trainerView: "أنت تبث الآن لطلاب شعبتك",
+  },
+  en: {
+    connecting: "Connecting to the lecture...",
+    waiting: "Waiting for the trainer to start broadcasting...",
+    live: "LIVE",
+    participants: "Participants",
+    startCamera: "Start camera",
+    stopCamera: "Stop camera",
+    mute: "Mute",
+    unmute: "Unmute",
+    shareScreen: "Share screen",
+    stopShare: "Stop sharing",
+    leave: "Leave lecture",
+    chatPlaceholder: "Type a message...",
+    chat: "Chat",
+    noAccess: "You don't have access to this lecture",
+    ended: "Lecture ended",
+    trainerView: "You are now broadcasting to your section",
+  },
+} as const;
+
+const LiveRoomPage = () => {
+  const { sectionId } = useParams<{ sectionId: string }>();
+  const navigate = useNavigate();
+  const { lang } = useLanguage();
+  const c = copy[(lang === "en" ? "en" : "ar") as "ar" | "en"];
+
+  const roomRef = useRef<Room | null>(null);
+  const [state, setState] = useState<ConnectionState>(ConnectionState.Disconnected);
+  const [role, setRole] = useState<"trainer" | "student" | null>(null);
+  const [camOn, setCamOn] = useState(false);
+  const [micOn, setMicOn] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [remoteTracks, setRemoteTracks] = useState<{ id: string; track: RemoteTrack }[]>([]);
+  const [count, setCount] = useState(1);
+  const [msgs, setMsgs] = useState<ChatMsg[]>([]);
+  const [draft, setDraft] = useState("");
+  const [chatOpen, setChatOpen] = useState(false);
+  const [trainerPresent, setTrainerPresent] = useState(false);
+  const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
+  const localVideoRef = useRef<HTMLVideoElement>(null);
+  const msgId = useRef(0);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  const refreshTracks = useCallback((room: Room) => {
+    const tracks: { id: string; track: RemoteTrack }[] = [];
+    let trainer = false;
+    room.remoteParticipants.forEach((p: RemoteParticipant) => {
+      p.trackPublications.forEach((pub: RemoteTrackPublication) => {
+        if (pub.track && (pub.kind === Track.Kind.Video || pub.kind === Track.Kind.Audio)) {
+          tracks.push({ id: pub.trackSid + (pub.kind === Track.Kind.Audio ? "-a" : ""), track: pub.track });
+        }
+      });
+      if (p.trackPublications.size > 0) trainer = true; // any publisher is the trainer
+    });
+    setRemoteTracks(tracks);
+    setTrainerPresent(trainer);
+    setCount(room.remoteParticipants.size + 1);
+  }, []);
+
+  const attachTracks = useCallback(() => {
+    remoteTracks.forEach(({ id, track }) => {
+      const el = videoRefs.current.get(id);
+      if (el) track.attach(el);
+    });
+  }, [remoteTracks]);
+
+  useEffect(() => { attachTracks(); }, [attachTracks]);
+  useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let room: Room | null = null;
+
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) { navigate("/student/login", { replace: true }); return; }
+
+      const { data, error } = await supabase.functions.invoke("livekit-token", { body: { section_id: sectionId } });
+      if (error || !data?.token) {
+        toast.error(c.noAccess);
+        navigate(-1);
+        return;
+      }
+      if (cancelled) return;
+      setRole(data.role);
+
+      room = new Room({ adaptiveStream: true, dynacast: true });
+      roomRef.current = room;
+
+      room
+        .on(RoomEvent.ConnectionStateChanged, (s) => setState(s))
+        .on(RoomEvent.TrackSubscribed, () => refreshTracks(room!))
+        .on(RoomEvent.TrackUnsubscribed, (_t, _p) => refreshTracks(room!))
+        .on(RoomEvent.ParticipantConnected, () => refreshTracks(room!))
+        .on(RoomEvent.ParticipantDisconnected, () => refreshTracks(room!))
+        .on(RoomEvent.Disconnected, () => setState(ConnectionState.Disconnected))
+        .on(RoomEvent.DataReceived, (payload, participant) => {
+          try {
+            const parsed = JSON.parse(new TextDecoder().decode(payload));
+            if (parsed.type === "chat") {
+              setMsgs((m) => [...m, { id: ++msgId.current, from: participant?.name || "?", text: parsed.text, mine: false, ts: Date.now() }]);
+            }
+          } catch { /* ignore */ }
+        });
+
+      await room.connect(data.url, data.token);
+
+      if (data.role === "trainer") {
+        await supabase.from("course_sections").update({ is_live: true }).eq("id", sectionId);
+        // Auto-start camera + mic
+        try {
+          await room.localParticipant.setCameraEnabled(true);
+          await room.localParticipant.setMicrophoneEnabled(true);
+          setCamOn(true);
+          setMicOn(true);
+        } catch { toast.error(lang === "en" ? "Camera/mic permission denied" : "تم رفض إذن الكاميرا/المايك"); }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (room) {
+        if (roomRef.current?.localParticipant) {
+          // trainer leaving ends the live flag
+        }
+        room.disconnect();
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sectionId]);
+
+  // Attach local camera preview
+  useEffect(() => {
+    const room = roomRef.current;
+    if (room && camOn && localVideoRef.current) {
+      const pub = room.localParticipant.getTrackPublication(Track.Source.Camera);
+      if (pub?.track) pub.track.attach(localVideoRef.current);
+    }
+  }, [camOn, state]);
+
+  const endLive = async () => {
+    if (role === "trainer") {
+      await supabase.from("course_sections").update({ is_live: false }).eq("id", sectionId);
+    }
+    roomRef.current?.disconnect();
+    navigate(role === "trainer" ? "/trainer" : "/student/dashboard");
+  };
+
+  const toggleCam = async () => {
+    const room = roomRef.current; if (!room) return;
+    const next = !camOn;
+    await room.localParticipant.setCameraEnabled(next);
+    setCamOn(next);
+  };
+  const toggleMic = async () => {
+    const room = roomRef.current; if (!room) return;
+    const next = !micOn;
+    await room.localParticipant.setMicrophoneEnabled(next);
+    setMicOn(next);
+  };
+  const toggleShare = async () => {
+    const room = roomRef.current; if (!room) return;
+    const next = !sharing;
+    try {
+      await room.localParticipant.setScreenShareEnabled(next);
+      setSharing(next);
+    } catch { setSharing(false); }
+  };
+
+  const sendChat = async () => {
+    const room = roomRef.current; const text = draft.trim();
+    if (!room || !text) return;
+    const payload = new TextEncoder().encode(JSON.stringify({ type: "chat", text }));
+    await room.localParticipant.publishData(payload, { reliable: true });
+    const { data: { user } } = await supabase.auth.getUser();
+    setMsgs((m) => [...m, { id: ++msgId.current, from: lang === "en" ? "Me" : "أنا", text, mine: true, ts: Date.now() }]);
+    void user;
+    setDraft("");
+  };
+
+  const videoList = remoteTracks.filter((t) => t.track.kind === Track.Kind.Video);
+  const audioList = remoteTracks.filter((t) => t.track.kind === Track.Kind.Audio);
+
+  return (
+    <div className="min-h-screen bg-[#0b1220] text-white flex flex-col" dir={lang === "en" ? "ltr" : "rtl"}>
+      <Seo title="المحاضرة المباشرة | معهد بناء المستقبل المشرق" description="محاضرة بث مباشر." path={`/live/${sectionId}`} />
+
+      <header className="flex items-center justify-between px-4 py-3 border-b border-white/10">
+        <div className="flex items-center gap-2">
+          {state === ConnectionState.Connected && (
+            <span className="inline-flex items-center gap-1.5 bg-red-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+              <Radio className="w-3.5 h-3.5 animate-pulse" /> {c.live}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5 text-xs text-white/70">
+            <Users className="w-4 h-4" /> {count} {c.participants}
+          </span>
+        </div>
+        <button onClick={() => setChatOpen(!chatOpen)} className="p-2 rounded-xl bg-white/10 hover:bg-white/20 lg:hidden">
+          <MessageSquare className="w-5 h-5" />
+        </button>
+      </header>
+
+      <div className="flex-1 flex min-h-0">
+        {/* Stage */}
+        <main className="flex-1 flex flex-col items-center justify-center p-4 gap-4 min-h-0">
+          {state !== ConnectionState.Connected ? (
+            <div className="flex flex-col items-center gap-3 text-white/70">
+              <Loader2 className="w-8 h-8 animate-spin" />
+              <p className="text-sm">{c.connecting}</p>
+            </div>
+          ) : (
+            <>
+              {role === "trainer" && (
+                <div className="w-full max-w-4xl">
+                  <p className="text-center text-xs text-white/60 mb-2">{c.trainerView}</p>
+                  <video
+                    ref={localVideoRef}
+                    autoPlay
+                    muted
+                    playsInline
+                    className={`w-full max-h-[60vh] rounded-2xl bg-black object-contain ${camOn ? "" : "hidden"}`}
+                  />
+                  {!camOn && (
+                    <div className="w-full h-64 rounded-2xl bg-white/5 flex flex-col items-center justify-center gap-2 text-white/50">
+                      <VideoOff className="w-10 h-10" />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {role === "student" && videoList.length === 0 && (
+                <div className="flex flex-col items-center gap-3 text-white/60">
+                  <Radio className="w-10 h-10 animate-pulse" />
+                  <p className="text-sm">{trainerPresent ? c.waiting : c.waiting}</p>
+                </div>
+              )}
+
+              {role === "student" &&
+                videoList.map(({ id, track }) => (
+                  <video
+                    key={id}
+                    ref={(el) => { if (el) { videoRefs.current.set(id, el); track.attach(el); } }}
+                    autoPlay
+                    playsInline
+                    className="w-full max-w-4xl max-h-[65vh] rounded-2xl bg-black object-contain"
+                  />
+                ))}
+              {/* Hidden audio elements */}
+              {audioList.map(({ id, track }) => (
+                <audio
+                  key={id}
+                  ref={(el) => { if (el) { videoRefs.current.set(id, el as unknown as HTMLVideoElement); track.attach(el); } }}
+                  autoPlay
+                />
+              ))}
+            </>
+          )}
+
+          {/* Controls */}
+          {state === ConnectionState.Connected && (
+            <div className="flex items-center gap-2 flex-wrap justify-center">
+              {role === "trainer" && (
+                <>
+                  <button onClick={toggleMic} title={micOn ? c.mute : c.unmute}
+                    className={`p-3.5 rounded-full transition-colors ${micOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
+                    {micOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+                  </button>
+                  <button onClick={toggleCam} title={camOn ? c.stopCamera : c.startCamera}
+                    className={`p-3.5 rounded-full transition-colors ${camOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
+                    {camOn ? <Video className="w-5 h-5" /> : <VideoOff className="w-5 h-5" />}
+                  </button>
+                  <button onClick={toggleShare} title={sharing ? c.stopShare : c.shareScreen}
+                    className={`p-3.5 rounded-full transition-colors ${sharing ? "bg-primary" : "bg-white/10 hover:bg-white/20"}`}>
+                    <MonitorUp className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+              <button onClick={endLive} title={c.leave} className="p-3.5 rounded-full bg-red-600 hover:bg-red-500 transition-colors">
+                <PhoneOff className="w-5 h-5" />
+              </button>
+            </div>
+          )}
+        </main>
+
+        {/* Chat sidebar */}
+        <aside className={`${chatOpen ? "fixed inset-0 z-50 bg-[#0b1220]" : "hidden"} lg:static lg:flex lg:w-80 border-white/10 lg:border-s flex-col`}>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
+            <h3 className="font-bold text-sm inline-flex items-center gap-2"><MessageSquare className="w-4 h-4" /> {c.chat}</h3>
+            <button onClick={() => setChatOpen(false)} className="lg:hidden p-1"><X className="w-5 h-5" /></button>
+          </div>
+          <div className="flex-1 overflow-y-auto p-3 space-y-2">
+            {msgs.map((m) => (
+              <div key={m.id} className={`max-w-[85%] rounded-2xl px-3 py-2 text-xs ${m.mine ? "bg-primary text-white ms-auto" : "bg-white/10"}`}>
+                <p className="font-bold text-[10px] opacity-70 mb-0.5">{m.from}</p>
+                <p className="break-words">{m.text}</p>
+              </div>
+            ))}
+            <div ref={chatEndRef} />
+          </div>
+          <div className="p-3 border-t border-white/10 flex gap-2">
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && sendChat()}
+              placeholder={c.chatPlaceholder}
+              className="flex-1 bg-white/10 rounded-xl px-3 py-2 text-sm outline-none placeholder:text-white/40"
+            />
+            <button onClick={sendChat} className="p-2.5 rounded-xl bg-primary hover:bg-primary/90">
+              <Send className="w-4 h-4" />
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  );
+};
+
+export default LiveRoomPage;
