@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import StudentSections from "@/components/student/StudentSections";
+import StudentQuizzes from "@/components/student/StudentQuizzes";
 import { getCurrentUserRoles } from "@/lib/roles";
 
 const StudentDashboard = () => {
@@ -220,6 +221,8 @@ const StudentDashboard = () => {
           </div>
 
           {user && <StudentSections userId={user.id} />}
+
+          {user && <StudentQuizzes userId={user.id} />}
 
           {/* Paid / completed courses */}
           <div className="mb-8">
