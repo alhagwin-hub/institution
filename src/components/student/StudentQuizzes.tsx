@@ -15,7 +15,7 @@ type Quiz = {
 
 type Question = { id: string; question: string; options: string[]; points: number; sort_order: number };
 
-const MAX_VIOLATIONS = 3;
+const MAX_VIOLATIONS = 2;
 
 const StudentQuizzes = ({ userId }: { userId: string }) => {
   const qc = useQueryClient();
