@@ -378,18 +378,21 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
   const { data, isLoading } = useQuery({
     queryKey: ["quiz-results", quizId],
     queryFn: async () => {
-      const [{ data: subs, error }, { data: assigns, error: e2 }] = await Promise.all([
+      const [{ data: subs, error }, { data: assigns, error: e2 }, { data: violations, error: e3 }] = await Promise.all([
         supabase.from("quiz_submissions").select("user_id, score, total, submitted_at").eq("quiz_id", quizId),
         supabase.from("quiz_assignments").select("user_id").eq("quiz_id", quizId),
+        supabase.from("quiz_violations").select("user_id, count").eq("quiz_id", quizId),
       ]);
       if (error) throw error;
       if (e2) throw e2;
+      if (e3) throw e3;
       const ids = Array.from(new Set([...(assigns || []).map((a) => a.user_id as string)]));
       let names = new Map<string, string>();
       if (ids.length) {
         const { data: profs } = await supabase.from("profiles").select("user_id, full_name").in("user_id", ids);
         names = new Map((profs || []).map((p) => [p.user_id as string, (p.full_name as string) || "متدرب"]));
       }
+      const violMap = new Map((violations || []).map((v) => [v.user_id as string, Number(v.count) || 0]));
       return (assigns || []).map((a) => {
         const sub = (subs || []).find((s) => s.user_id === a.user_id);
         return {
@@ -398,6 +401,7 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
           score: sub ? Number(sub.score) : null,
           total: sub ? Number(sub.total) : null,
           submitted_at: sub?.submitted_at as string | undefined,
+          violations: violMap.get(a.user_id as string) || 0,
         };
       });
     },
@@ -410,11 +414,16 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
     <div className="divide-y divide-border">
       {data.map((r) => (
         <div key={r.user_id} className="flex items-center justify-between gap-3 py-2.5">
-          <span className="text-xs font-bold">{r.name}</span>
+          <div className="min-w-0">
+            <span className="text-xs font-bold block">{r.name}</span>
+            {r.violations > 0 && (
+              <span className="text-[10px] font-bold text-destructive">تحذيرات: {r.violations}</span>
+            )}
+          </div>
           {r.score === null ? (
-            <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-muted text-muted-foreground">لم يؤدِّ الاختبار</span>
+            <span className="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full bg-muted text-muted-foreground">لم يؤدِّ الاختبار</span>
           ) : (
-            <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-green-100 text-green-700">
+            <span className="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full bg-green-100 text-green-700">
               {r.score} / {r.total}
             </span>
           )}
