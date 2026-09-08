@@ -92,6 +92,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
     setActive(q);
     setAnswers({});
     setViolations(0);
+    violationsRef.current = 0;
     // enter fullscreen (exam lock)
     setTimeout(async () => {
       try {
