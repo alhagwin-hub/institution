@@ -22,6 +22,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
   const [active, setActive] = useState<Quiz | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [violations, setViolations] = useState(0);
+  const violationsRef = useRef(0);
   const lockRef = useRef<HTMLDivElement | null>(null);
   const submittedRef = useRef(false);
 
