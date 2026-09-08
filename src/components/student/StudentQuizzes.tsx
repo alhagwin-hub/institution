@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2, ClipboardList, CalendarDays, CheckCircle2 } from "lucide-react";
+import { Loader2, ClipboardList, CalendarDays, CheckCircle2, ShieldAlert, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -15,10 +15,15 @@ type Quiz = {
 
 type Question = { id: string; question: string; options: string[]; points: number; sort_order: number };
 
+const MAX_VIOLATIONS = 3;
+
 const StudentQuizzes = ({ userId }: { userId: string }) => {
   const qc = useQueryClient();
   const [active, setActive] = useState<Quiz | null>(null);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [violations, setViolations] = useState(0);
+  const lockRef = useRef<HTMLDivElement | null>(null);
+  const submittedRef = useRef(false);
 
   const { data: quizzes, isLoading } = useQuery({
     queryKey: ["student-quizzes", userId],
@@ -54,6 +59,12 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
     },
   });
 
+  const exitLock = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+    } catch { /* ignore */ }
+  };
+
   const submitMut = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.rpc("submit_quiz", {
@@ -63,22 +74,116 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
       if (error) throw error;
       return (data as unknown as { score: number; total: number }[])?.[0];
     },
-    onSuccess: (res) => {
+    onSuccess: async (res) => {
+      submittedRef.current = true;
       qc.invalidateQueries({ queryKey: ["student-quiz-submissions", userId] });
       toast.success(res ? `تم التسليم — درجتك ${res.score} من ${res.total}` : "تم تسليم الاختبار");
+      await exitLock();
       setActive(null);
       setAnswers({});
+      setViolations(0);
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  const startQuiz = async (q: Quiz) => {
+    submittedRef.current = false;
+    setActive(q);
+    setAnswers({});
+    setViolations(0);
+    // enter fullscreen (exam lock)
+    setTimeout(async () => {
+      try {
+        const el = lockRef.current || document.documentElement;
+        if (!document.fullscreenElement) await el.requestFullscreen();
+      } catch { /* ignore */ }
+    }, 60);
+  };
+
+  // Exam lock: block copy/paste/context menu/shortcuts, detect leaving the exam
+  useEffect(() => {
+    if (!active) return;
+
+    const block = (e: Event) => { e.preventDefault(); return false; };
+
+    const onKey = (e: KeyboardEvent) => {
+      const k = e.key.toLowerCase();
+      const combo = e.ctrlKey || e.metaKey;
+      if (
+        (combo && ["c", "v", "x", "a", "s", "p", "u", "f", "t", "n", "w"].includes(k)) ||
+        k === "f12" ||
+        (combo && e.shiftKey && ["i", "j", "c"].includes(k))
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        toast.error("هذا الإجراء ممنوع أثناء الاختبار");
+      }
+    };
+
+    const registerViolation = () => {
+      if (submittedRef.current) return;
+      setViolations((v) => {
+        const next = v + 1;
+        if (next >= MAX_VIOLATIONS) {
+          toast.error("تم رصد خروج متكرر من الاختبار، سيتم تسليم إجاباتك تلقائيًا");
+          submitMut.mutate();
+        } else {
+          toast.error(`تحذير ${next}/${MAX_VIOLATIONS}: لا يمكنك مغادرة صفحة الاختبار`);
+        }
+        return next;
+      });
+    };
+
+    const onVisibility = () => { if (document.hidden) registerViolation(); };
+    const onBlur = () => registerViolation();
+    const onFsChange = () => {
+      if (!document.fullscreenElement && !submittedRef.current) {
+        registerViolation();
+        setTimeout(() => {
+          if (!submittedRef.current && !document.fullscreenElement) {
+            (lockRef.current || document.documentElement).requestFullscreen().catch(() => {});
+          }
+        }, 300);
+      }
+    };
+    const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+
+    document.addEventListener("copy", block);
+    document.addEventListener("cut", block);
+    document.addEventListener("paste", block);
+    document.addEventListener("contextmenu", block);
+    document.addEventListener("selectstart", block);
+    document.addEventListener("dragstart", block);
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("blur", onBlur);
+    document.addEventListener("fullscreenchange", onFsChange);
+    window.addEventListener("beforeunload", onBeforeUnload);
+
+    return () => {
+      document.removeEventListener("copy", block);
+      document.removeEventListener("cut", block);
+      document.removeEventListener("paste", block);
+      document.removeEventListener("contextmenu", block);
+      document.removeEventListener("selectstart", block);
+      document.removeEventListener("dragstart", block);
+      document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("blur", onBlur);
+      document.removeEventListener("fullscreenchange", onFsChange);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
 
   if (isLoading) return null;
   if (!quizzes || quizzes.length === 0) return null;
 
   const subMap = new Map((submissions || []).map((s) => [s.quiz_id, s]));
+  const allAnswered = !!questions && questions.length > 0 && Object.keys(answers).length >= questions.length;
 
   return (
-    <div className="mb-8">
+    <div className="mb-8" ref={lockRef}>
       <h2 className="text-lg font-bold text-foreground mb-3 inline-flex items-center gap-2">
         <ClipboardList className="w-5 h-5 text-primary" /> اختباراتي
       </h2>
@@ -107,7 +212,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
                 </span>
               ) : (
                 <button
-                  onClick={() => { setActive(q); setAnswers({}); }}
+                  onClick={() => startQuiz(q)}
                   className="shrink-0 gradient-primary text-white text-xs font-bold px-4 py-2 rounded-xl"
                 >
                   ابدأ
@@ -118,9 +223,29 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
         })}
       </div>
 
-      <Dialog open={!!active} onOpenChange={(v) => !v && setActive(null)}>
-        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto" dir="rtl">
+      <Dialog open={!!active} onOpenChange={() => { /* locked until submit */ }}>
+        <DialogContent
+          className="max-w-lg max-h-[85vh] overflow-y-auto select-none [&>button]:hidden"
+          dir="rtl"
+          onEscapeKeyDown={(e) => e.preventDefault()}
+          onPointerDownOutside={(e) => e.preventDefault()}
+          onInteractOutside={(e) => e.preventDefault()}
+        >
           <DialogHeader><DialogTitle>{active?.title}</DialogTitle></DialogHeader>
+
+          <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-800">
+            <Lock className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>
+              وضع الاختبار المؤمّن: النسخ واللصق والخروج من الشاشة أو فتح صفحة أخرى ممنوع. بعد {MAX_VIOLATIONS} محاولات
+              يتم تسليم الاختبار تلقائيًا. يُفتح الجهاز بعد الضغط على «تسليم الاختبار».
+            </span>
+          </div>
+          {violations > 0 && (
+            <div className="flex items-center gap-2 text-[11px] font-bold text-destructive">
+              <ShieldAlert className="w-4 h-4" /> تحذيرات: {violations} / {MAX_VIOLATIONS}
+            </div>
+          )}
+
           {active?.description && <p className="text-xs text-muted-foreground">{active.description}</p>}
           {loadingQuestions ? (
             <div className="flex justify-center p-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
@@ -146,10 +271,9 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
             </div>
           )}
           <DialogFooter>
-            <button onClick={() => setActive(null)} className="px-4 py-2 rounded-lg border border-border text-sm">إغلاق</button>
             <button
               onClick={() => submitMut.mutate()}
-              disabled={submitMut.isPending || !questions || questions.length === 0 || Object.keys(answers).length < (questions?.length || 0)}
+              disabled={submitMut.isPending || !allAnswered}
               className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
             >
               {submitMut.isPending ? "جارٍ التسليم…" : "تسليم الاختبار"}
