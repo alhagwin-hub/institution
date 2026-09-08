@@ -77,6 +77,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
     },
     onSuccess: async (res) => {
       submittedRef.current = true;
+      violationsRef.current = 0;
       qc.invalidateQueries({ queryKey: ["student-quiz-submissions", userId] });
       toast.success(res ? `تم التسليم — درجتك ${res.score} من ${res.total}` : "تم تسليم الاختبار");
       await exitLock();
