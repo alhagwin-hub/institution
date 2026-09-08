@@ -122,18 +122,21 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
       }
     };
 
-    const registerViolation = () => {
-      if (submittedRef.current) return;
-      setViolations((v) => {
-        const next = v + 1;
-        if (next >= MAX_VIOLATIONS) {
-          toast.error("تم رصد خروج متكرر من الاختبار، سيتم تسليم إجاباتك تلقائيًا");
-          submitMut.mutate();
-        } else {
-          toast.error(`تحذير ${next}/${MAX_VIOLATIONS}: لا يمكنك مغادرة صفحة الاختبار`);
-        }
-        return next;
-      });
+    const registerViolation = async () => {
+      if (submittedRef.current || !active) return;
+      const next = violationsRef.current + 1;
+      violationsRef.current = next;
+      const { error } = await supabase
+        .from("quiz_violations")
+        .upsert({ quiz_id: active.id, user_id: userId, count: next }, { onConflict: "quiz_id,user_id" });
+      if (error) console.error("violation log failed", error);
+      setViolations(next);
+      if (next >= MAX_VIOLATIONS) {
+        toast.error("تم رصد خروج متكرر من الاختبار، سيتم تسليم إجاباتك تلقائيًا");
+        submitMut.mutate();
+      } else {
+        toast.error(`تحذير ${next}/${MAX_VIOLATIONS}: لا يمكنك مغادرة صفحة الاختبار`);
+      }
     };
 
     const onVisibility = () => { if (document.hidden) registerViolation(); };
