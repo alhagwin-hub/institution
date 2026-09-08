@@ -4,8 +4,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
   Loader2, LogOut, Home, Users, CalendarDays, Clock, MapPin, Plus, Pencil, Trash2,
-  GraduationCap, ChevronDown, Phone, Radio,
+  GraduationCap, ChevronDown, Phone, Radio, ClipboardList,
 } from "lucide-react";
+import TrainerQuizzes from "@/components/trainer/TrainerQuizzes";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
