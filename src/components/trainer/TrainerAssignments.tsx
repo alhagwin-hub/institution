@@ -274,7 +274,14 @@ const AssignmentSubmissions = ({ assignment }: { assignment: Assignment }) => {
       {data.map((r) => (
         <div key={r.user_id} className="py-3 space-y-2">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-xs font-bold">{r.name}</span>
+            <div className="min-w-0">
+              <span className="text-xs font-bold block">{r.name}</span>
+              <span className="text-[10px] text-muted-foreground">
+                {r.sub ? (r.sub.grade !== null ? `الدرجة: ${r.sub.grade} / ${assignment.max_points}` : "بانتظار التصحيح") : "—"}
+                {r.violations > 0 && <span className="text-destructive font-bold"> • تحذيرات: {r.violations}</span>}
+              </span>
+            </div>
+
             {r.sub ? (
               <span className="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full bg-green-100 text-green-700">
                 سلّم {new Date(r.sub.submitted_at).toLocaleDateString("ar")}
