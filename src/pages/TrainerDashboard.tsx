@@ -43,6 +43,7 @@ const STATUS = [
 ] as const;
 
 const emptySession = { title: "", session_date: "", start_time: "", end_time: "", location: "", sort_order: 0 };
+const emptySectionForm = { course_id: "", name: "", capacity: "", start_date: "", end_date: "", notes: "" };
 
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div>
@@ -62,6 +63,8 @@ const TrainerDashboard = () => {
   const [editing, setEditing] = useState<Session | null>(null);
   const [form, setForm] = useState({ ...emptySession });
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [sectionOpen, setSectionOpen] = useState(false);
+  const [sectionForm, setSectionForm] = useState({ ...emptySectionForm });
 
   useEffect(() => {
     let mounted = true;
@@ -98,6 +101,16 @@ const TrainerDashboard = () => {
   });
 
   const current = sections?.find((s) => s.id === activeSection) || sections?.[0] || null;
+
+  const { data: allCourses } = useQuery({
+    queryKey: ["trainer-courses-list"],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("courses").select("id, title").order("sort_order");
+      if (error) throw error;
+      return data as { id: string; title: string }[];
+    },
+  });
 
   const { data: students } = useQuery({
     queryKey: ["trainer-section-students", current?.id],
@@ -163,6 +176,29 @@ const TrainerDashboard = () => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["trainer-section-sessions", current?.id] });
       toast.success("تم حذف الجلسة");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const createSectionMut = useMutation({
+    mutationFn: async () => {
+      if (!userId) throw new Error("غير مسجل");
+      const { error } = await supabase.from("course_sections").insert({
+        course_id: sectionForm.course_id,
+        name: sectionForm.name,
+        trainer_id: userId,
+        capacity: sectionForm.capacity ? parseInt(sectionForm.capacity, 10) : null,
+        start_date: sectionForm.start_date || null,
+        end_date: sectionForm.end_date || null,
+        notes: sectionForm.notes || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
+      toast.success("تم إنشاء الشعبة");
+      setSectionOpen(false);
+      setSectionForm({ ...emptySectionForm });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -341,10 +377,21 @@ const TrainerDashboard = () => {
 
             {activeTab === "sections" && (
               <>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="font-bold text-sm inline-flex items-center gap-2">
+                    <Users className="w-4 h-4 text-primary" /> شُعبي
+                  </h2>
+                  <button
+                    onClick={() => { setSectionForm({ ...emptySectionForm }); setSectionOpen(true); }}
+                    className="inline-flex items-center gap-2 gradient-primary text-white text-xs font-bold px-4 py-2 rounded-xl"
+                  >
+                    <Plus className="w-4 h-4" /> شعبة جديدة
+                  </button>
+                </div>
                 {(!sections || sections.length === 0) && (
                   <div className="p-12 text-center bg-card rounded-3xl border border-border">
                     <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-                    <p className="text-sm text-muted-foreground">لم يتم إسناد أي شعبة لك بعد. تواصل مع الإدارة.</p>
+                    <p className="text-sm text-muted-foreground">لا توجد شُعب بعد. اضغط «شعبة جديدة» لإنشاء أول شعبة لك.</p>
                   </div>
                 )}
                 {/* Sections switcher */}
@@ -522,6 +569,50 @@ const TrainerDashboard = () => {
               disabled={!form.title || !form.session_date || upsertMut.isPending}
               className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
             >حفظ</button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={sectionOpen} onOpenChange={setSectionOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto" dir="rtl">
+          <DialogHeader><DialogTitle>شعبة جديدة</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <Field label="الدورة">
+              <select
+                value={sectionForm.course_id}
+                onChange={(e) => setSectionForm({ ...sectionForm, course_id: e.target.value })}
+                className="input-base"
+              >
+                <option value="">اختر الدورة</option>
+                {(allCourses ?? []).map((c) => (
+                  <option key={c.id} value={c.id}>{c.title}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="اسم الشعبة">
+              <input value={sectionForm.name} onChange={(e) => setSectionForm({ ...sectionForm, name: e.target.value })} className="input-base" placeholder="شعبة أ" />
+            </Field>
+            <Field label="السعة (اختياري)">
+              <input type="number" min="1" value={sectionForm.capacity} onChange={(e) => setSectionForm({ ...sectionForm, capacity: e.target.value })} className="input-base" />
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="تاريخ البداية">
+                <input type="date" value={sectionForm.start_date} onChange={(e) => setSectionForm({ ...sectionForm, start_date: e.target.value })} className="input-base" />
+              </Field>
+              <Field label="تاريخ النهاية">
+                <input type="date" value={sectionForm.end_date} onChange={(e) => setSectionForm({ ...sectionForm, end_date: e.target.value })} className="input-base" />
+              </Field>
+            </div>
+            <Field label="ملاحظات (اختياري)">
+              <input value={sectionForm.notes} onChange={(e) => setSectionForm({ ...sectionForm, notes: e.target.value })} className="input-base" />
+            </Field>
+          </div>
+          <DialogFooter>
+            <button onClick={() => setSectionOpen(false)} className="px-4 py-2 rounded-lg border border-border text-sm">إلغاء</button>
+            <button
+              onClick={() => createSectionMut.mutate()}
+              disabled={!sectionForm.course_id || !sectionForm.name || createSectionMut.isPending}
+              className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
+            >إنشاء</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
