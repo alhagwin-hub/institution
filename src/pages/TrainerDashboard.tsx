@@ -323,6 +323,7 @@ const TrainerDashboard = () => {
               {[
                 { id: "sections", label: "الشُعب والجلسات", icon: Users },
                 { id: "quizzes", label: "الاختبارات", icon: ClipboardList },
+                { id: "assignments", label: "الواجبات", icon: NotebookPen },
                 { id: "live", label: "البث المباشر", icon: Radio },
               ].map((t) => {
                 const Icon = t.icon;
