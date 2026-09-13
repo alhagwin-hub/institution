@@ -23,7 +23,6 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [violations, setViolations] = useState(0);
   const violationsRef = useRef(0);
-  const lockRef = useRef<HTMLDivElement | null>(null);
   const submittedRef = useRef(false);
 
   const { data: quizzes, isLoading } = useQuery({
@@ -188,7 +187,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
   const allAnswered = !!questions && questions.length > 0 && Object.keys(answers).length >= questions.length;
 
   return (
-    <div className="mb-8" ref={lockRef}>
+    <div className="mb-8">
       <h2 className="text-lg font-bold text-foreground mb-3 inline-flex items-center gap-2">
         <ClipboardList className="w-5 h-5 text-primary" /> اختباراتي
       </h2>
