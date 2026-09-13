@@ -377,10 +377,21 @@ const TrainerDashboard = () => {
 
             {activeTab === "sections" && (
               <>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="font-bold text-sm inline-flex items-center gap-2">
+                    <Users className="w-4 h-4 text-primary" /> شُعبي
+                  </h2>
+                  <button
+                    onClick={() => { setSectionForm({ ...emptySectionForm }); setSectionOpen(true); }}
+                    className="inline-flex items-center gap-2 gradient-primary text-white text-xs font-bold px-4 py-2 rounded-xl"
+                  >
+                    <Plus className="w-4 h-4" /> شعبة جديدة
+                  </button>
+                </div>
                 {(!sections || sections.length === 0) && (
                   <div className="p-12 text-center bg-card rounded-3xl border border-border">
                     <Users className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-                    <p className="text-sm text-muted-foreground">لم يتم إسناد أي شعبة لك بعد. تواصل مع الإدارة.</p>
+                    <p className="text-sm text-muted-foreground">لا توجد شُعب بعد. اضغط «شعبة جديدة» لإنشاء أول شعبة لك.</p>
                   </div>
                 )}
                 {/* Sections switcher */}
