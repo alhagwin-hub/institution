@@ -137,6 +137,7 @@ const TrainerDashboard = () => {
   const { data: candidates } = useQuery({
     queryKey: ["trainer-student-candidates", userId],
     enabled: !!userId,
+    refetchInterval: 10000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles").select("user_id, full_name, phone")
@@ -146,6 +147,7 @@ const TrainerDashboard = () => {
       return data as Student[];
     },
   });
+
 
   const addStudentMut = useMutation({
     mutationFn: async (studentId: string) => {
