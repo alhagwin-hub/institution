@@ -128,6 +128,51 @@ const TrainerDashboard = () => {
     },
   });
 
+  const [pickStudent, setPickStudent] = useState("");
+
+  const { data: candidates } = useQuery({
+    queryKey: ["trainer-student-candidates", userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles").select("user_id, full_name, phone").order("full_name");
+      if (error) throw error;
+      return data as Student[];
+    },
+  });
+
+  const addStudentMut = useMutation({
+    mutationFn: async (studentId: string) => {
+      const { error } = await supabase
+        .from("section_students").insert({ section_id: current!.id, user_id: studentId });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["trainer-section-students", current?.id] });
+      setPickStudent("");
+      toast.success("تمت إضافة الطالب للشعبة");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const removeStudentMut = useMutation({
+    mutationFn: async (studentId: string) => {
+      const { error } = await supabase
+        .from("section_students").delete()
+        .eq("section_id", current!.id).eq("user_id", studentId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["trainer-section-students", current?.id] });
+      toast.success("تمت إزالة الطالب من الشعبة");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const availableCandidates = (candidates || []).filter(
+    (p) => !(students || []).some((s) => s.user_id === p.user_id)
+  );
+
   const { data: sessions } = useQuery({
     queryKey: ["trainer-section-sessions", current?.id],
     enabled: !!current,
@@ -438,18 +483,53 @@ const TrainerDashboard = () => {
                         <h2 className="font-bold text-sm">طلاب {current.name}</h2>
                         <span className="text-[11px] text-muted-foreground">({students?.length || 0})</span>
                       </div>
+
+                      {/* Add student */}
+                      <div className="flex items-center gap-2 mb-4">
+                        <select
+                          value={pickStudent}
+                          onChange={(e) => setPickStudent(e.target.value)}
+                          className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-border bg-background text-xs"
+                        >
+                          <option value="">اختر طالبًا لإضافته…</option>
+                          {availableCandidates.map((p) => (
+                            <option key={p.user_id} value={p.user_id}>
+                              {p.full_name || "متدرب"}{p.phone ? ` — ${p.phone}` : ""}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          onClick={() => pickStudent && addStudentMut.mutate(pickStudent)}
+                          disabled={!pickStudent || addStudentMut.isPending}
+                          className="shrink-0 inline-flex items-center gap-1 gradient-primary text-white text-xs font-bold px-3 py-2 rounded-xl disabled:opacity-50"
+                        >
+                          {addStudentMut.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
+                          إضافة
+                        </button>
+                      </div>
+
                       {!students || students.length === 0 ? (
                         <p className="text-xs text-muted-foreground text-center py-8">لا يوجد طلاب في هذه الشعبة</p>
                       ) : (
                         <div className="divide-y divide-border">
                           {students.map((st) => (
-                            <div key={st.user_id} className="py-2.5">
-                              <p className="text-xs font-bold text-card-foreground">{st.full_name || "متدرب"}</p>
-                              {st.phone && (
-                                <p className="text-[11px] text-muted-foreground inline-flex items-center gap-1 mt-0.5" dir="ltr">
-                                  <Phone className="w-3 h-3" /> {st.phone}
-                                </p>
-                              )}
+                            <div key={st.user_id} className="py-2.5 flex items-center gap-2">
+                              <div className="flex-1 min-w-0">
+                                <p className="text-xs font-bold text-card-foreground">{st.full_name || "متدرب"}</p>
+                                {st.phone && (
+                                  <p className="text-[11px] text-muted-foreground inline-flex items-center gap-1 mt-0.5" dir="ltr">
+                                    <Phone className="w-3 h-3" /> {st.phone}
+                                  </p>
+                                )}
+                              </div>
+                              <button
+                                onClick={() => removeStudentMut.mutate(st.user_id)}
+                                disabled={removeStudentMut.isPending}
+                                title="إزالة من الشعبة"
+                                className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
                             </div>
                           ))}
                         </div>

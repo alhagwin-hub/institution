@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { CalendarDays, Clock, MapPin, Users, Layers, CheckCircle2, Radio } from "lucide-react";
+import { CalendarDays, Clock, MapPin, Users, Layers, CheckCircle2, Radio, GraduationCap } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -11,6 +11,7 @@ type SectionRow = {
   course_sections: {
     id: string;
     name: string;
+    trainer_id: string | null;
     start_date: string | null;
     end_date: string | null;
     notes: string | null;
@@ -39,6 +40,7 @@ const copy = {
     present: "حاضر", late: "متأخر", absent: "غائب", excused: "معذور",
     joinLive: "انضم للمحاضرة المباشرة",
     liveNow: "مباشر الآن",
+    trainer: "المدرب",
   },
   en: {
     title: "My sections & schedule",
@@ -50,6 +52,7 @@ const copy = {
     present: "Present", late: "Late", absent: "Absent", excused: "Excused",
     joinLive: "Join live lecture",
     liveNow: "Live now",
+    trainer: "Trainer",
   },
 } as const;
 
@@ -63,7 +66,7 @@ const StudentSections = ({ userId }: { userId: string }) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("section_students")
-        .select("section_id, course_sections(id,name,start_date,end_date,notes,is_live,courses(title,image_url))")
+        .select("section_id, course_sections(id,name,trainer_id,start_date,end_date,notes,is_live,courses(title,image_url))")
         .eq("user_id", userId);
       if (error) throw error;
       return data as unknown as SectionRow[];
@@ -74,6 +77,21 @@ const StudentSections = ({ userId }: { userId: string }) => {
   const sections = (rows || []).map((r) => r.course_sections).filter(Boolean) as NonNullable<SectionRow["course_sections"]>[];
   const currentId = active || sections[0]?.id || null;
   const current = sections.find((s) => s.id === currentId) || null;
+
+  const trainerIds = [...new Set(sections.map((s) => s.trainer_id).filter(Boolean))] as string[];
+  const { data: trainers } = useQuery({
+    queryKey: ["student-section-trainers", trainerIds.join(",")],
+    enabled: trainerIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("user_id, full_name")
+        .in("user_id", trainerIds);
+      if (error) throw error;
+      return data as { user_id: string; full_name: string }[];
+    },
+  });
+  const trainerName = (id: string | null) => trainers?.find((t) => t.user_id === id)?.full_name || null;
 
   const { data: sessions } = useQuery({
     queryKey: ["student-section-sessions", currentId],
@@ -147,6 +165,11 @@ const StudentSections = ({ userId }: { userId: string }) => {
               <div className="gradient-hero text-white p-5">
                 <p className="text-[11px] text-white/70">{current.courses?.title}</p>
                 <h3 className="font-black text-lg">{current.name}</h3>
+                {trainerName(current.trainer_id) && (
+                  <p className="mt-1 inline-flex items-center gap-1.5 bg-white/15 text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                    <GraduationCap className="w-3.5 h-3.5" /> {c.trainer}: {trainerName(current.trainer_id)}
+                  </p>
+                )}
                 {current.is_live && (
                   <Link
                     to={`/live/${current.id}`}
