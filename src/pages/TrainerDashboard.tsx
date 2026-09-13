@@ -117,6 +117,7 @@ const TrainerDashboard = () => {
   const { data: students } = useQuery({
     queryKey: ["trainer-section-students", current?.id],
     enabled: !!current,
+    refetchInterval: 10000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("section_students").select("user_id").eq("section_id", current!.id);
@@ -130,11 +131,13 @@ const TrainerDashboard = () => {
     },
   });
 
+
   const [pickStudent, setPickStudent] = useState("");
 
   const { data: candidates } = useQuery({
     queryKey: ["trainer-student-candidates", userId],
     enabled: !!userId,
+    refetchInterval: 10000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles").select("user_id, full_name, phone")
@@ -144,6 +147,7 @@ const TrainerDashboard = () => {
       return data as Student[];
     },
   });
+
 
   const addStudentMut = useMutation({
     mutationFn: async (studentId: string) => {
