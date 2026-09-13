@@ -572,6 +572,50 @@ const TrainerDashboard = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <Dialog open={sectionOpen} onOpenChange={setSectionOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto" dir="rtl">
+          <DialogHeader><DialogTitle>شعبة جديدة</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <Field label="الدورة">
+              <select
+                value={sectionForm.course_id}
+                onChange={(e) => setSectionForm({ ...sectionForm, course_id: e.target.value })}
+                className="input-base"
+              >
+                <option value="">اختر الدورة</option>
+                {(allCourses ?? []).map((c) => (
+                  <option key={c.id} value={c.id}>{c.title}</option>
+                ))}
+              </select>
+            </Field>
+            <Field label="اسم الشعبة">
+              <input value={sectionForm.name} onChange={(e) => setSectionForm({ ...sectionForm, name: e.target.value })} className="input-base" placeholder="شعبة أ" />
+            </Field>
+            <Field label="السعة (اختياري)">
+              <input type="number" min="1" value={sectionForm.capacity} onChange={(e) => setSectionForm({ ...sectionForm, capacity: e.target.value })} className="input-base" />
+            </Field>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="تاريخ البداية">
+                <input type="date" value={sectionForm.start_date} onChange={(e) => setSectionForm({ ...sectionForm, start_date: e.target.value })} className="input-base" />
+              </Field>
+              <Field label="تاريخ النهاية">
+                <input type="date" value={sectionForm.end_date} onChange={(e) => setSectionForm({ ...sectionForm, end_date: e.target.value })} className="input-base" />
+              </Field>
+            </div>
+            <Field label="ملاحظات (اختياري)">
+              <input value={sectionForm.notes} onChange={(e) => setSectionForm({ ...sectionForm, notes: e.target.value })} className="input-base" />
+            </Field>
+          </div>
+          <DialogFooter>
+            <button onClick={() => setSectionOpen(false)} className="px-4 py-2 rounded-lg border border-border text-sm">إلغاء</button>
+            <button
+              onClick={() => createSectionMut.mutate()}
+              disabled={!sectionForm.course_id || !sectionForm.name || createSectionMut.isPending}
+              className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
+            >إنشاء</button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
