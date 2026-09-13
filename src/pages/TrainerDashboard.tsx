@@ -7,6 +7,8 @@ import {
   GraduationCap, ChevronDown, Phone, Radio, ClipboardList,
 } from "lucide-react";
 import TrainerQuizzes from "@/components/trainer/TrainerQuizzes";
+import TrainerAssignments from "@/components/trainer/TrainerAssignments";
+import { NotebookPen } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
