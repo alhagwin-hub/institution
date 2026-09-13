@@ -117,6 +117,7 @@ const TrainerDashboard = () => {
   const { data: students } = useQuery({
     queryKey: ["trainer-section-students", current?.id],
     enabled: !!current,
+    refetchInterval: 10000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("section_students").select("user_id").eq("section_id", current!.id);
@@ -129,6 +130,7 @@ const TrainerDashboard = () => {
       return profs as Student[];
     },
   });
+
 
   const [pickStudent, setPickStudent] = useState("");
 
