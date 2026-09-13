@@ -137,7 +137,9 @@ const TrainerDashboard = () => {
     enabled: !!userId,
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("profiles").select("user_id, full_name, phone").order("full_name");
+        .from("profiles").select("user_id, full_name, phone")
+        .eq("user_type", "student")
+        .order("full_name");
       if (error) throw error;
       return data as Student[];
     },
