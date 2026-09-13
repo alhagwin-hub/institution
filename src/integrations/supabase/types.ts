@@ -872,6 +872,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_interested_in_trainer_course: {
+        Args: { _trainer_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_my_trainer: { Args: { _profile_user_id: string }; Returns: boolean }
       is_quiz_assigned: {
         Args: { _quiz_id: string; _user_id: string }
         Returns: boolean
