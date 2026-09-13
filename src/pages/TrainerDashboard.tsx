@@ -128,6 +128,51 @@ const TrainerDashboard = () => {
     },
   });
 
+  const [pickStudent, setPickStudent] = useState("");
+
+  const { data: candidates } = useQuery({
+    queryKey: ["trainer-student-candidates", userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("profiles").select("user_id, full_name, phone").order("full_name");
+      if (error) throw error;
+      return data as Student[];
+    },
+  });
+
+  const addStudentMut = useMutation({
+    mutationFn: async (studentId: string) => {
+      const { error } = await supabase
+        .from("section_students").insert({ section_id: current!.id, user_id: studentId });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["trainer-section-students", current?.id] });
+      setPickStudent("");
+      toast.success("تمت إضافة الطالب للشعبة");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const removeStudentMut = useMutation({
+    mutationFn: async (studentId: string) => {
+      const { error } = await supabase
+        .from("section_students").delete()
+        .eq("section_id", current!.id).eq("user_id", studentId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["trainer-section-students", current?.id] });
+      toast.success("تمت إزالة الطالب من الشعبة");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const availableCandidates = (candidates || []).filter(
+    (p) => !(students || []).some((s) => s.user_id === p.user_id)
+  );
+
   const { data: sessions } = useQuery({
     queryKey: ["trainer-section-sessions", current?.id],
     enabled: !!current,
