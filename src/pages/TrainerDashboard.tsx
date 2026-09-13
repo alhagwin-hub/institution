@@ -346,6 +346,10 @@ const TrainerDashboard = () => {
               <TrainerQuizzes userId={userId} sections={sections ?? []} />
             )}
 
+            {activeTab === "assignments" && userId && (
+              <TrainerAssignments userId={userId} sections={sections ?? []} />
+            )}
+
             {activeTab === "live" && (
               <section className="space-y-4">
                 <h2 className="font-bold text-sm inline-flex items-center gap-2">
