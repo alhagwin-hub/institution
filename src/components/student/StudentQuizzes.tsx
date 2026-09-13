@@ -97,8 +97,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
     // enter fullscreen (exam lock)
     setTimeout(async () => {
       try {
-        const el = lockRef.current || document.documentElement;
-        if (!document.fullscreenElement) await el.requestFullscreen();
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
       } catch { /* ignore */ }
     }, 60);
   };
@@ -147,7 +146,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
         registerViolation();
         setTimeout(() => {
           if (!submittedRef.current && !document.fullscreenElement) {
-            (lockRef.current || document.documentElement).requestFullscreen().catch(() => {});
+            document.documentElement.requestFullscreen().catch(() => {});
           }
         }, 300);
       }
