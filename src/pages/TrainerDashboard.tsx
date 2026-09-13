@@ -102,6 +102,16 @@ const TrainerDashboard = () => {
 
   const current = sections?.find((s) => s.id === activeSection) || sections?.[0] || null;
 
+  const { data: allCourses } = useQuery({
+    queryKey: ["trainer-courses-list"],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("courses").select("id, title").order("sort_order");
+      if (error) throw error;
+      return data as { id: string; title: string }[];
+    },
+  });
+
   const { data: students } = useQuery({
     queryKey: ["trainer-section-students", current?.id],
     enabled: !!current,
@@ -166,6 +176,29 @@ const TrainerDashboard = () => {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["trainer-section-sessions", current?.id] });
       toast.success("تم حذف الجلسة");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const createSectionMut = useMutation({
+    mutationFn: async () => {
+      if (!userId) throw new Error("غير مسجل");
+      const { error } = await supabase.from("course_sections").insert({
+        course_id: sectionForm.course_id,
+        name: sectionForm.name,
+        trainer_id: userId,
+        capacity: sectionForm.capacity ? parseInt(sectionForm.capacity, 10) : null,
+        start_date: sectionForm.start_date || null,
+        end_date: sectionForm.end_date || null,
+        notes: sectionForm.notes || null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
+      toast.success("تم إنشاء الشعبة");
+      setSectionOpen(false);
+      setSectionForm({ ...emptySectionForm });
     },
     onError: (e: Error) => toast.error(e.message),
   });
