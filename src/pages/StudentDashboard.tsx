@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import StudentSections from "@/components/student/StudentSections";
 import StudentQuizzes from "@/components/student/StudentQuizzes";
+import StudentAssignments from "@/components/student/StudentAssignments";
 import { getCurrentUserRoles } from "@/lib/roles";
 
 const StudentDashboard = () => {
