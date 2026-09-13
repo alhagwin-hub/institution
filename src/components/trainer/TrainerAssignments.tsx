@@ -238,14 +238,19 @@ const AssignmentSubmissions = ({ assignment }: { assignment: Assignment }) => {
         const { data: profs } = await supabase.from("profiles").select("user_id, full_name").in("user_id", ids);
         names = new Map((profs || []).map((p) => [p.user_id as string, (p.full_name as string) || "متدرب"]));
       }
+      const { data: viol } = await supabase
+        .from("assignment_violations").select("user_id, count").eq("assignment_id", assignment.id);
+      const violations = new Map(((viol || []) as { user_id: string; count: number }[]).map((v) => [v.user_id, v.count]));
       return ids.map((uid) => {
         const sub = (subs || []).find((s) => s.user_id === uid);
         return {
           user_id: uid,
           name: names.get(uid) || "متدرب",
+          violations: violations.get(uid) || 0,
           sub: sub || null,
         };
       });
+
     },
   });
 
