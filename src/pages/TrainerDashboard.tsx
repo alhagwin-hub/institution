@@ -43,6 +43,7 @@ const STATUS = [
 ] as const;
 
 const emptySession = { title: "", session_date: "", start_time: "", end_time: "", location: "", sort_order: 0 };
+const emptySectionForm = { course_id: "", name: "", capacity: "", start_date: "", end_date: "", notes: "" };
 
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div>
@@ -62,6 +63,8 @@ const TrainerDashboard = () => {
   const [editing, setEditing] = useState<Session | null>(null);
   const [form, setForm] = useState({ ...emptySession });
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [sectionOpen, setSectionOpen] = useState(false);
+  const [sectionForm, setSectionForm] = useState({ ...emptySectionForm });
 
   useEffect(() => {
     let mounted = true;
