@@ -149,6 +149,16 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
       if (error) console.error("violation log failed", error);
       setViolations(next);
       if (next >= MAX_VIOLATIONS) {
+        const hasAnswer = !!(contentRef.current.trim() || fileRef.current.trim());
+        if (!hasAnswer) {
+          // لا نسلّم إجابة فارغة — نغلق الجلسة ويمكن للطالب المحاولة مجددًا
+          toast.error("تم إغلاق الواجب بسبب الخروج المتكرر. لم يتم تسليم أي إجابة، يمكنك البدء من جديد.");
+          submittedRef.current = true;
+          await exitLock();
+          setActive(null);
+          setContent(""); setFileUrl(""); setViolations(0);
+          return;
+        }
         toast.error("تم رصد خروج متكرر، سيتم تسليم الواجب تلقائيًا");
         submitMut.mutate();
       } else {
