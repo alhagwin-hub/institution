@@ -125,15 +125,23 @@ const AdminUsers = () => {
         })}
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input
-          placeholder="ابحث بالاسم أو الجوال أو الدورة..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pr-10"
-        />
+      {/* Search + export */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            placeholder="ابحث بالاسم أو الجوال أو الدورة..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pr-10"
+          />
+        </div>
+        <button
+          onClick={exportCsv}
+          className="inline-flex items-center justify-center gap-2 border border-border rounded-xl px-4 py-2.5 text-xs font-bold hover:bg-muted"
+        >
+          <Download className="w-4 h-4" /> تصدير Excel
+        </button>
       </div>
 
       {/* List */}
