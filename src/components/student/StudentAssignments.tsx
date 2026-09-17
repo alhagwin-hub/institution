@@ -94,6 +94,8 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
           user_id: userId,
           content: contentRef.current.trim() || null,
           file_url: fileRef.current.trim() || null,
+          audio_url: audioRef.current,
+          student_note: noteRef.current.trim() || null,
           submitted_at: new Date().toISOString(),
         },
         { onConflict: "assignment_id,user_id" },
