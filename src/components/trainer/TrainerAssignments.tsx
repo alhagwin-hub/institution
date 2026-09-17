@@ -241,7 +241,7 @@ const AssignmentSubmissions = ({ assignment }: { assignment: Assignment }) => {
     queryKey: ["assignment-submissions", assignment.id],
     queryFn: async () => {
       const [{ data: subs, error }, { data: students, error: e2 }] = await Promise.all([
-        supabase.from("assignment_submissions").select("id, user_id, content, file_url, grade, submitted_at").eq("assignment_id", assignment.id),
+        supabase.from("assignment_submissions").select("id, user_id, content, file_url, audio_url, student_note, grade, submitted_at").eq("assignment_id", assignment.id),
         supabase.from("section_students").select("user_id").eq("section_id", assignment.section_id || ""),
       ]);
       if (error) throw error;
