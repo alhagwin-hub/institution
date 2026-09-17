@@ -7,6 +7,7 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { TaskMediaUpload } from "@/components/common/TaskMedia";
 
 type SectionLite = { id: string; name: string; course_id: string; courses?: { title: string } | null };
 
