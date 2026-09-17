@@ -199,6 +199,13 @@ const TrainerAssignments = ({ userId, sections }: { userId: string; sections: Se
                 <input type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} className="input-base" />
               </Field>
             </div>
+            <TaskMediaUpload
+              folder="assignment"
+              value={mediaUrl}
+              kind={mediaKind}
+              label="مرفق الواجب (صوت أو صورة أو فيديو أو ملف)"
+              onChange={(path, kind) => { setMediaUrl(path); setMediaKind(kind); }}
+            />
             <label className="flex items-center gap-2 text-xs font-semibold">
               <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} className="w-4 h-4 accent-primary" />
               نشر الواجب لطلاب الشعبة فورًا
