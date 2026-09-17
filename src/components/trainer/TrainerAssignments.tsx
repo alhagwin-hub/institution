@@ -5,6 +5,8 @@ import { Loader2, Plus, Trash2, NotebookPen, CalendarDays, Eye, EyeOff, Users } 
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { TaskMediaUpload, TaskMediaViewer } from "@/components/common/TaskMedia";
+import type { MediaKind } from "@/lib/taskMedia";
 
 type SectionLite = { id: string; name: string; course_id: string; courses?: { title: string } | null };
 
@@ -37,10 +39,13 @@ const TrainerAssignments = ({ userId, sections }: { userId: string; sections: Se
   const [dueAt, setDueAt] = useState("");
   const [maxPoints, setMaxPoints] = useState("10");
   const [publish, setPublish] = useState(true);
+  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+  const [mediaKind, setMediaKind] = useState<MediaKind | null>(null);
 
   const resetForm = () => {
     setTitle(""); setDescription(""); setSectionId(sections[0]?.id || "");
     setDueAt(""); setMaxPoints("10"); setPublish(true);
+    setMediaUrl(null); setMediaKind(null);
   };
 
   const { data: assignments, isLoading } = useQuery({
@@ -66,6 +71,8 @@ const TrainerAssignments = ({ userId, sections }: { userId: string; sections: Se
         due_at: dueAt ? new Date(dueAt).toISOString() : null,
         max_points: Number(maxPoints) || 10,
         is_published: publish,
+        media_url: mediaUrl,
+        media_kind: mediaKind,
       });
       if (error) throw error;
     },
@@ -192,6 +199,13 @@ const TrainerAssignments = ({ userId, sections }: { userId: string; sections: Se
                 <input type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} className="input-base" />
               </Field>
             </div>
+            <TaskMediaUpload
+              folder="assignment"
+              value={mediaUrl}
+              kind={mediaKind}
+              label="مرفق الواجب (صوت أو صورة أو فيديو أو ملف)"
+              onChange={(path, kind) => { setMediaUrl(path); setMediaKind(kind); }}
+            />
             <label className="flex items-center gap-2 text-xs font-semibold">
               <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} className="w-4 h-4 accent-primary" />
               نشر الواجب لطلاب الشعبة فورًا
@@ -227,7 +241,7 @@ const AssignmentSubmissions = ({ assignment }: { assignment: Assignment }) => {
     queryKey: ["assignment-submissions", assignment.id],
     queryFn: async () => {
       const [{ data: subs, error }, { data: students, error: e2 }] = await Promise.all([
-        supabase.from("assignment_submissions").select("id, user_id, content, file_url, grade, submitted_at").eq("assignment_id", assignment.id),
+        supabase.from("assignment_submissions").select("id, user_id, content, file_url, audio_url, student_note, grade, submitted_at").eq("assignment_id", assignment.id),
         supabase.from("section_students").select("user_id").eq("section_id", assignment.section_id || ""),
       ]);
       if (error) throw error;
@@ -297,6 +311,15 @@ const AssignmentSubmissions = ({ assignment }: { assignment: Assignment }) => {
                 <a href={r.sub.file_url} target="_blank" rel="noreferrer" className="text-[11px] font-bold text-primary underline">
                   رابط المرفق
                 </a>
+              )}
+              {r.sub.student_note && (
+                <p className="text-[11px] text-muted-foreground whitespace-pre-wrap bg-muted/30 rounded-xl p-3">ملاحظة الطالب: {r.sub.student_note}</p>
+              )}
+              {r.sub.audio_url && (
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold text-muted-foreground">إجابة صوتية</span>
+                  <TaskMediaViewer path={r.sub.audio_url} kind="audio" />
+                </div>
               )}
               <div className="flex items-center gap-2">
                 <span className="text-[11px] text-muted-foreground">الدرجة</span>

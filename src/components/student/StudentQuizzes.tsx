@@ -4,6 +4,7 @@ import { Loader2, ClipboardList, CalendarDays, CheckCircle2, ShieldAlert, Lock }
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { TaskMediaViewer } from "@/components/common/TaskMedia";
 
 type Quiz = {
   id: string;
@@ -13,7 +14,10 @@ type Quiz = {
   due_at: string | null;
 };
 
-type Question = { id: string; question: string; options: string[]; points: number; sort_order: number };
+type Question = {
+  id: string; question: string; options: string[]; points: number; sort_order: number;
+  media_url?: string | null; media_kind?: string | null;
+};
 
 const MAX_VIOLATIONS = 2;
 
@@ -54,7 +58,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_quiz_questions_for_student", { _quiz_id: active!.id });
       if (error) throw error;
-      return ((data || []) as unknown as { id: string; question: string; options: unknown; points: number; sort_order: number }[])
+      return ((data || []) as unknown as { id: string; question: string; options: unknown; points: number; sort_order: number; media_url?: string | null; media_kind?: string | null }[])
         .map((q) => ({ ...q, options: (q.options as string[]) || [] })) as Question[];
     },
   });
@@ -258,6 +262,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
               {(questions || []).map((q, i) => (
                 <div key={q.id} className="border border-border rounded-2xl p-4 space-y-2">
                   <p className="text-sm font-bold">{i + 1}. {q.question}</p>
+                  {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} />}
                   {q.options.map((opt, oi) => (
                     <label key={oi} className="flex items-center gap-2 text-xs cursor-pointer">
                       <input

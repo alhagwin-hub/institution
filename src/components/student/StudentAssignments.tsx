@@ -4,6 +4,7 @@ import { Loader2, NotebookPen, CalendarDays, CheckCircle2, Send, Lock, ShieldAle
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { TaskMediaViewer, VoiceRecorder } from "@/components/common/TaskMedia";
 
 type Assignment = {
   id: string;
@@ -13,6 +14,8 @@ type Assignment = {
   due_at: string | null;
   max_points: number;
   trainer_id: string;
+  media_url: string | null;
+  media_kind: string | null;
 };
 
 type Submission = {
@@ -20,6 +23,8 @@ type Submission = {
   assignment_id: string;
   content: string | null;
   file_url: string | null;
+  audio_url: string | null;
+  student_note: string | null;
   grade: number | null;
   submitted_at: string;
 };
@@ -31,18 +36,22 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
   const [active, setActive] = useState<Assignment | null>(null);
   const [content, setContent] = useState("");
   const [fileUrl, setFileUrl] = useState("");
+  const [audioPath, setAudioPath] = useState<string | null>(null);
+  const [note, setNote] = useState("");
   const [violations, setViolations] = useState(0);
   const violationsRef = useRef(0);
   const submittedRef = useRef(false);
   const contentRef = useRef("");
   const fileRef = useRef("");
+  const audioRef = useRef<string | null>(null);
+  const noteRef = useRef("");
 
   const { data, isLoading } = useQuery({
     queryKey: ["student-assignments", userId],
     queryFn: async () => {
       const { data: rows, error } = await supabase
         .from("assignments")
-        .select("id, title, description, section_id, due_at, max_points, trainer_id")
+        .select("id, title, description, section_id, due_at, max_points, trainer_id, media_url, media_kind")
         .eq("is_published", true)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -53,7 +62,7 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
 
       const { data: subs } = await supabase
         .from("assignment_submissions")
-        .select("id, assignment_id, content, file_url, grade, submitted_at")
+        .select("id, assignment_id, content, file_url, audio_url, student_note, grade, submitted_at")
         .eq("user_id", userId);
 
       const trainerIds = Array.from(new Set(assignments.map((a) => a.trainer_id)));
@@ -85,6 +94,8 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
           user_id: userId,
           content: contentRef.current.trim() || null,
           file_url: fileRef.current.trim() || null,
+          audio_url: audioRef.current,
+          student_note: noteRef.current.trim() || null,
           submitted_at: new Date().toISOString(),
         },
         { onConflict: "assignment_id,user_id" },
@@ -99,6 +110,8 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
       await exitLock();
       setActive(null);
       setContent(""); setFileUrl(""); setViolations(0);
+      setAudioPath(null); setNote("");
+      audioRef.current = null; noteRef.current = "";
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -108,8 +121,12 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
     setActive(a);
     setContent(sub?.content || "");
     setFileUrl(sub?.file_url || "");
+    setAudioPath(sub?.audio_url || null);
+    setNote(sub?.student_note || "");
     contentRef.current = sub?.content || "";
     fileRef.current = sub?.file_url || "";
+    audioRef.current = sub?.audio_url || null;
+    noteRef.current = sub?.student_note || "";
     setViolations(0);
     violationsRef.current = 0;
     setTimeout(async () => {
@@ -149,7 +166,7 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
       if (error) console.error("violation log failed", error);
       setViolations(next);
       if (next >= MAX_VIOLATIONS) {
-        const hasAnswer = !!(contentRef.current.trim() || fileRef.current.trim());
+        const hasAnswer = !!(contentRef.current.trim() || fileRef.current.trim() || audioRef.current);
         if (!hasAnswer) {
           // لا نسلّم إجابة فارغة — نغلق الجلسة ويمكن للطالب المحاولة مجددًا
           toast.error("تم إغلاق الواجب بسبب الخروج المتكرر. لم يتم تسليم أي إجابة، يمكنك البدء من جديد.");
@@ -157,6 +174,7 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
           await exitLock();
           setActive(null);
           setContent(""); setFileUrl(""); setViolations(0);
+          setAudioPath(null); setNote(""); noteRef.current = "";
           return;
         }
         toast.error("تم رصد خروج متكرر، سيتم تسليم الواجب تلقائيًا");
@@ -286,6 +304,8 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
           {active?.description && (
             <p className="text-xs text-muted-foreground whitespace-pre-wrap select-none">{active.description}</p>
           )}
+          {active?.media_url && <TaskMediaViewer path={active.media_url} kind={active.media_kind} />}
+
 
           <div className="space-y-3">
             <div>
@@ -308,12 +328,30 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
                 placeholder="https://…"
               />
             </div>
+            <div>
+              <label className="text-xs font-semibold text-muted-foreground block mb-1.5">إجابة صوتية (للمحادثة والنطق)</label>
+              <VoiceRecorder
+                folder="assignment-answers"
+                value={audioPath}
+                onChange={(p) => { setAudioPath(p); audioRef.current = p; }}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-muted-foreground block mb-1.5">ملاحظة للمدرب (اختياري)</label>
+              <textarea
+                value={note}
+                onChange={(e) => { setNote(e.target.value); noteRef.current = e.target.value; }}
+                rows={2}
+                className="input-base"
+                placeholder="أي ملاحظة تودين إضافتها…"
+              />
+            </div>
           </div>
 
           <DialogFooter>
             <button
               onClick={() => submitMut.mutate()}
-              disabled={submitMut.isPending || (!content.trim() && !fileUrl.trim())}
+              disabled={submitMut.isPending || (!content.trim() && !fileUrl.trim() && !audioPath)}
               className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
             >
               {submitMut.isPending ? "جارٍ التسليم…" : "تسليم الواجب"}

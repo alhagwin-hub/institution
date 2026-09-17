@@ -125,36 +125,42 @@ export type Database = {
       assignment_submissions: {
         Row: {
           assignment_id: string
+          audio_url: string | null
           content: string | null
           created_at: string
           feedback: string | null
           file_url: string | null
           grade: number | null
           id: string
+          student_note: string | null
           submitted_at: string
           updated_at: string
           user_id: string
         }
         Insert: {
           assignment_id: string
+          audio_url?: string | null
           content?: string | null
           created_at?: string
           feedback?: string | null
           file_url?: string | null
           grade?: number | null
           id?: string
+          student_note?: string | null
           submitted_at?: string
           updated_at?: string
           user_id: string
         }
         Update: {
           assignment_id?: string
+          audio_url?: string | null
           content?: string | null
           created_at?: string
           feedback?: string | null
           file_url?: string | null
           grade?: number | null
           id?: string
+          student_note?: string | null
           submitted_at?: string
           updated_at?: string
           user_id?: string
@@ -213,6 +219,8 @@ export type Database = {
           id: string
           is_published: boolean
           max_points: number
+          media_kind: string | null
+          media_url: string | null
           section_id: string | null
           title: string
           trainer_id: string
@@ -226,6 +234,8 @@ export type Database = {
           id?: string
           is_published?: boolean
           max_points?: number
+          media_kind?: string | null
+          media_url?: string | null
           section_id?: string | null
           title: string
           trainer_id: string
@@ -239,6 +249,8 @@ export type Database = {
           id?: string
           is_published?: boolean
           max_points?: number
+          media_kind?: string | null
+          media_url?: string | null
           section_id?: string | null
           title?: string
           trainer_id?: string
@@ -783,6 +795,8 @@ export type Database = {
           correct_index: number
           created_at: string
           id: string
+          media_kind: string | null
+          media_url: string | null
           options: Json
           points: number
           question: string
@@ -794,6 +808,8 @@ export type Database = {
           correct_index?: number
           created_at?: string
           id?: string
+          media_kind?: string | null
+          media_url?: string | null
           options?: Json
           points?: number
           question: string
@@ -805,6 +821,8 @@ export type Database = {
           correct_index?: number
           created_at?: string
           id?: string
+          media_kind?: string | null
+          media_url?: string | null
           options?: Json
           points?: number
           question?: string
@@ -1172,6 +1190,47 @@ export type Database = {
           },
         ]
       }
+      student_points: {
+        Row: {
+          created_at: string
+          id: string
+          points: number
+          reason: string | null
+          section_id: string
+          trainer_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          points?: number
+          reason?: string | null
+          section_id: string
+          trainer_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          points?: number
+          reason?: string | null
+          section_id?: string
+          trainer_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_points_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       study_plan_items: {
         Row: {
           content: string | null
@@ -1380,6 +1439,8 @@ export type Database = {
         Args: { _quiz_id: string }
         Returns: {
           id: string
+          media_kind: string
+          media_url: string
           options: Json
           points: number
           question: string

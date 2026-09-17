@@ -7,6 +7,7 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { TaskMediaUpload } from "@/components/common/TaskMedia";
 
 type SectionLite = { id: string; name: string; course_id: string; courses?: { title: string } | null };
 
@@ -26,9 +27,11 @@ type QuestionDraft = {
   options: string[];
   correct_index: number;
   points: number;
+  media_url: string | null;
+  media_kind: string | null;
 };
 
-const emptyQuestion = (): QuestionDraft => ({ question: "", options: ["", "", "", ""], correct_index: 0, points: 1 });
+const emptyQuestion = (): QuestionDraft => ({ question: "", options: ["", "", "", ""], correct_index: 0, points: 1, media_url: null, media_kind: null });
 
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div>
@@ -110,6 +113,8 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
         correct_index: q.correct_index,
         points: q.points || 1,
         sort_order: i + 1,
+        media_url: q.media_url,
+        media_kind: q.media_kind,
       }));
       const { error: e2 } = await supabase.from("quiz_questions").insert(rows);
       if (e2) throw e2;
@@ -341,6 +346,15 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
                     />
                     <span className="text-[11px] text-muted-foreground">حدّد الإجابة الصحيحة بالدائرة بجانب الخيار</span>
                   </div>
+                  <TaskMediaUpload
+                    folder="quiz"
+                    value={q.media_url}
+                    kind={q.media_kind}
+                    label="مرفق السؤال (صوت للاستماع أو صورة أو فيديو)"
+                    onChange={(path, kind) =>
+                      setQuestions(questions.map((x, i) => (i === qi ? { ...x, media_url: path, media_kind: kind } : x)))
+                    }
+                  />
                 </div>
               ))}
             </div>

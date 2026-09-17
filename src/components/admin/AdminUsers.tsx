@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Users, Search, Phone, BookOpen, Trash2 } from "lucide-react";
+import { Loader2, Users, Search, Phone, BookOpen, Trash2, Download } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
@@ -90,6 +90,29 @@ const AdminUsers = () => {
     });
   }, [profiles, filter, search]);
 
+  const exportCsv = () => {
+    const header = ["الاسم", "الجوال", "النوع", "الحالة", "الدورة المسجلة", "تاريخ التسجيل"];
+    const rows = filtered.map((p) => [
+      p.full_name || "",
+      p.phone || "",
+      p.gender === "female" ? "أنثى" : p.gender === "male" ? "ذكر" : "",
+      p.user_type === "student" ? "طالب" : "زائر",
+      p.enrolled_course_title || "",
+      new Date(p.created_at).toLocaleDateString("ar"),
+    ]);
+    const csv = [header, ...rows]
+      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `المسجلون-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("تم تصدير الملف");
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
@@ -125,15 +148,23 @@ const AdminUsers = () => {
         })}
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input
-          placeholder="ابحث بالاسم أو الجوال أو الدورة..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pr-10"
-        />
+      {/* Search + export */}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            placeholder="ابحث بالاسم أو الجوال أو الدورة..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pr-10"
+          />
+        </div>
+        <button
+          onClick={exportCsv}
+          className="inline-flex items-center justify-center gap-2 border border-border rounded-xl px-4 py-2.5 text-xs font-bold hover:bg-muted"
+        >
+          <Download className="w-4 h-4" /> تصدير Excel
+        </button>
       </div>
 
       {/* List */}

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import TrainerQuizzes from "@/components/trainer/TrainerQuizzes";
 import TrainerAssignments from "@/components/trainer/TrainerAssignments";
+import TrainerPoints from "@/components/trainer/TrainerPoints";
 import TrainerGrades from "@/components/trainer/TrainerGrades";
 import TrainerContent from "@/components/trainer/TrainerContent";
 import TrainerRecordings from "@/components/trainer/TrainerRecordings";
@@ -362,7 +363,10 @@ const TrainerDashboard = () => {
             )}
 
             {activeTab === "grades" && userId && (
-              <TrainerGrades userId={userId} sections={sections ?? []} />
+              <div className="space-y-6">
+                <TrainerGrades userId={userId} sections={sections ?? []} />
+                <TrainerPoints userId={userId} sections={sections ?? []} />
+              </div>
             )}
 
             {activeTab === "content" && userId && (
