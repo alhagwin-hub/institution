@@ -4,6 +4,7 @@ import { Loader2, NotebookPen, CalendarDays, CheckCircle2, Send, Lock, ShieldAle
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { TaskMediaViewer, VoiceRecorder } from "@/components/common/TaskMedia";
 
 type Assignment = {
   id: string;
@@ -13,6 +14,8 @@ type Assignment = {
   due_at: string | null;
   max_points: number;
   trainer_id: string;
+  media_url: string | null;
+  media_kind: string | null;
 };
 
 type Submission = {
@@ -20,6 +23,8 @@ type Submission = {
   assignment_id: string;
   content: string | null;
   file_url: string | null;
+  audio_url: string | null;
+  student_note: string | null;
   grade: number | null;
   submitted_at: string;
 };
