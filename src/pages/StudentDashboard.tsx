@@ -232,6 +232,8 @@ const StudentDashboard = () => {
             </Link>
           </div>
 
+          <StudentProfileGate profile={profile as never} />
+
           {user && <StudentSections userId={user.id} />}
 
           {user && <StudentQuizzes userId={user.id} />}
