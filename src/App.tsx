@@ -16,6 +16,7 @@ import ContactPage from "./pages/ContactPage.tsx";
 import CourseDetailPage from "./pages/CourseDetailPage.tsx";
 import EnrollmentFormPage from "./pages/EnrollmentFormPage.tsx";
 import AssistantPage from "./pages/AssistantPage.tsx";
+import TypingPracticePage from "./pages/TypingPracticePage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import AdminLogin from "./pages/AdminLogin.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";

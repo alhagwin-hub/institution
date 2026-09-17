@@ -75,7 +75,7 @@ const TypingPracticePage = () => {
       <Seo
         title="التدريب على الطباعة"
         description="تدرب على الطباعة بلوحة المفاتيح مع قياس السرعة وعدد الكلمات والأخطاء في معهد بناء المستقبل المشرق."
-        canonicalPath="/typing"
+        path="/typing"
       />
       <div className="min-h-screen flex flex-col bg-muted/30">
         <TopBar />
