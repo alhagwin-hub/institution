@@ -231,6 +231,8 @@ const StudentDashboard = () => {
 
           {user && <StudentGrades userId={user.id} />}
 
+          {user && <StudentContent userId={user.id} />}
+
           {/* Paid / completed courses */}
           <div className="mb-8">
             <h2 className="text-lg font-bold text-foreground mb-3">

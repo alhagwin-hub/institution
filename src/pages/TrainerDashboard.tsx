@@ -62,7 +62,7 @@ const TrainerDashboard = () => {
   const [ready, setReady] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"sections" | "live" | "quizzes" | "assignments" | "grades">("sections");
+  const [activeTab, setActiveTab] = useState<"sections" | "live" | "quizzes" | "assignments" | "grades" | "content">("sections");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Session | null>(null);
   const [form, setForm] = useState({ ...emptySession });
@@ -333,6 +333,7 @@ const TrainerDashboard = () => {
                 { id: "quizzes", label: "الاختبارات", icon: ClipboardList },
                 { id: "assignments", label: "الواجبات", icon: NotebookPen },
                 { id: "grades", label: "الدرجات", icon: Award },
+                { id: "content", label: "الخطة والمحتوى", icon: BookMarked },
                 { id: "live", label: "البث المباشر", icon: Radio },
               ].map((t) => {
                 const Icon = t.icon;
