@@ -312,6 +312,15 @@ const AssignmentSubmissions = ({ assignment }: { assignment: Assignment }) => {
                   رابط المرفق
                 </a>
               )}
+              {r.sub.student_note && (
+                <p className="text-[11px] text-muted-foreground whitespace-pre-wrap bg-muted/30 rounded-xl p-3">ملاحظة الطالب: {r.sub.student_note}</p>
+              )}
+              {r.sub.audio_url && (
+                <div className="space-y-1">
+                  <span className="text-[10px] font-bold text-muted-foreground">إجابة صوتية</span>
+                  <TaskMediaViewer path={r.sub.audio_url} kind="audio" />
+                </div>
+              )}
               <div className="flex items-center gap-2">
                 <span className="text-[11px] text-muted-foreground">الدرجة</span>
                 <input
