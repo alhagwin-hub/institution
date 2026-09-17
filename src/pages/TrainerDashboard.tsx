@@ -9,7 +9,8 @@ import {
 import TrainerQuizzes from "@/components/trainer/TrainerQuizzes";
 import TrainerAssignments from "@/components/trainer/TrainerAssignments";
 import TrainerGrades from "@/components/trainer/TrainerGrades";
-import { NotebookPen, Award } from "lucide-react";
+import TrainerContent from "@/components/trainer/TrainerContent";
+import { NotebookPen, Award, BookMarked } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
