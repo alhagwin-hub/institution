@@ -8,7 +8,8 @@ import {
 } from "lucide-react";
 import TrainerQuizzes from "@/components/trainer/TrainerQuizzes";
 import TrainerAssignments from "@/components/trainer/TrainerAssignments";
-import { NotebookPen } from "lucide-react";
+import TrainerGrades from "@/components/trainer/TrainerGrades";
+import { NotebookPen, Award } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
@@ -60,7 +61,7 @@ const TrainerDashboard = () => {
   const [ready, setReady] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"sections" | "live" | "quizzes" | "assignments">("sections");
+  const [activeTab, setActiveTab] = useState<"sections" | "live" | "quizzes" | "assignments" | "grades">("sections");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Session | null>(null);
   const [form, setForm] = useState({ ...emptySession });
@@ -330,6 +331,7 @@ const TrainerDashboard = () => {
                 { id: "sections", label: "الشُعب والجلسات", icon: Users },
                 { id: "quizzes", label: "الاختبارات", icon: ClipboardList },
                 { id: "assignments", label: "الواجبات", icon: NotebookPen },
+                { id: "grades", label: "الدرجات", icon: Award },
                 { id: "live", label: "البث المباشر", icon: Radio },
               ].map((t) => {
                 const Icon = t.icon;
@@ -354,6 +356,10 @@ const TrainerDashboard = () => {
 
             {activeTab === "assignments" && userId && (
               <TrainerAssignments userId={userId} sections={sections ?? []} />
+            )}
+
+            {activeTab === "grades" && userId && (
+              <TrainerGrades userId={userId} sections={sections ?? []} />
             )}
 
             {activeTab === "live" && (

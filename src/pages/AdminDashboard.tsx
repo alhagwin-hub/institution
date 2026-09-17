@@ -17,6 +17,8 @@ import AdminHeroImages from "@/components/admin/AdminHeroImages";
 import AdminUsers from "@/components/admin/AdminUsers";
 import AdminPayments from "@/components/admin/AdminPayments";
 import AdminRecordings from "@/components/admin/AdminRecordings";
+import AdminGrades from "@/components/admin/AdminGrades";
+import { Award } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -136,6 +138,10 @@ const AdminDashboard = () => {
               <CreditCard className="w-4 h-4" />
               <span>المدفوعات</span>
             </TabsTrigger>
+            <TabsTrigger value="grades" className="gap-2 flex-1 min-w-[120px]">
+              <Award className="w-4 h-4" />
+              <span>الدرجات</span>
+            </TabsTrigger>
             <TabsTrigger value="recordings" className="gap-2 flex-1 min-w-[120px]">
               <Video className="w-4 h-4" />
               <span>التسجيلات</span>
@@ -179,6 +185,9 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="payments">
             <AdminPayments />
+          </TabsContent>
+          <TabsContent value="grades">
+            <AdminGrades />
           </TabsContent>
           <TabsContent value="recordings">
             <AdminRecordings />
