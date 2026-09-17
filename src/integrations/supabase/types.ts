@@ -958,6 +958,53 @@ export type Database = {
           },
         ]
       }
+      recording_attachments: {
+        Row: {
+          created_at: string
+          created_by: string
+          file_url: string | null
+          id: string
+          kind: string
+          link_url: string | null
+          note: string | null
+          recording_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          file_url?: string | null
+          id?: string
+          kind?: string
+          link_url?: string | null
+          note?: string | null
+          recording_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          file_url?: string | null
+          id?: string
+          kind?: string
+          link_url?: string | null
+          note?: string | null
+          recording_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recording_attachments_recording_id_fkey"
+            columns: ["recording_id"]
+            isOneToOne: false
+            referencedRelation: "lecture_recordings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       section_students: {
         Row: {
           created_at: string
