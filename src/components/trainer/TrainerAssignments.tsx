@@ -39,10 +39,13 @@ const TrainerAssignments = ({ userId, sections }: { userId: string; sections: Se
   const [dueAt, setDueAt] = useState("");
   const [maxPoints, setMaxPoints] = useState("10");
   const [publish, setPublish] = useState(true);
+  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+  const [mediaKind, setMediaKind] = useState<MediaKind | null>(null);
 
   const resetForm = () => {
     setTitle(""); setDescription(""); setSectionId(sections[0]?.id || "");
     setDueAt(""); setMaxPoints("10"); setPublish(true);
+    setMediaUrl(null); setMediaKind(null);
   };
 
   const { data: assignments, isLoading } = useQuery({
