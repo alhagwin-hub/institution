@@ -62,7 +62,7 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
 
       const { data: subs } = await supabase
         .from("assignment_submissions")
-        .select("id, assignment_id, content, file_url, grade, submitted_at")
+        .select("id, assignment_id, content, file_url, audio_url, student_note, grade, submitted_at")
         .eq("user_id", userId);
 
       const trainerIds = Array.from(new Set(assignments.map((a) => a.trainer_id)));
