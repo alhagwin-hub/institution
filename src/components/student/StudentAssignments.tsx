@@ -110,6 +110,8 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
       await exitLock();
       setActive(null);
       setContent(""); setFileUrl(""); setViolations(0);
+      setAudioPath(null); setNote("");
+      audioRef.current = null; noteRef.current = "";
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -119,8 +121,12 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
     setActive(a);
     setContent(sub?.content || "");
     setFileUrl(sub?.file_url || "");
+    setAudioPath(sub?.audio_url || null);
+    setNote(sub?.student_note || "");
     contentRef.current = sub?.content || "";
     fileRef.current = sub?.file_url || "";
+    audioRef.current = sub?.audio_url || null;
+    noteRef.current = sub?.student_note || "";
     setViolations(0);
     violationsRef.current = 0;
     setTimeout(async () => {
