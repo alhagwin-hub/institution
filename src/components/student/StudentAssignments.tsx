@@ -304,6 +304,8 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
           {active?.description && (
             <p className="text-xs text-muted-foreground whitespace-pre-wrap select-none">{active.description}</p>
           )}
+          {active?.media_url && <TaskMediaViewer path={active.media_url} kind={active.media_kind} />}
+
 
           <div className="space-y-3">
             <div>
