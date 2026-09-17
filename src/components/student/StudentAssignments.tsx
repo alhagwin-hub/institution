@@ -166,7 +166,7 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
       if (error) console.error("violation log failed", error);
       setViolations(next);
       if (next >= MAX_VIOLATIONS) {
-        const hasAnswer = !!(contentRef.current.trim() || fileRef.current.trim());
+        const hasAnswer = !!(contentRef.current.trim() || fileRef.current.trim() || audioRef.current);
         if (!hasAnswer) {
           // لا نسلّم إجابة فارغة — نغلق الجلسة ويمكن للطالب المحاولة مجددًا
           toast.error("تم إغلاق الواجب بسبب الخروج المتكرر. لم يتم تسليم أي إجابة، يمكنك البدء من جديد.");
