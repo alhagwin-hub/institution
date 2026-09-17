@@ -90,6 +90,29 @@ const AdminUsers = () => {
     });
   }, [profiles, filter, search]);
 
+  const exportCsv = () => {
+    const header = ["الاسم", "الجوال", "النوع", "الحالة", "الدورة المسجلة", "تاريخ التسجيل"];
+    const rows = filtered.map((p) => [
+      p.full_name || "",
+      p.phone || "",
+      p.gender === "female" ? "أنثى" : p.gender === "male" ? "ذكر" : "",
+      p.user_type === "student" ? "طالب" : "زائر",
+      p.enrolled_course_title || "",
+      new Date(p.created_at).toLocaleDateString("ar"),
+    ]);
+    const csv = [header, ...rows]
+      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `المسجلون-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("تم تصدير الملف");
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
