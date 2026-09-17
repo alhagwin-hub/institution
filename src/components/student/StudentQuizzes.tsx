@@ -4,6 +4,7 @@ import { Loader2, ClipboardList, CalendarDays, CheckCircle2, ShieldAlert, Lock }
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { TaskMediaViewer } from "@/components/common/TaskMedia";
 
 type Quiz = {
   id: string;
