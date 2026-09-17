@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Users, Search, Phone, BookOpen, Trash2 } from "lucide-react";
+import { Loader2, Users, Search, Phone, BookOpen, Trash2, Download } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
