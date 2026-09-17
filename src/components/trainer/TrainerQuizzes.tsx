@@ -346,6 +346,15 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
                     />
                     <span className="text-[11px] text-muted-foreground">حدّد الإجابة الصحيحة بالدائرة بجانب الخيار</span>
                   </div>
+                  <TaskMediaUpload
+                    folder="quiz"
+                    value={q.media_url}
+                    kind={q.media_kind}
+                    label="مرفق السؤال (صوت للاستماع أو صورة أو فيديو)"
+                    onChange={(path, kind) =>
+                      setQuestions(questions.map((x, i) => (i === qi ? { ...x, media_url: path, media_kind: kind } : x)))
+                    }
+                  />
                 </div>
               ))}
             </div>
