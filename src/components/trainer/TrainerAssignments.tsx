@@ -71,6 +71,8 @@ const TrainerAssignments = ({ userId, sections }: { userId: string; sections: Se
         due_at: dueAt ? new Date(dueAt).toISOString() : null,
         max_points: Number(maxPoints) || 10,
         is_published: publish,
+        media_url: mediaUrl,
+        media_kind: mediaKind,
       });
       if (error) throw error;
     },
