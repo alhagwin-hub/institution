@@ -31,7 +31,6 @@ const Index = () => {
       const { data, error } = await supabase
         .from("public_testimonials")
         .select("id, full_name, comment, rating, course_title")
-        .eq("status", "approved")
         .order("created_at", { ascending: false })
         .limit(6);
       if (error) throw error;
