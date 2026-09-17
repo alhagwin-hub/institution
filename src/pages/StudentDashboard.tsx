@@ -16,6 +16,7 @@ import StudentQuizzes from "@/components/student/StudentQuizzes";
 import StudentAssignments from "@/components/student/StudentAssignments";
 import StudentGrades from "@/components/student/StudentGrades";
 import StudentContent from "@/components/student/StudentContent";
+import StudentRecordings from "@/components/student/StudentRecordings";
 import { getCurrentUserRoles } from "@/lib/roles";
 
 const StudentDashboard = () => {
@@ -239,6 +240,8 @@ const StudentDashboard = () => {
           {user && <StudentGrades userId={user.id} />}
 
           {user && <StudentContent userId={user.id} />}
+
+          {user && <StudentRecordings userId={user.id} />}
 
           {/* Paid / completed courses */}
           <div className="mb-8">
