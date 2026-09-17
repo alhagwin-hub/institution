@@ -36,11 +36,15 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
   const [active, setActive] = useState<Assignment | null>(null);
   const [content, setContent] = useState("");
   const [fileUrl, setFileUrl] = useState("");
+  const [audioPath, setAudioPath] = useState<string | null>(null);
+  const [note, setNote] = useState("");
   const [violations, setViolations] = useState(0);
   const violationsRef = useRef(0);
   const submittedRef = useRef(false);
   const contentRef = useRef("");
   const fileRef = useRef("");
+  const audioRef = useRef<string | null>(null);
+  const noteRef = useRef("");
 
   const { data, isLoading } = useQuery({
     queryKey: ["student-assignments", userId],
