@@ -328,12 +328,30 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
                 placeholder="https://…"
               />
             </div>
+            <div>
+              <label className="text-xs font-semibold text-muted-foreground block mb-1.5">إجابة صوتية (للمحادثة والنطق)</label>
+              <VoiceRecorder
+                folder="assignment-answers"
+                value={audioPath}
+                onChange={(p) => { setAudioPath(p); audioRef.current = p; }}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-muted-foreground block mb-1.5">ملاحظة للمدرب (اختياري)</label>
+              <textarea
+                value={note}
+                onChange={(e) => { setNote(e.target.value); noteRef.current = e.target.value; }}
+                rows={2}
+                className="input-base"
+                placeholder="أي ملاحظة تودين إضافتها…"
+              />
+            </div>
           </div>
 
           <DialogFooter>
             <button
               onClick={() => submitMut.mutate()}
-              disabled={submitMut.isPending || (!content.trim() && !fileUrl.trim())}
+              disabled={submitMut.isPending || (!content.trim() && !fileUrl.trim() && !audioPath)}
               className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
             >
               {submitMut.isPending ? "جارٍ التسليم…" : "تسليم الواجب"}
