@@ -5,6 +5,8 @@ import { Loader2, Plus, Trash2, NotebookPen, CalendarDays, Eye, EyeOff, Users } 
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { TaskMediaUpload, TaskMediaViewer } from "@/components/common/TaskMedia";
+import type { MediaKind } from "@/lib/taskMedia";
 
 type SectionLite = { id: string; name: string; course_id: string; courses?: { title: string } | null };
 
