@@ -51,7 +51,7 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
     queryFn: async () => {
       const { data: rows, error } = await supabase
         .from("assignments")
-        .select("id, title, description, section_id, due_at, max_points, trainer_id")
+        .select("id, title, description, section_id, due_at, max_points, trainer_id, media_url, media_kind")
         .eq("is_published", true)
         .order("created_at", { ascending: false });
       if (error) throw error;
