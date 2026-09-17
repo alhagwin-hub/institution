@@ -27,9 +27,11 @@ type QuestionDraft = {
   options: string[];
   correct_index: number;
   points: number;
+  media_url: string | null;
+  media_kind: string | null;
 };
 
-const emptyQuestion = (): QuestionDraft => ({ question: "", options: ["", "", "", ""], correct_index: 0, points: 1 });
+const emptyQuestion = (): QuestionDraft => ({ question: "", options: ["", "", "", ""], correct_index: 0, points: 1, media_url: null, media_kind: null });
 
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div>
