@@ -174,6 +174,7 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
           await exitLock();
           setActive(null);
           setContent(""); setFileUrl(""); setViolations(0);
+          setAudioPath(null); setNote(""); noteRef.current = "";
           return;
         }
         toast.error("تم رصد خروج متكرر، سيتم تسليم الواجب تلقائيًا");
