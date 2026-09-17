@@ -41,6 +41,87 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          is_read: boolean
+          kind: string
+          ref_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          kind?: string
+          ref_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          kind?: string
+          ref_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      announcements: {
+        Row: {
+          author_id: string
+          body: string | null
+          course_id: string | null
+          created_at: string
+          id: string
+          section_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          body?: string | null
+          course_id?: string | null
+          created_at?: string
+          id?: string
+          section_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string | null
+          course_id?: string | null
+          created_at?: string
+          id?: string
+          section_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "announcements_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       assignment_submissions: {
         Row: {
           assignment_id: string
@@ -467,6 +548,59 @@ export type Database = {
           webhook_received_at?: string | null
         }
         Relationships: []
+      }
+      grade_entries: {
+        Row: {
+          created_at: string
+          graded_at: string
+          id: string
+          kind: string
+          max_score: number
+          notes: string | null
+          score: number
+          section_id: string
+          title: string
+          trainer_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          graded_at?: string
+          id?: string
+          kind?: string
+          max_score?: number
+          notes?: string | null
+          score?: number
+          section_id: string
+          title: string
+          trainer_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          graded_at?: string
+          id?: string
+          kind?: string
+          max_score?: number
+          notes?: string | null
+          score?: number
+          section_id?: string
+          title?: string
+          trainer_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grade_entries_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       home_selector_items: {
         Row: {
@@ -906,6 +1040,138 @@ export type Database = {
         }
         Relationships: []
       }
+      skill_progress: {
+        Row: {
+          created_at: string
+          id: string
+          note: string | null
+          percent: number
+          section_id: string
+          skill: string
+          trainer_id: string
+          updated_at: string
+          user_id: string
+          week_start: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          percent?: number
+          section_id: string
+          skill: string
+          trainer_id: string
+          updated_at?: string
+          user_id: string
+          week_start?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          note?: string | null
+          percent?: number
+          section_id?: string
+          skill?: string
+          trainer_id?: string
+          updated_at?: string
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "skill_progress_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      student_highlights: {
+        Row: {
+          created_at: string
+          id: string
+          reason: string | null
+          section_id: string
+          trainer_id: string
+          user_id: string
+          week_start: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          reason?: string | null
+          section_id: string
+          trainer_id: string
+          user_id: string
+          week_start?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reason?: string | null
+          section_id?: string
+          trainer_id?: string
+          user_id?: string
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_highlights_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      study_plan_items: {
+        Row: {
+          content: string | null
+          created_at: string
+          day_date: string | null
+          day_label: string | null
+          id: string
+          section_id: string
+          sort_order: number
+          title: string
+          trainer_id: string
+          updated_at: string
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          day_date?: string | null
+          day_label?: string | null
+          id?: string
+          section_id: string
+          sort_order?: number
+          title: string
+          trainer_id: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          day_date?: string | null
+          day_label?: string | null
+          id?: string
+          section_id?: string
+          sort_order?: number
+          title?: string
+          trainer_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_plan_items_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       testimonials: {
         Row: {
           comment: string
@@ -962,6 +1228,75 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      worksheets: {
+        Row: {
+          audience: string
+          audio_url: string | null
+          course_id: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          file_url: string | null
+          id: string
+          is_public: boolean
+          level: string | null
+          link_url: string | null
+          section_id: string | null
+          source: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          audience?: string
+          audio_url?: string | null
+          course_id?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          file_url?: string | null
+          id?: string
+          is_public?: boolean
+          level?: string | null
+          link_url?: string | null
+          section_id?: string | null
+          source?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          audience?: string
+          audio_url?: string | null
+          course_id?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          file_url?: string | null
+          id?: string
+          is_public?: boolean
+          level?: string | null
+          link_url?: string | null
+          section_id?: string | null
+          source?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worksheets_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "worksheets_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

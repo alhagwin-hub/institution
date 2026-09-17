@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { BookOpen, MessageSquarePlus, LogOut, GraduationCap, Star, Clock, CheckCircle2 } from "lucide-react";
+import { BookOpen, MessageSquarePlus, LogOut, GraduationCap, Star, Clock, CheckCircle2, Keyboard } from "lucide-react";
 import PageTransition from "@/components/PageTransition";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
@@ -14,6 +14,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import StudentSections from "@/components/student/StudentSections";
 import StudentQuizzes from "@/components/student/StudentQuizzes";
 import StudentAssignments from "@/components/student/StudentAssignments";
+import StudentGrades from "@/components/student/StudentGrades";
+import StudentContent from "@/components/student/StudentContent";
 import { getCurrentUserRoles } from "@/lib/roles";
 
 const StudentDashboard = () => {
@@ -198,7 +200,14 @@ const StudentDashboard = () => {
           </motion.div>
 
           {/* Quick actions */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <Link to="/typing" className="card-modern p-6 hover:shadow-lg transition-shadow group">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                <Keyboard className="w-6 h-6 text-primary" />
+              </div>
+              <h3 className="font-bold text-card-foreground mb-1">التدريب على الطباعة</h3>
+              <p className="text-xs text-muted-foreground">تمرّن وقِس سرعتك ودقتك وعدد أخطائك.</p>
+            </Link>
             <Link
               to="/courses"
               className="card-modern p-6 hover:shadow-lg transition-shadow group"
@@ -226,6 +235,10 @@ const StudentDashboard = () => {
           {user && <StudentQuizzes userId={user.id} />}
 
           {user && <StudentAssignments userId={user.id} />}
+
+          {user && <StudentGrades userId={user.id} />}
+
+          {user && <StudentContent userId={user.id} />}
 
           {/* Paid / completed courses */}
           <div className="mb-8">
