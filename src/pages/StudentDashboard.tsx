@@ -15,6 +15,7 @@ import StudentSections from "@/components/student/StudentSections";
 import StudentQuizzes from "@/components/student/StudentQuizzes";
 import StudentAssignments from "@/components/student/StudentAssignments";
 import StudentPoints from "@/components/student/StudentPoints";
+import StudentProfileGate from "@/components/student/StudentProfileGate";
 import StudentGrades from "@/components/student/StudentGrades";
 import StudentContent from "@/components/student/StudentContent";
 import StudentRecordings from "@/components/student/StudentRecordings";
