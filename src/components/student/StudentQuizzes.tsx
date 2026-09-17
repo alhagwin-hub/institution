@@ -262,6 +262,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
               {(questions || []).map((q, i) => (
                 <div key={q.id} className="border border-border rounded-2xl p-4 space-y-2">
                   <p className="text-sm font-bold">{i + 1}. {q.question}</p>
+                  {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} />}
                   {q.options.map((opt, oi) => (
                     <label key={oi} className="flex items-center gap-2 text-xs cursor-pointer">
                       <input
