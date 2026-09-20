@@ -129,9 +129,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
       if (submittedRef.current || !active) return;
       const next = violationsRef.current + 1;
       violationsRef.current = next;
-      const { error } = await supabase
-        .from("quiz_violations")
-        .upsert({ quiz_id: active.id, user_id: userId, count: next }, { onConflict: "quiz_id,user_id" });
+      const { error } = await supabase.rpc("bump_quiz_violation", { _quiz_id: active.id });
       if (error) console.error("violation log failed", error);
       setViolations(next);
       if (next >= MAX_VIOLATIONS) {

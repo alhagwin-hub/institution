@@ -160,9 +160,7 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
       if (submittedRef.current || !active) return;
       const next = violationsRef.current + 1;
       violationsRef.current = next;
-      const { error } = await supabase
-        .from("assignment_violations")
-        .upsert({ assignment_id: active.id, user_id: userId, count: next }, { onConflict: "assignment_id,user_id" });
+      const { error } = await supabase.rpc("bump_assignment_violation", { _assignment_id: active.id });
       if (error) console.error("violation log failed", error);
       setViolations(next);
       if (next >= MAX_VIOLATIONS) {
