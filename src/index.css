@@ -48,11 +48,11 @@
 
     --hero-overlay: 220 39% 11%; /* dark CTA gray-900 */
 
-    --gradient-primary: linear-gradient(135deg, hsl(192, 91%, 36%), hsl(187, 85%, 53%));
-    --gradient-hero: linear-gradient(135deg, hsl(220, 39%, 11%) 0%, hsl(217, 33%, 17%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-hero: linear-gradient(135deg, hsl(var(--hero-overlay)) 0%, hsl(var(--primary-dark)) 100%);
     --shadow-card: 0 1px 3px hsl(220 39% 11% / 0.04), 0 6px 16px hsl(220 39% 11% / 0.06);
     --shadow-card-hover: 0 4px 12px hsl(220 39% 11% / 0.06), 0 16px 40px hsl(220 39% 11% / 0.1);
-    --shadow-elevated: 0 8px 30px hsl(192 91% 36% / 0.18);
+    --shadow-elevated: 0 8px 30px hsl(var(--primary) / 0.18);
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -62,6 +62,13 @@
     --sidebar-accent-foreground: 240 5.9% 10%;
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    --theme-preset-cyan: 192 91% 36%;
+    --theme-preset-green: 158 64% 34%;
+    --theme-preset-blue: 217 91% 53%;
+    --theme-preset-red: 350 76% 48%;
+    --theme-preset-violet: 266 72% 50%;
+    --theme-preset-gold: 38 92% 42%;
   }
 }
 
@@ -91,19 +98,19 @@
 
 @layer components {
   .gradient-primary {
-    background: linear-gradient(135deg, hsl(192, 91%, 36%), hsl(187, 85%, 53%));
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
   }
 
   .gradient-hero {
-    background: linear-gradient(135deg, hsl(220, 39%, 11%) 0%, hsl(217, 33%, 17%) 100%);
+    background: linear-gradient(135deg, hsl(var(--hero-overlay)) 0%, hsl(var(--primary-dark)) 100%);
   }
 
   .gradient-dark {
-    background: linear-gradient(180deg, hsl(220, 39%, 11%) 0%, hsl(217, 33%, 17%) 100%);
+    background: linear-gradient(180deg, hsl(var(--hero-overlay)) 0%, hsl(var(--primary-dark)) 100%);
   }
 
   .text-gradient {
-    background: linear-gradient(135deg, hsl(192, 91%, 36%), hsl(187, 85%, 53%));
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -129,4 +136,11 @@
   .input-base {
     @apply w-full px-3 py-2 rounded-lg border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary;
   }
+
+  .theme-swatch-cyan { background: hsl(var(--theme-preset-cyan)); }
+  .theme-swatch-green { background: hsl(var(--theme-preset-green)); }
+  .theme-swatch-blue { background: hsl(var(--theme-preset-blue)); }
+  .theme-swatch-red { background: hsl(var(--theme-preset-red)); }
+  .theme-swatch-violet { background: hsl(var(--theme-preset-violet)); }
+  .theme-swatch-gold { background: hsl(var(--theme-preset-gold)); }
 }
