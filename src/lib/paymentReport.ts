@@ -12,6 +12,8 @@ export type PaymentRow = {
   course_title: string | null;
   paid_amount: string | null;
   payment_status: string | null;
+  payment_provider?: string | null;
+  paymob_transaction_id?: string | null;
   tabby_payment_id?: string | null;
   webhook_received_at: string | null;
   created_at: string | null;
@@ -46,13 +48,15 @@ export const fmtDate = (d: string | null | undefined) =>
     ? new Date(d).toLocaleString("ar-SA", { dateStyle: "medium", timeStyle: "short" })
     : "—";
 
-/** يحدّد طريقة الدفع بناءً على وجود معرّف عملية تابي. */
-export const paymentMethod = (r: PaymentRow) =>
-  r.tabby_payment_id
-    ? "تابي — ادفع لاحقًا (Tabby — Pay Later)"
-    : r.payment_status && ["paid", "captured", "authorized"].includes(r.payment_status)
-      ? "تابي (Tabby)"
-      : "—";
+/** يحدّد طريقة الدفع من مزوّد الدفع المسجّل (Paymob/Tabby) أو من معرّفات العملية. */
+export const paymentMethod = (r: PaymentRow) => {
+  const provider = (r.payment_provider || "").toLowerCase();
+  if (provider === "paymob" || r.paymob_transaction_id) return "Paymob — باي موب";
+  if (provider === "tabby" || r.tabby_payment_id) return "تابي — ادفع لاحقًا (Tabby — Pay Later)";
+  if (r.payment_status && ["paid", "captured", "authorized"].includes(r.payment_status))
+    return "تابي (Tabby)";
+  return "—";
+};
 
 const esc = (v: unknown) =>
   String(v ?? "—").replace(/[&<>"]/g, (c) =>
