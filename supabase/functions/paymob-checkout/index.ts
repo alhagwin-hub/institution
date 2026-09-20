@@ -93,8 +93,8 @@ Deno.serve(async (req) => {
   const [firstName, ...rest] = (form.full_name_en || form.full_name_ar || 'Student').trim().split(/\s+/)
   const lastName = rest.join(' ') || 'BBF'
 
-    const redirectUrl = `https://bbf.edu.sa/payment/result?course=${form.course_id ?? ''}`
-    const webhookUrl = 'https://hfnwxpqnhznbkvnhiihq.supabase.co/functions/v1/paymob-webhook'
+  const redirectUrl = `https://bbf.edu.sa/payment/result?course=${form.course_id ?? ''}`
+  const webhookUrl = 'https://hfnwxpqnhznbkvnhiihq.supabase.co/functions/v1/paymob-webhook'
 
   try {
     const intention = await paymobPost('/v1/intention/', {
@@ -130,13 +130,14 @@ Deno.serve(async (req) => {
 
     const clientSecret = intention?.client_secret
     const intentionId = intention?.id
+    const intentionOrderId = intention?.intention_order_id ? String(intention.intention_order_id) : null
     if (!clientSecret || !intentionId) {
       safeLog('intention missing secrets', { intentionId, hasClientSecret: !!clientSecret })
       return json({ error: 'payment init failed' }, 502)
     }
 
     await admin.from('enrollment_forms')
-      .update({ payment_provider: 'paymob' })
+      .update({ payment_provider: 'paymob', paymob_order_id: intentionOrderId })
       .eq('id', form.id)
 
     const checkoutUrl = `${BASE}/unifiedcheckout/?publicKey=${encodeURIComponent(publicKey)}&clientSecret=${encodeURIComponent(clientSecret)}`
