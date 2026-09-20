@@ -98,6 +98,7 @@ const AdminPayments = () => {
       if (error) throw error;
       return data as Payment[];
     },
+    refetchInterval: 10000,
   });
 
   const filtered = (items || []).filter((p) =>

@@ -510,7 +510,10 @@ export type Database = {
           national_id: string | null
           nationality: string | null
           paid_amount: string | null
+          payment_provider: string | null
           payment_status: string | null
+          paymob_order_id: string | null
+          paymob_transaction_id: string | null
           phone: string | null
           program_start_date: string | null
           tabby_payment_id: string | null
@@ -531,7 +534,10 @@ export type Database = {
           national_id?: string | null
           nationality?: string | null
           paid_amount?: string | null
+          payment_provider?: string | null
           payment_status?: string | null
+          paymob_order_id?: string | null
+          paymob_transaction_id?: string | null
           phone?: string | null
           program_start_date?: string | null
           tabby_payment_id?: string | null
@@ -552,7 +558,10 @@ export type Database = {
           national_id?: string | null
           nationality?: string | null
           paid_amount?: string | null
+          payment_provider?: string | null
           payment_status?: string | null
+          paymob_order_id?: string | null
+          paymob_transaction_id?: string | null
           phone?: string | null
           program_start_date?: string | null
           tabby_payment_id?: string | null
