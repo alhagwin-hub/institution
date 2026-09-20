@@ -1,6 +1,6 @@
 import Seo from "@/components/Seo";
 import { useParams, Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2, CalendarDays, MapPin, XCircle, AlertCircle } from "lucide-react";
+import { Clock, ArrowRight, CheckCircle, BookOpen, Award, Users, ArrowLeft, Loader2, CalendarDays, XCircle, AlertCircle } from "lucide-react";
 
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
