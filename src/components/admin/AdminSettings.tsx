@@ -261,17 +261,18 @@ const SiteColorsForm = () => {
           <p className="text-xs font-semibold text-muted-foreground mb-3">ألوان جاهزة</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {COLOR_PRESETS.map((preset) => (
-              <button
+              <Button
                 key={preset.value}
                 type="button"
+                variant="outline"
                 onClick={() => setColor(preset.value)}
-                className="flex items-center gap-2.5 rounded-lg border border-border bg-background p-2.5 text-sm font-semibold hover:border-primary transition-colors"
+                className="h-auto justify-start gap-2.5 p-2.5 hover:border-primary"
                 aria-pressed={color.toLowerCase() === preset.value}
               >
                 <span className={`w-6 h-6 rounded-full shrink-0 ${preset.swatch}`} />
                 <span>{preset.name}</span>
                 {color.toLowerCase() === preset.value && <Check className="w-4 h-4 text-primary me-auto" />}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
