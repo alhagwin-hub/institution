@@ -1085,13 +1085,6 @@ export type Database = {
             referencedRelation: "course_sessions"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "session_attendance_session_id_fkey"
-            columns: ["session_id"]
-            isOneToOne: false
-            referencedRelation: "public_course_sessions"
-            referencedColumns: ["id"]
-          },
         ]
       }
       site_settings: {
@@ -1413,54 +1406,6 @@ export type Database = {
       }
     }
     Views: {
-      public_course_sessions: {
-        Row: {
-          course_id: string | null
-          end_time: string | null
-          id: string | null
-          section_id: string | null
-          session_date: string | null
-          sort_order: number | null
-          start_time: string | null
-          title: string | null
-        }
-        Insert: {
-          course_id?: string | null
-          end_time?: string | null
-          id?: string | null
-          section_id?: string | null
-          session_date?: string | null
-          sort_order?: number | null
-          start_time?: string | null
-          title?: string | null
-        }
-        Update: {
-          course_id?: string | null
-          end_time?: string | null
-          id?: string | null
-          section_id?: string | null
-          session_date?: string | null
-          sort_order?: number | null
-          start_time?: string | null
-          title?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "course_sessions_course_id_fkey"
-            columns: ["course_id"]
-            isOneToOne: false
-            referencedRelation: "courses"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "course_sessions_section_id_fkey"
-            columns: ["section_id"]
-            isOneToOne: false
-            referencedRelation: "course_sections"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       public_testimonials: {
         Row: {
           comment: string | null
