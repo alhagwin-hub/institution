@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { requireAuth } from "../_shared/auth.ts";
 import { parseAmount, buildOrderHistory } from "./orderHistory.ts";
 
 const TABBY_API = "https://api.tabby.ai/api/v2/checkout";
@@ -16,6 +17,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
+    const auth = await requireAuth(req);
+    if (!auth.user) return auth.error;
+
     const SECRET_KEY = Deno.env.get("TABBY_SECRET_KEY") ?? "";
     const PUBLIC_KEY = Deno.env.get("TABBY_PUBLIC_KEY") ?? "";
     const MERCHANT_CODE = Deno.env.get("TABBY_MERCHANT_CODE") ?? "";
@@ -55,6 +59,17 @@ Deno.serve(async (req) => {
         JSON.stringify({ error: "Enrollment not found" }),
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
+    }
+
+    // Ownership check: guest enrollments (no user_id) are allowed; otherwise the caller must own it or be an admin.
+    if (enrollment.user_id && enrollment.user_id !== auth.user.id) {
+      const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: auth.user.id, _role: "admin" });
+      if (!isAdmin) {
+        return new Response(
+          JSON.stringify({ error: "forbidden" }),
+          { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
     }
 
     // Fetch course price
