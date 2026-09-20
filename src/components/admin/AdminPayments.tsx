@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { Loader2, CreditCard, RefreshCw, Webhook, Printer, FileText } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Loader2, CreditCard, RefreshCw, Webhook, Printer, FileText, BadgeCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
@@ -31,6 +31,21 @@ const AdminPayments = () => {
   const info = useInstituteInfo();
   const [filter, setFilter] = useState<(typeof STATUSES)[number]>("all");
   const [registering, setRegistering] = useState(false);
+
+  const confirmManualPayment = useMutation({
+    mutationFn: async (payment: Payment) => {
+      const { error } = await supabase
+        .from("enrollment_forms")
+        .update({ payment_status: "paid" })
+        .eq("id", payment.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("تم اعتماد الإيصال وتحديث الحالة إلى مدفوع");
+      refetch();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   const registerWebhook = async () => {
     setRegistering(true);
@@ -178,7 +193,7 @@ const AdminPayments = () => {
                 <th className="p-3 font-semibold">الحالة</th>
                 <th className="p-3 font-semibold">آخر تحديث</th>
                 <th className="p-3 font-semibold">تاريخ الطلب</th>
-                <th className="p-3 font-semibold">طباعة</th>
+                <th className="p-3 font-semibold">الإجراءات</th>
               </tr>
             </thead>
             <tbody>
@@ -207,17 +222,30 @@ const AdminPayments = () => {
                       {fmt(p.created_at)}
                     </td>
                     <td className="p-3">
-                      <button
-                        onClick={() => {
-                          if (!printPaymentReceipt(p, info.logo))
-                            toast.error("الرجاء السماح بالنوافذ المنبثقة للطباعة");
-                        }}
-                        title="طباعة تقرير الطالبة"
-                        className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-border hover:bg-muted transition-colors"
-                      >
-                        <Printer className="w-3.5 h-3.5" />
-                        PDF
-                      </button>
+                      <div className="flex items-center gap-2 flex-wrap min-w-[170px]">
+                        {st === "pending" && (
+                          <button
+                            onClick={() => confirmManualPayment.mutate(p)}
+                            disabled={confirmManualPayment.isPending}
+                            title="اعتماد الإيصال وتغيير الحالة إلى مدفوع"
+                            className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
+                          >
+                            {confirmManualPayment.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BadgeCheck className="w-3.5 h-3.5" />}
+                            اعتماد الإيصال
+                          </button>
+                        )}
+                        <button
+                          onClick={() => {
+                            if (!printPaymentReceipt(p, info.logo))
+                              toast.error("الرجاء السماح بالنوافذ المنبثقة للطباعة");
+                          }}
+                          title="طباعة تقرير الطالبة"
+                          className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-border hover:bg-muted transition-colors"
+                        >
+                          <Printer className="w-3.5 h-3.5" />
+                          PDF
+                        </button>
+                      </div>
                     </td>
                   </tr>
 
