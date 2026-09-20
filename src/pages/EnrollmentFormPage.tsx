@@ -162,13 +162,15 @@ const EnrollmentFormPage = () => {
         body: { enrollment_id: enrollmentId },
       });
       setLoading(false);
+      if (!error && data?.checkout_url) {
+        window.location.href = data.checkout_url;
+        return;
+      }
       if (!error && data?.iframe_url) {
         window.location.href = data.iframe_url;
         return;
       }
-      if (!error && data?.payment_token && course?.manual_payment_url) {
-        // fall through to manual link below
-      } else if (error) {
+      if (error) {
         toast.error(t("enroll.err.saveFailed"));
       }
     }
