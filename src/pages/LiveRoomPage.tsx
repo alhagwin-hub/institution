@@ -42,6 +42,10 @@ const copy = {
     recFailed: "تعذر حفظ التسجيل",
     recNoTracks: "شغّل الكاميرا أو المايك قبل بدء التسجيل",
     recUnsupported: "المتصفح لا يدعم التسجيل، جرّب Chrome",
+    muteAll: "كتم مايك الجميع",
+    mutedAll: "تم كتم مايك جميع الطلاب",
+    mutedByTrainer: "قام المدرب بكتم المايكروفونات",
+    micDenied: "تم رفض إذن المايكروفون",
   },
   en: {
     connecting: "Connecting to the lecture...",
