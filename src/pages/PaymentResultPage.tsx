@@ -21,9 +21,14 @@ const PaymentResultPage = () => {
   const paymentId = params.get("payment_id");
   const redirectStatus = params.get("status");
   const courseId = params.get("course");
+  const paymobHmac = params.get("hmac");
+  const paymobOrder = params.get("order");
+  const paymobTransaction = params.get("id");
+  const isPaymob = !!(paymobHmac || paymobOrder || paymobTransaction);
 
   const [verified, setVerified] = useState<Verified | null>(null);
-  const [loading, setLoading] = useState(!!paymentId);
+  const [paymobStatus, setPaymobStatus] = useState<"paid" | "pending" | "failed" | null>(null);
+  const [loading, setLoading] = useState(!!paymentId || isPaymob);
 
   useEffect(() => {
     if (!paymentId) return;
@@ -41,9 +46,58 @@ const PaymentResultPage = () => {
     };
   }, [paymentId]);
 
+  useEffect(() => {
+    if (!isPaymob || !!paymentId) return;
+    let active = true;
+    setLoading(true);
+
+    const checkStatus = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user || !courseId) {
+        setLoading(false);
+        return;
+      }
+      const { data: enrollments, error } = await supabase
+        .from("enrollment_forms")
+        .select("payment_status")
+        .eq("user_id", user.id)
+        .eq("course_id", courseId)
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (!active || error) return;
+      const status = enrollments?.[0]?.payment_status;
+      if (status === "paid") {
+        setPaymobStatus("paid");
+        setLoading(false);
+      } else if (status === "failed") {
+        setPaymobStatus("failed");
+        setLoading(false);
+      }
+    };
+
+    checkStatus();
+    const interval = setInterval(() => {
+      checkStatus();
+      if (!active) clearInterval(interval);
+    }, 3000);
+
+    const timeout = setTimeout(() => {
+      active = false;
+      clearInterval(interval);
+      setLoading(false);
+      if (!paymobStatus) setPaymobStatus("pending");
+    }, 30000);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+      clearTimeout(timeout);
+    };
+  }, [isPaymob, paymentId, courseId, paymobStatus]);
+
   const status = verified?.tabby_status;
-  const isPaid = status === "AUTHORIZED" || status === "CLOSED";
-  const isCancelled = status === "EXPIRED" || (!status && redirectStatus === "cancel");
+  const isPaid = status === "AUTHORIZED" || status === "CLOSED" || paymobStatus === "paid";
+  const isCancelled = status === "EXPIRED" || (!status && redirectStatus === "cancel") || paymobStatus === "failed";
   const reason = verified?.rejection_reason ?? "not_available";
   const rejectionMessage =
     reason === "order_amount_too_high"
@@ -79,9 +133,11 @@ const PaymentResultPage = () => {
     : {
         icon: AlertCircle,
         spin: false,
-        tone: "bg-red-50 border-red-200 text-red-800",
+        tone: "bg-red-50 border-amber-200 text-amber-800",
         title: t("pay.notApproved.title"),
-        message: rejectionMessage,
+        message: isPaymob && !paymobStatus
+          ? t("pay.verifying.msg")
+          : rejectionMessage,
       };
 
   const Icon = view.icon;
