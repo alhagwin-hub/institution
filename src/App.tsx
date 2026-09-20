@@ -35,6 +35,7 @@ import WhatsAppButton from "./components/WhatsAppButton.tsx";
 import InstallAppBanner from "./components/InstallAppBanner.tsx";
 import GeometricBackground from "./components/ui/geometric-background.tsx";
 import Seo from "./components/Seo.tsx";
+import ThemeSync from "./components/ThemeSync.tsx";
 
 const queryClient = new QueryClient();
 
@@ -85,6 +86,7 @@ const App = () => (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
       <TooltipProvider>
+        <ThemeSync />
         <Toaster />
         <Sonner />
         <BrowserRouter>
