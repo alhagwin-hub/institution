@@ -296,7 +296,7 @@ const CourseDetailPage = () => {
               </div>
             </motion.div>
 
-            {sessions.length > 0 && (
+            {isAuth && sessions.length > 0 && (
               <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
                 <h2 className="text-xl font-black text-card-foreground mb-6">{t("courses.sessionsSchedule")}</h2>
                 <div className="space-y-3">
