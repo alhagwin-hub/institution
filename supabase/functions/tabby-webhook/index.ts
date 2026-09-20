@@ -14,9 +14,16 @@ Deno.serve(async (req) => {
 
   try {
     const WEBHOOK_SECRET = Deno.env.get("TABBY_WEBHOOK_SECRET") ?? "";
-    const signature = req.headers.get("x-tabby-signature") ?? "";
+    if (!WEBHOOK_SECRET) {
+      console.error("TABBY_WEBHOOK_SECRET is not configured");
+      return new Response(JSON.stringify({ error: "webhook not configured" }), {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
-    if (WEBHOOK_SECRET && signature !== WEBHOOK_SECRET) {
+    const signature = req.headers.get("x-tabby-signature") ?? "";
+    if (signature !== WEBHOOK_SECRET) {
       console.warn("Invalid webhook signature");
       return new Response(JSON.stringify({ error: "invalid signature" }), {
         status: 401,
