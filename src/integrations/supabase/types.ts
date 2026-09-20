@@ -1447,6 +1447,14 @@ export type Database = {
           sort_order: number
         }[]
       }
+      get_student_candidates: {
+        Args: never
+        Returns: {
+          full_name: string
+          phone: string
+          user_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
