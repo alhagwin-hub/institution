@@ -75,7 +75,9 @@ Deno.serve(async (req) => {
     at.addGrant({
       room: roomName,
       roomJoin: true,
-      canPublish: isTrainer,
+      // Students may publish their microphone only; trainers publish everything
+      canPublish: true,
+      canPublishSources: isTrainer ? undefined : ["microphone"],
       canSubscribe: true,
       canPublishData: true,
     });

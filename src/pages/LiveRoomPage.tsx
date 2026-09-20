@@ -6,7 +6,7 @@ import {
 } from "livekit-client";
 import {
   Loader2, Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff, Users, Send, Radio, MessageSquare, X,
-  Circle, Square, Upload,
+  Circle, Square, Upload, VolumeX,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -42,6 +42,10 @@ const copy = {
     recFailed: "تعذر حفظ التسجيل",
     recNoTracks: "شغّل الكاميرا أو المايك قبل بدء التسجيل",
     recUnsupported: "المتصفح لا يدعم التسجيل، جرّب Chrome",
+    muteAll: "كتم مايك الجميع",
+    mutedAll: "تم كتم مايك جميع الطلاب",
+    mutedByTrainer: "قام المدرب بكتم المايكروفونات",
+    micDenied: "تم رفض إذن المايكروفون",
   },
   en: {
     connecting: "Connecting to the lecture...",
@@ -69,6 +73,10 @@ const copy = {
     recFailed: "Could not save the recording",
     recNoTracks: "Turn on the camera or mic before recording",
     recUnsupported: "Your browser doesn't support recording, try Chrome",
+    muteAll: "Mute everyone",
+    mutedAll: "All students have been muted",
+    mutedByTrainer: "The trainer muted all microphones",
+    micDenied: "Microphone permission denied",
   },
 } as const;
 
@@ -158,7 +166,15 @@ const LiveRoomPage = () => {
           try {
             const parsed = JSON.parse(new TextDecoder().decode(payload));
             if (parsed.type === "chat") {
-              setMsgs((m) => [...m, { id: ++msgId.current, from: participant?.name || "?", text: parsed.text, mine: false, ts: Date.now() }]);
+              setMsgs((m) => [...m, { id: ++msgId.current, from: participant?.name || participant?.identity || "?", text: parsed.text, mine: false, ts: Date.now() }]);
+            }
+            if (parsed.type === "mute-all") {
+              const lp = roomRef.current?.localParticipant;
+              if (lp) {
+                lp.setMicrophoneEnabled(false).catch(() => {});
+                setMicOn(false);
+                toast.info(c.mutedByTrainer);
+              }
             }
           } catch { /* ignore */ }
         });
@@ -289,8 +305,19 @@ const LiveRoomPage = () => {
   const toggleMic = async () => {
     const room = roomRef.current; if (!room) return;
     const next = !micOn;
-    await room.localParticipant.setMicrophoneEnabled(next);
-    setMicOn(next);
+    try {
+      await room.localParticipant.setMicrophoneEnabled(next);
+      setMicOn(next);
+    } catch {
+      toast.error(c.micDenied);
+    }
+  };
+
+  const muteEveryone = async () => {
+    const room = roomRef.current; if (!room) return;
+    const payload = new TextEncoder().encode(JSON.stringify({ type: "mute-all" }));
+    await room.localParticipant.publishData(payload, { reliable: true });
+    toast.success(c.mutedAll);
   };
   const toggleShare = async () => {
     const room = roomRef.current; if (!room) return;
@@ -400,11 +427,15 @@ const LiveRoomPage = () => {
           {/* Controls */}
           {state === ConnectionState.Connected && (
             <div className="flex items-center gap-2 flex-wrap justify-center">
+              <button onClick={toggleMic} title={micOn ? c.mute : c.unmute}
+                className={`p-3.5 rounded-full transition-colors ${micOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
+                {micOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+              </button>
               {role === "trainer" && (
                 <>
-                  <button onClick={toggleMic} title={micOn ? c.mute : c.unmute}
-                    className={`p-3.5 rounded-full transition-colors ${micOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
-                    {micOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+                  <button onClick={muteEveryone} title={c.muteAll}
+                    className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-bold bg-white/10 hover:bg-white/20 transition-colors">
+                    <VolumeX className="w-4 h-4" /> {c.muteAll}
                   </button>
                   <button onClick={toggleCam} title={camOn ? c.stopCamera : c.startCamera}
                     className={`p-3.5 rounded-full transition-colors ${camOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
