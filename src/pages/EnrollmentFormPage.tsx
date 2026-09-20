@@ -155,7 +155,23 @@ const EnrollmentFormPage = () => {
     setDone(true);
   };
 
-  const goPay = () => {
+  const goPay = async () => {
+    if (enrollmentId) {
+      setLoading(true);
+      const { data, error } = await supabase.functions.invoke("paymob-checkout", {
+        body: { enrollment_id: enrollmentId },
+      });
+      setLoading(false);
+      if (!error && data?.iframe_url) {
+        window.location.href = data.iframe_url;
+        return;
+      }
+      if (!error && data?.payment_token && course?.manual_payment_url) {
+        // fall through to manual link below
+      } else if (error) {
+        toast.error(t("enroll.err.saveFailed"));
+      }
+    }
     if (course?.manual_payment_url) {
       window.open(course.manual_payment_url, "_blank", "noopener,noreferrer");
     } else {
