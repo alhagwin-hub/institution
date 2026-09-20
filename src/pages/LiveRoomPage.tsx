@@ -166,7 +166,15 @@ const LiveRoomPage = () => {
           try {
             const parsed = JSON.parse(new TextDecoder().decode(payload));
             if (parsed.type === "chat") {
-              setMsgs((m) => [...m, { id: ++msgId.current, from: participant?.name || "?", text: parsed.text, mine: false, ts: Date.now() }]);
+              setMsgs((m) => [...m, { id: ++msgId.current, from: participant?.name || participant?.identity || "?", text: parsed.text, mine: false, ts: Date.now() }]);
+            }
+            if (parsed.type === "mute-all") {
+              const lp = roomRef.current?.localParticipant;
+              if (lp) {
+                lp.setMicrophoneEnabled(false).catch(() => {});
+                setMicOn(false);
+                toast.info(c.mutedByTrainer);
+              }
             }
           } catch { /* ignore */ }
         });
