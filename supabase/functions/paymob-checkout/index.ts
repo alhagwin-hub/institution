@@ -93,7 +93,8 @@ Deno.serve(async (req) => {
   const [firstName, ...rest] = (form.full_name_en || form.full_name_ar || 'Student').trim().split(/\s+/)
   const lastName = rest.join(' ') || 'BBF'
 
-  const siteUrl = Deno.env.get('SITE_URL') || 'https://bbf.edu.sa'
+    const redirectUrl = `https://bbf.edu.sa/payment/result?course=${form.course_id ?? ''}`
+    const webhookUrl = 'https://hfnwxpqnhznbkvnhiihq.supabase.co/functions/v1/paymob-webhook'
 
   try {
     const intention = await paymobPost('/v1/intention/', {
@@ -101,8 +102,8 @@ Deno.serve(async (req) => {
       currency: 'SAR',
       payment_methods: paymentMethods,
       special_reference: form.id,
-      redirection_url: `${siteUrl}/payment/result?course=${form.course_id ?? ''}`,
-      notification_url: `${siteUrl.replace(/\/$/, '')}/.netlify/functions/paymob-webhook`.replace('bbf.edu.sa', 'hfnwxpqnhznbkvnhiihq.supabase.co/functions/v1/paymob-webhook'),
+      redirection_url: redirectUrl,
+      notification_url: webhookUrl,
       billing_data: {
         first_name: firstName || 'Student',
         last_name: lastName,
