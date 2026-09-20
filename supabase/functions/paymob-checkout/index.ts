@@ -1,7 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
-const API = 'https://accept.paymob.com/api'
+const BASE = 'https://ksa.paymob.com'
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -11,18 +11,23 @@ function json(data: unknown, status = 200) {
 }
 
 function safeLog(msg: string, meta: Record<string, unknown> = {}) {
-  // Never log API keys or card data
   console.log(JSON.stringify({ fn: 'paymob-checkout', msg, ...meta }))
 }
 
-async function paymobPost(path: string, body: unknown) {
-  const res = await fetch(`${API}${path}`, {
+async function paymobPost(path: string, body: unknown, secretKey: string) {
+  const res = await fetch(`${BASE}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Token ${secretKey}`,
+    },
     body: JSON.stringify(body),
   })
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(`paymob ${path} failed: ${res.status}`)
+  if (!res.ok) {
+    safeLog('paymob request failed', { path, status: res.status, detail: data?.detail ?? '' })
+    throw new Error(`paymob ${path} failed: ${res.status}`)
+  }
   return data
 }
 
@@ -30,14 +35,16 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405)
 
-  const apiKey = Deno.env.get('PAYMOB_API_KEY')
+  const secretKey = Deno.env.get('PAYMOB_SECRET_KEY')
+  const publicKey = Deno.env.get('PAYMOB_PUBLIC_KEY')
   const integrationId = Deno.env.get('PAYMOB_INTEGRATION_ID')
-  if (!apiKey || !integrationId) {
-    safeLog('missing config', { apiKey: !!apiKey, integrationId: !!integrationId })
+  const applePayIntegrationId = Deno.env.get('PAYMOB_APPLE_PAY_INTEGRATION_ID')
+
+  if (!secretKey || !publicKey) {
+    safeLog('missing config', { secretKey: !!secretKey, publicKey: !!publicKey })
     return json({ error: 'paymob not configured' }, 500)
   }
 
-  // Authenticated user only
   const authHeader = req.headers.get('Authorization') ?? ''
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!
@@ -66,7 +73,6 @@ Deno.serve(async (req) => {
   if (form.user_id !== user.id) return json({ error: 'forbidden' }, 403)
   if (form.payment_status === 'paid') return json({ error: 'already paid' }, 409)
 
-  // Resolve amount: paid_amount -> course price
   let amountStr = (form.paid_amount ?? '').replace(/[^0-9.]/g, '')
   if (!amountStr && form.course_id) {
     const { data: course } = await admin.from('courses').select('price').eq('id', form.course_id).single()
@@ -76,52 +82,66 @@ Deno.serve(async (req) => {
   if (!amount || amount <= 0) return json({ error: 'amount not available' }, 400)
   const amountCents = Math.round(amount * 100)
 
+  const paymentMethods: (number | string)[] = []
+  if (integrationId) paymentMethods.push(Number(integrationId))
+  if (applePayIntegrationId) paymentMethods.push(Number(applePayIntegrationId))
+  if (paymentMethods.length === 0) {
+    safeLog('missing integration id')
+    return json({ error: 'paymob integration not configured' }, 500)
+  }
+
+  const [firstName, ...rest] = (form.full_name_en || form.full_name_ar || 'Student').trim().split(/\s+/)
+  const lastName = rest.join(' ') || 'BBF'
+
+  const siteUrl = Deno.env.get('SITE_URL') || 'https://bbf.edu.sa'
+
   try {
-    // 1) Auth token
-    const auth = await paymobPost('/auth/tokens', { api_key: apiKey })
-    const token: string = auth.token
-
-    // 2) Create order linked to the enrollment form
-    const order = await paymobPost('/ecommerce/orders', {
-      auth_token: token,
-      delivery_needed: false,
-      amount_cents: amountCents,
+    const intention = await paymobPost('/v1/intention/', {
+      amount: amountCents,
       currency: 'SAR',
-      merchant_order_id: form.id,
-      items: [],
-    })
-
-    // 3) Payment key
-    const [firstName, ...rest] = (form.full_name_en || form.full_name_ar || 'Student').trim().split(/\s+/)
-    const payKey = await paymobPost('/acceptance/payment_keys', {
-      auth_token: token,
-      amount_cents: amountCents,
-      expiration: 3600,
-      order_id: order.id,
-      currency: 'SAR',
-      integration_id: Number(integrationId),
+      payment_methods: paymentMethods,
+      special_reference: form.id,
+      redirection_url: `${siteUrl}/payment/result?course=${form.course_id ?? ''}`,
+      notification_url: `${siteUrl.replace(/\/$/, '')}/.netlify/functions/paymob-webhook`.replace('bbf.edu.sa', 'hfnwxpqnhznbkvnhiihq.supabase.co/functions/v1/paymob-webhook'),
       billing_data: {
         first_name: firstName || 'Student',
-        last_name: rest.join(' ') || 'BBF',
+        last_name: lastName,
         email: form.email || 'na@bbf.edu.sa',
         phone_number: form.phone || '0500000000',
         apartment: 'NA', floor: 'NA', street: 'NA', building: 'NA',
         shipping_method: 'NA', postal_code: 'NA', city: 'Riyadh',
-        country: 'SA', state: 'Riyadh',
+        country: 'SAU', state: 'Riyadh',
       },
-    })
+      customer: {
+        first_name: firstName || 'Student',
+        last_name: lastName,
+        email: form.email || 'na@bbf.edu.sa',
+        phone_number: form.phone || '0500000000',
+      },
+      items: [
+        {
+          name: 'Course Enrollment',
+          amount: amountCents,
+          quantity: 1,
+        },
+      ],
+    }, secretKey)
+
+    const clientSecret = intention?.client_secret
+    const intentionId = intention?.id
+    if (!clientSecret || !intentionId) {
+      safeLog('intention missing secrets', { intentionId, hasClientSecret: !!clientSecret })
+      return json({ error: 'payment init failed' }, 502)
+    }
 
     await admin.from('enrollment_forms')
-      .update({ paymob_order_id: String(order.id), payment_provider: 'paymob' })
+      .update({ payment_provider: 'paymob' })
       .eq('id', form.id)
 
-    const iframeId = Deno.env.get('PAYMOB_IFRAME_ID')
-    const url = iframeId
-      ? `https://accept.paymob.com/api/acceptance/iframes/${iframeId}?payment_token=${payKey.token}`
-      : null
+    const checkoutUrl = `${BASE}/unifiedcheckout/?publicKey=${encodeURIComponent(publicKey)}&clientSecret=${encodeURIComponent(clientSecret)}`
 
-    safeLog('checkout created', { enrollment: form.id, order: order.id })
-    return json({ payment_token: payKey.token, iframe_url: url, order_id: order.id })
+    safeLog('checkout created', { enrollment: form.id, intention: intentionId })
+    return json({ checkout_url: checkoutUrl, client_secret: clientSecret, intention_id: intentionId })
   } catch (e) {
     safeLog('checkout failed', { enrollment: form.id, error: String(e).slice(0, 120) })
     return json({ error: 'payment init failed' }, 502)
