@@ -73,6 +73,10 @@ const copy = {
     recFailed: "Could not save the recording",
     recNoTracks: "Turn on the camera or mic before recording",
     recUnsupported: "Your browser doesn't support recording, try Chrome",
+    muteAll: "Mute everyone",
+    mutedAll: "All students have been muted",
+    mutedByTrainer: "The trainer muted all microphones",
+    micDenied: "Microphone permission denied",
   },
 } as const;
 
