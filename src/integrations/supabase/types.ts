@@ -1444,6 +1444,11 @@ export type Database = {
       }
     }
     Functions: {
+      bump_assignment_violation: {
+        Args: { _assignment_id: string }
+        Returns: number
+      }
+      bump_quiz_violation: { Args: { _quiz_id: string }; Returns: number }
       get_quiz_questions_for_student: {
         Args: { _quiz_id: string }
         Returns: {
