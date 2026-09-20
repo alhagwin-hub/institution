@@ -86,7 +86,7 @@ const CourseDetailPage = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("course_sessions")
-        .select("id, title, session_date, start_time, end_time, location")
+        .select("id, title, session_date, start_time, end_time")
         .eq("course_id", id as string)
         .order("session_date")
         .order("sort_order");
@@ -310,12 +310,6 @@ const CourseDetailPage = () => {
                               <Clock className="w-3.5 h-3.5" />
                               {s.start_time?.slice(0, 5)}
                               {s.end_time ? ` - ${s.end_time.slice(0, 5)}` : ""}
-                            </span>
-                          )}
-                          {s.location && (
-                            <span className="inline-flex items-center gap-1">
-                              <MapPin className="w-3.5 h-3.5" />
-                              {s.location}
                             </span>
                           )}
                         </div>
