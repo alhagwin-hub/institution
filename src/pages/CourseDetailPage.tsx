@@ -46,11 +46,18 @@ const CourseDetailPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [showRegister, setShowRegister] = useState(false);
+  const [isAuth, setIsAuth] = useState(false);
   const { data: courses = [], isLoading } = useCourses();
   const { data: categories = [] } = useCategories();
   const course = courses.find((c) => c.id === id);
   const categoryName = categories.find((c) => c.id === course?.category_id)?.name || "";
   const hasManualPaymentUrl = !!course?.manual_payment_url?.trim();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setIsAuth(!!data.session));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setIsAuth(!!session));
+    return () => listener.subscription.unsubscribe();
+  }, []);
 
   const payment = searchParams.get("payment");
   const paymentStatus = searchParams.get("status");
@@ -81,8 +88,8 @@ const CourseDetailPage = () => {
   }, [payment, paymentId]);
 
   const { data: sessions = [] } = useQuery({
-    queryKey: ["public-course-sessions", id],
-    enabled: !!id,
+    queryKey: ["course-sessions", id],
+    enabled: !!id && isAuth,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("course_sessions")
@@ -289,7 +296,7 @@ const CourseDetailPage = () => {
               </div>
             </motion.div>
 
-            {sessions.length > 0 && (
+            {isAuth && sessions.length > 0 && (
               <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-12">
                 <h2 className="text-xl font-black text-card-foreground mb-6">{t("courses.sessionsSchedule")}</h2>
                 <div className="space-y-3">

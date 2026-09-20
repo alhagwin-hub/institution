@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { requireAuth } from "../_shared/auth.ts";
 import { captureTabbyPayment } from "../_shared/tabbyCapture.ts";
 
 const TABBY_PAYMENTS_API = "https://api.tabby.ai/api/v2/payments";
@@ -14,6 +15,9 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
+    const auth = await requireAuth(req);
+    if (!auth.user) return auth.error;
+
     const SECRET_KEY = Deno.env.get("TABBY_SECRET_KEY") ?? "";
     if (!SECRET_KEY) return json({ error: "Tabby credentials not configured" }, 500);
 
@@ -36,6 +40,27 @@ Deno.serve(async (req) => {
     const enrollmentId: string | undefined = data?.order?.reference_id;
     const paidAmount: string | null = data?.amount ? String(data.amount) : null;
 
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+
+    // Resolve the enrollment tied to this payment and enforce ownership/admin access.
+    if (enrollmentId) {
+      const { data: enrollment } = await supabase
+        .from("enrollment_forms")
+        .select("id, user_id")
+        .eq("id", enrollmentId)
+        .maybeSingle();
+
+      if (enrollment?.user_id && enrollment.user_id !== auth.user.id) {
+        const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: auth.user.id, _role: "admin" });
+        if (!isAdmin) {
+          return json({ error: "forbidden" }, 403);
+        }
+      }
+    }
+
     // Tabby only settles money after an explicit capture of an AUTHORIZED payment.
     let captured = false;
     if (status === "AUTHORIZED" && paidAmount) {
@@ -57,10 +82,6 @@ Deno.serve(async (req) => {
         : "pending";
 
     if (enrollmentId) {
-      const supabase = createClient(
-        Deno.env.get("SUPABASE_URL")!,
-        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-      );
       const update: Record<string, unknown> = {
         payment_status: paymentStatus,
         tabby_payment_id: paymentId,

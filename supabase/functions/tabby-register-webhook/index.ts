@@ -1,3 +1,5 @@
+import { requireAdmin } from "../_shared/auth.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -14,6 +16,9 @@ const json = (body: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const auth = await requireAdmin(req);
+  if (!auth.user) return auth.error;
 
   try {
     const SECRET_KEY = Deno.env.get("TABBY_SECRET_KEY") ?? "";

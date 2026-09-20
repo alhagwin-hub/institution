@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { requireAdmin } from "../_shared/auth.ts";
 import { captureTabbyPayment } from "../_shared/tabbyCapture.ts";
 
 const TABBY_PAYMENTS_API = "https://api.tabby.ai/api/v2/payments";
@@ -23,6 +24,9 @@ const json = (body: unknown, status = 200) =>
  */
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  const auth = await requireAdmin(req);
+  if (!auth.user) return auth.error;
 
   const SECRET_KEY = Deno.env.get("TABBY_SECRET_KEY") ?? "";
   if (!SECRET_KEY) return json({ error: "Tabby credentials not configured" }, 500);
