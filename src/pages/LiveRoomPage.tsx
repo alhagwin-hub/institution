@@ -305,8 +305,19 @@ const LiveRoomPage = () => {
   const toggleMic = async () => {
     const room = roomRef.current; if (!room) return;
     const next = !micOn;
-    await room.localParticipant.setMicrophoneEnabled(next);
-    setMicOn(next);
+    try {
+      await room.localParticipant.setMicrophoneEnabled(next);
+      setMicOn(next);
+    } catch {
+      toast.error(c.micDenied);
+    }
+  };
+
+  const muteEveryone = async () => {
+    const room = roomRef.current; if (!room) return;
+    const payload = new TextEncoder().encode(JSON.stringify({ type: "mute-all" }));
+    await room.localParticipant.publishData(payload, { reliable: true });
+    toast.success(c.mutedAll);
   };
   const toggleShare = async () => {
     const room = roomRef.current; if (!room) return;
