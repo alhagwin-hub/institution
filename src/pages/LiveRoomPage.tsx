@@ -427,11 +427,15 @@ const LiveRoomPage = () => {
           {/* Controls */}
           {state === ConnectionState.Connected && (
             <div className="flex items-center gap-2 flex-wrap justify-center">
+              <button onClick={toggleMic} title={micOn ? c.mute : c.unmute}
+                className={`p-3.5 rounded-full transition-colors ${micOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
+                {micOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+              </button>
               {role === "trainer" && (
                 <>
-                  <button onClick={toggleMic} title={micOn ? c.mute : c.unmute}
-                    className={`p-3.5 rounded-full transition-colors ${micOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
-                    {micOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+                  <button onClick={muteEveryone} title={c.muteAll}
+                    className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-bold bg-white/10 hover:bg-white/20 transition-colors">
+                    <VolumeX className="w-4 h-4" /> {c.muteAll}
                   </button>
                   <button onClick={toggleCam} title={camOn ? c.stopCamera : c.startCamera}
                     className={`p-3.5 rounded-full transition-colors ${camOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
