@@ -9,6 +9,7 @@ import {
   fmtDate as fmt,
   printPaymentsReport,
   printPaymentReceipt,
+  paymentMethod,
   type PaymentRow as Payment,
 } from "@/lib/paymentReport";
 import { useInstituteInfo } from "@/hooks/useInstituteInfo";
@@ -92,7 +93,7 @@ const AdminPayments = () => {
       const { data, error } = await supabase
         .from("enrollment_forms")
         .select(
-          "id, full_name_ar, full_name_en, national_id, nationality, phone, email, education_level, course_title, paid_amount, payment_status, tabby_payment_id, webhook_received_at, created_at"
+          "id, full_name_ar, full_name_en, national_id, nationality, phone, email, education_level, course_title, paid_amount, payment_status, payment_provider, paymob_transaction_id, tabby_payment_id, webhook_received_at, created_at"
         )
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -191,6 +192,7 @@ const AdminPayments = () => {
                 <th className="p-3 font-semibold">الطالبة</th>
                 <th className="p-3 font-semibold">الدورة</th>
                 <th className="p-3 font-semibold">المبلغ</th>
+                <th className="p-3 font-semibold">طريقة الدفع</th>
                 <th className="p-3 font-semibold">الحالة</th>
                 <th className="p-3 font-semibold">آخر تحديث</th>
                 <th className="p-3 font-semibold">تاريخ الطلب</th>
@@ -207,6 +209,7 @@ const AdminPayments = () => {
                     </td>
                     <td className="p-3 text-muted-foreground">{p.course_title || "—"}</td>
                     <td className="p-3 text-muted-foreground">{p.paid_amount || "—"}</td>
+                    <td className="p-3 text-muted-foreground whitespace-nowrap">{paymentMethod(p)}</td>
                     <td className="p-3">
                       <span
                         className={`inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${
