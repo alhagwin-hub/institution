@@ -170,7 +170,7 @@ const InstituteInfoForm = () => {
 };
 
 const COLOR_PRESETS = [
-  { name: "السماوي", value: "#0891b2", swatch: "theme-swatch-cyan" },
+  { name: "ألوان الموقع السابقة", value: DEFAULT_THEME_COLOR, swatch: "theme-swatch-cyan" },
   { name: "الأخضر", value: "#1f8f63", swatch: "theme-swatch-green" },
   { name: "الأزرق", value: "#2563eb", swatch: "theme-swatch-blue" },
   { name: "الأحمر", value: "#d12f4c", swatch: "theme-swatch-red" },
@@ -258,7 +258,7 @@ const SiteColorsForm = () => {
         </div>
 
         <div>
-          <p className="text-xs font-semibold text-muted-foreground mb-3">ألوان جاهزة</p>
+          <p className="text-xs font-semibold text-muted-foreground mb-3">الألوان السابقة والجاهزة</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {COLOR_PRESETS.map((preset) => (
               <Button
@@ -295,7 +295,7 @@ const SiteColorsForm = () => {
           </Button>
           <Button type="button" variant="outline" onClick={() => setColor(DEFAULT_THEME_COLOR)}>
             <RotateCcw />
-            استعادة اللون الافتراضي
+            استعادة ألوان الموقع السابقة
           </Button>
         </div>
       </div>
