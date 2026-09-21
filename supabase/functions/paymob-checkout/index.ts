@@ -170,7 +170,8 @@ Deno.serve(async (req) => {
     safeLog('checkout created', { enrollment: form.id, intention: intentionId })
     return json({ checkout_url: checkoutUrl, client_secret: clientSecret, intention_id: intentionId })
   } catch (e) {
-    safeLog('checkout failed', { enrollment: form.id, error: String(e).slice(0, 120) })
-    return json({ error: 'payment init failed' }, 502)
+    const detail = (e as { detail?: string })?.detail ?? ''
+    safeLog('checkout failed', { enrollment: form.id, error: String(e).slice(0, 120), detail })
+    return json({ error: 'payment init failed', detail }, 502)
   }
 })
