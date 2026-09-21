@@ -39,8 +39,24 @@ Deno.serve(async (req) => {
 
     if (isPersonal) {
       const ownerId = section_id === "personal" ? user.id : section_id.slice("trainer-".length);
-      if (!isTrainerRole && !isAdmin && ownerId === user.id) {
-        return new Response(JSON.stringify({ error: "Not a trainer" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!UUID_RE.test(ownerId)) {
+        return new Response(JSON.stringify({ error: "Invalid room" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      if (ownerId === user.id) {
+        // Opening your own personal room requires the trainer (or admin) role
+        if (!isTrainerRole && !isAdmin) {
+          return new Response(JSON.stringify({ error: "Not a trainer" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
+      } else if (!isAdmin) {
+        // Joining someone else's personal room requires being one of that trainer's students
+        const { data: allowed, error: checkErr } = await supabase.rpc("is_trainer_of_student", {
+          _student_id: user.id,
+          _trainer_id: ownerId,
+        });
+        if (checkErr || allowed !== true) {
+          return new Response(JSON.stringify({ error: "Not allowed to join this room" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        }
       }
       roomName = `trainer-${ownerId}`;
       isTrainer = ownerId === user.id || isAdmin;
