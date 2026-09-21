@@ -15,6 +15,7 @@ import { EnrollmentTermsAgreementDialog } from "@/components/EnrollmentTermsDial
 import TabbyPayButton from "@/components/TabbyPayButton";
 import TabbySnippet from "@/components/TabbySnippet";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { z } from "zod";
 
 const initial = {
   full_name_ar: "",
@@ -101,11 +102,27 @@ const EnrollmentFormPage = () => {
 
   const allFieldsFilled = Object.values(form).every((v) => v.trim() !== "");
 
+  const namesAreValid = () => {
+    const nameSchema = z.object({
+      full_name_ar: z.string().trim().max(100).refine(
+        (value) => value.split(/\s+/).filter(Boolean).length >= 3 && /^[ء-ي\sـ-]+$/.test(value),
+        t("enroll.err.nameArInvalid"),
+      ),
+      full_name_en: z.string().trim().max(100).refine(
+        (value) => value.split(/\s+/).filter(Boolean).length >= 3 && /^[A-Za-z\s'-]+$/.test(value),
+        t("enroll.err.nameEnInvalid"),
+      ),
+    }).safeParse(form);
+    if (!nameSchema.success) toast.error(nameSchema.error.issues[0].message);
+    return nameSchema.success;
+  };
+
   const openTerms = () => {
     if (!allFieldsFilled) {
       toast.error(t("enroll.err.fillAll"));
       return;
     }
+    if (!namesAreValid()) return;
     setTermsOpen(true);
   };
 
@@ -114,6 +131,7 @@ const EnrollmentFormPage = () => {
       toast.error(t("enroll.err.fillAll"));
       return;
     }
+    if (!namesAreValid()) return;
     if (!user) {
       toast.error(t("enroll.err.mustLogin"));
       navigate("/student/login");
@@ -296,6 +314,8 @@ const EnrollmentFormPage = () => {
                         type={f.type || "text"}
                         value={form[f.k]}
                         onChange={(e) => update(f.k, e.target.value)}
+                         maxLength={f.k === "full_name_ar" || f.k === "full_name_en" ? 100 : undefined}
+                         dir={f.k === "full_name_en" ? "ltr" : undefined}
                         className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
                       />
                     </div>
