@@ -28,6 +28,8 @@ export const enroll = {
     "enroll.err.sessionExpired": "انتهت جلستك، الرجاء تسجيل الدخول مجدداً",
     "enroll.err.sessionExpiredRelogin": "انتهت جلستك، سجّل الدخول مجدداً",
     "enroll.err.saveFailed": "تعذر حفظ الاستمارة:",
+    "enroll.err.paymentInitFailed": "تعذر فتح صفحة الدفع حالياً. فضلاً حاولي مرة أخرى بعد قليل أو تواصلي مع المعهد.",
+    "enroll.err.paymentInitFallback": "تعذر فتح صفحة الدفع، سيتم تحويلك إلى رابط الدفع البديل.",
     "enroll.success.saved": "تم حفظ الاستمارة",
     "enroll.info.willContactForPayment": "سيتم التواصل معك لإتمام الدفع",
     "enroll.tabby.rejection.not_available": "نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى.",
