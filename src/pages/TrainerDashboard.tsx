@@ -3,7 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
-  Loader2, LogOut, Home, Users, CalendarDays, Clock, MapPin, Plus, Pencil, Trash2,
+  Loader2, LogOut, Home, Users, CalendarDays, Clock, MapPin, Plus, Pencil, Trash2, Bell,
   GraduationCap, ChevronDown, Phone, Radio, ClipboardList, Search,
 } from "lucide-react";
 import TrainerQuizzes from "@/components/trainer/TrainerQuizzes";
@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import Seo from "@/components/Seo";
 import ProfileEditor from "@/components/account/ProfileEditor";
+import NotificationCenter from "@/components/notifications/NotificationCenter";
 
 type Section = {
   id: string;
@@ -76,7 +77,7 @@ const TrainerDashboard = () => {
   const [ready, setReady] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"sections" | "live" | "quizzes" | "assignments" | "grades" | "content">("sections");
+  const [activeTab, setActiveTab] = useState<"sections" | "live" | "quizzes" | "assignments" | "grades" | "content" | "notifications">("sections");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Session | null>(null);
   const [form, setForm] = useState({ ...emptySession });
@@ -380,6 +381,7 @@ const TrainerDashboard = () => {
                 { id: "assignments", label: "الواجبات", icon: NotebookPen },
                 { id: "grades", label: "الدرجات", icon: Award },
                 { id: "content", label: "الخطة والمحتوى", icon: BookMarked },
+                { id: "notifications", label: "الإشعارات", icon: Bell },
                 { id: "live", label: "البث المباشر", icon: Radio },
               ].map((t) => {
                 const Icon = t.icon;
@@ -418,6 +420,10 @@ const TrainerDashboard = () => {
                 <TrainerContent userId={userId} sections={sections ?? []} />
                 <TrainerRecordings userId={userId} />
               </div>
+            )}
+
+            {activeTab === "notifications" && userId && (
+              <NotificationCenter role="trainer" userId={userId} sections={(sections ?? []).map((section) => ({ id: section.id, name: section.name }))} />
             )}
 
             {activeTab === "live" && (
