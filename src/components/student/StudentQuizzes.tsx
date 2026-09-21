@@ -17,6 +17,7 @@ type Quiz = {
 type Question = {
   id: string; question: string; options: string[]; points: number; sort_order: number;
   media_url?: string | null; media_kind?: string | null;
+  question_type?: string | null;
 };
 
 const MAX_VIOLATIONS = 2;
@@ -24,7 +25,7 @@ const MAX_VIOLATIONS = 2;
 const StudentQuizzes = ({ userId }: { userId: string }) => {
   const qc = useQueryClient();
   const [active, setActive] = useState<Quiz | null>(null);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [answers, setAnswers] = useState<Record<string, number | string>>({});
   const [violations, setViolations] = useState(0);
   const violationsRef = useRef(0);
   const submittedRef = useRef(false);
@@ -58,8 +59,8 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_quiz_questions_for_student", { _quiz_id: active!.id });
       if (error) throw error;
-      return ((data || []) as unknown as { id: string; question: string; options: unknown; points: number; sort_order: number; media_url?: string | null; media_kind?: string | null }[])
-        .map((q) => ({ ...q, options: (q.options as string[]) || [] })) as Question[];
+      return ((data || []) as unknown as { id: string; question: string; options: unknown; points: number; sort_order: number; media_url?: string | null; media_kind?: string | null; question_type?: string | null }[])
+        .map((q) => ({ ...q, options: (q.options as string[]) || [], question_type: q.question_type || "mcq" })) as Question[];
     },
   });
 
@@ -186,7 +187,12 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
   if (!quizzes || quizzes.length === 0) return null;
 
   const subMap = new Map((submissions || []).map((s) => [s.quiz_id, s]));
-  const allAnswered = !!questions && questions.length > 0 && Object.keys(answers).length >= questions.length;
+  const allAnswered =
+    !!questions && questions.length > 0 &&
+    questions.every((q) => {
+      const a = answers[q.id];
+      return typeof a === "number" ? true : typeof a === "string" && a.trim() !== "";
+    });
 
   return (
     <div className="mb-8">
@@ -261,18 +267,36 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
                 <div key={q.id} className="border border-border rounded-2xl p-4 space-y-2">
                   <p className="text-sm font-bold">{i + 1}. {q.question}</p>
                   {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} />}
-                  {q.options.map((opt, oi) => (
-                    <label key={oi} className="flex items-center gap-2 text-xs cursor-pointer">
-                      <input
-                        type="radio"
-                        name={`q-${q.id}`}
-                        checked={answers[q.id] === oi}
-                        onChange={() => setAnswers({ ...answers, [q.id]: oi })}
-                        className="w-4 h-4 accent-primary"
-                      />
-                      {opt}
-                    </label>
-                  ))}
+                  {(q.question_type === "mcq" || q.question_type === "true_false") &&
+                    (q.options.length ? q.options : ["صح", "خطأ"]).map((opt, oi) => (
+                      <label key={oi} className="flex items-center gap-2 text-xs cursor-pointer">
+                        <input
+                          type="radio"
+                          name={`q-${q.id}`}
+                          checked={answers[q.id] === oi}
+                          onChange={() => setAnswers({ ...answers, [q.id]: oi })}
+                          className="w-4 h-4 accent-primary"
+                        />
+                        {opt}
+                      </label>
+                    ))}
+
+                  {q.question_type === "short_answer" && (
+                    <input
+                      value={(answers[q.id] as string) || ""}
+                      onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
+                      className="input-base" placeholder="اكتبي إجابتك"
+                    />
+                  )}
+
+                  {q.question_type === "essay" && (
+                    <textarea
+                      rows={5}
+                      value={(answers[q.id] as string) || ""}
+                      onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
+                      className="input-base" placeholder="اكتبي إجابتك المقالية"
+                    />
+                  )}
                 </div>
               ))}
             </div>

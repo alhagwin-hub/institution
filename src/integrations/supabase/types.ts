@@ -801,7 +801,8 @@ export type Database = {
       }
       quiz_questions: {
         Row: {
-          correct_index: number
+          correct_index: number | null
+          correct_text: string | null
           created_at: string
           id: string
           media_kind: string | null
@@ -809,12 +810,14 @@ export type Database = {
           options: Json
           points: number
           question: string
+          question_type: string
           quiz_id: string
           sort_order: number
           updated_at: string
         }
         Insert: {
-          correct_index?: number
+          correct_index?: number | null
+          correct_text?: string | null
           created_at?: string
           id?: string
           media_kind?: string | null
@@ -822,12 +825,14 @@ export type Database = {
           options?: Json
           points?: number
           question: string
+          question_type?: string
           quiz_id: string
           sort_order?: number
           updated_at?: string
         }
         Update: {
-          correct_index?: number
+          correct_index?: number | null
+          correct_text?: string | null
           created_at?: string
           id?: string
           media_kind?: string | null
@@ -835,6 +840,7 @@ export type Database = {
           options?: Json
           points?: number
           question?: string
+          question_type?: string
           quiz_id?: string
           sort_order?: number
           updated_at?: string
@@ -854,6 +860,7 @@ export type Database = {
           answers: Json
           created_at: string
           id: string
+          needs_review: boolean
           quiz_id: string
           score: number
           submitted_at: string
@@ -865,6 +872,7 @@ export type Database = {
           answers?: Json
           created_at?: string
           id?: string
+          needs_review?: boolean
           quiz_id: string
           score?: number
           submitted_at?: string
@@ -876,6 +884,7 @@ export type Database = {
           answers?: Json
           created_at?: string
           id?: string
+          needs_review?: boolean
           quiz_id?: string
           score?: number
           submitted_at?: string
@@ -1458,6 +1467,7 @@ export type Database = {
           options: Json
           points: number
           question: string
+          question_type: string
           sort_order: number
         }[]
       }

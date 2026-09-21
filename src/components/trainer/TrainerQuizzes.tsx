@@ -22,16 +22,37 @@ type Quiz = {
   created_at: string;
 };
 
+type QType = "mcq" | "true_false" | "short_answer" | "essay";
+
 type QuestionDraft = {
   question: string;
+  question_type: QType;
   options: string[];
   correct_index: number;
+  correct_text: string;
   points: number;
   media_url: string | null;
   media_kind: string | null;
 };
 
-const emptyQuestion = (): QuestionDraft => ({ question: "", options: ["", "", "", ""], correct_index: 0, points: 1, media_url: null, media_kind: null });
+const TYPE_LABELS: Record<QType, string> = {
+  mcq: "اختيار من متعدد",
+  true_false: "صح / خطأ",
+  short_answer: "إجابة قصيرة (تصحيح آلي)",
+  essay: "سؤال مقالي (تصحيح المدربة)",
+};
+
+const emptyQuestion = (): QuestionDraft => ({
+  question: "", question_type: "mcq", options: ["", "", "", ""], correct_index: 0,
+  correct_text: "", points: 1, media_url: null, media_kind: null,
+});
+
+const questionIsValid = (q: QuestionDraft) => {
+  if (!q.question.trim()) return false;
+  if (q.question_type === "mcq") return q.options.filter((o) => o.trim()).length >= 2;
+  if (q.question_type === "short_answer") return q.correct_text.trim() !== "";
+  return true;
+};
 
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div>
@@ -106,16 +127,24 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
         .select("id").single();
       if (error) throw error;
 
-      const rows = questions.map((q, i) => ({
-        quiz_id: quiz.id,
-        question: q.question.trim(),
-        options: q.options.filter((o) => o.trim() !== ""),
-        correct_index: q.correct_index,
-        points: q.points || 1,
-        sort_order: i + 1,
-        media_url: q.media_url,
-        media_kind: q.media_kind,
-      }));
+      const rows = questions.map((q, i) => {
+        const opts =
+          q.question_type === "mcq" ? q.options.filter((o) => o.trim() !== "")
+          : q.question_type === "true_false" ? ["صح", "خطأ"]
+          : [];
+        return {
+          quiz_id: quiz.id,
+          question: q.question.trim(),
+          question_type: q.question_type,
+          options: opts,
+          correct_index: q.question_type === "mcq" || q.question_type === "true_false" ? q.correct_index : null,
+          correct_text: q.question_type === "short_answer" ? q.correct_text.trim() : null,
+          points: q.points || 1,
+          sort_order: i + 1,
+          media_url: q.media_url,
+          media_kind: q.media_kind,
+        };
+      });
       const { error: e2 } = await supabase.from("quiz_questions").insert(rows);
       if (e2) throw e2;
 
@@ -156,10 +185,7 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const validQuestions = useMemo(
-    () => questions.filter((q) => q.question.trim() && q.options.filter((o) => o.trim()).length >= 2),
-    [questions],
-  );
+  const validQuestions = useMemo(() => questions.filter(questionIsValid), [questions]);
   const canSave = title.trim() !== "" && sectionId !== "" && validQuestions.length === questions.length && questions.length > 0 && selected.length > 0;
 
   const sectionName = (id: string | null) => sections.find((s) => s.id === id)?.name || "—";
@@ -316,27 +342,79 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
                       </button>
                     )}
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {q.options.map((opt, oi) => (
-                      <label key={oi} className="flex items-center gap-2">
-                        <input
-                          type="radio"
-                          name={`correct-${qi}`}
-                          checked={q.correct_index === oi}
-                          onChange={() => setQuestions(questions.map((x, i) => (i === qi ? { ...x, correct_index: oi } : x)))}
-                          className="w-4 h-4 accent-primary shrink-0"
-                        />
-                        <input
-                          value={opt}
-                          onChange={(e) =>
-                            setQuestions(questions.map((x, i) =>
-                              i === qi ? { ...x, options: x.options.map((o, j) => (j === oi ? e.target.value : o)) } : x))
-                          }
-                          className="input-base flex-1" placeholder={`الخيار ${oi + 1}`}
-                        />
-                      </label>
-                    ))}
-                  </div>
+                  <Field label="نوع السؤال">
+                    <select
+                      value={q.question_type}
+                      onChange={(e) =>
+                        setQuestions(questions.map((x, i) =>
+                          i === qi ? { ...x, question_type: e.target.value as QType, correct_index: 0 } : x))
+                      }
+                      className="input-base"
+                    >
+                      {(Object.keys(TYPE_LABELS) as QType[]).map((t) => (
+                        <option key={t} value={t}>{TYPE_LABELS[t]}</option>
+                      ))}
+                    </select>
+                  </Field>
+
+                  {q.question_type === "mcq" && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {q.options.map((opt, oi) => (
+                        <label key={oi} className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name={`correct-${qi}`}
+                            checked={q.correct_index === oi}
+                            onChange={() => setQuestions(questions.map((x, i) => (i === qi ? { ...x, correct_index: oi } : x)))}
+                            className="w-4 h-4 accent-primary shrink-0"
+                          />
+                          <input
+                            value={opt}
+                            onChange={(e) =>
+                              setQuestions(questions.map((x, i) =>
+                                i === qi ? { ...x, options: x.options.map((o, j) => (j === oi ? e.target.value : o)) } : x))
+                            }
+                            className="input-base flex-1" placeholder={`الخيار ${oi + 1}`}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  )}
+
+                  {q.question_type === "true_false" && (
+                    <div className="flex items-center gap-4">
+                      {["صح", "خطأ"].map((lbl, oi) => (
+                        <label key={lbl} className="flex items-center gap-2 text-xs font-semibold">
+                          <input
+                            type="radio"
+                            name={`correct-${qi}`}
+                            checked={q.correct_index === oi}
+                            onChange={() => setQuestions(questions.map((x, i) => (i === qi ? { ...x, correct_index: oi } : x)))}
+                            className="w-4 h-4 accent-primary"
+                          />
+                          {lbl}
+                        </label>
+                      ))}
+                      <span className="text-[11px] text-muted-foreground">حدّد الإجابة الصحيحة</span>
+                    </div>
+                  )}
+
+                  {q.question_type === "short_answer" && (
+                    <Field label="الإجابة الصحيحة (تُصحَّح آليًا بدون حساسية لحالة الأحرف)">
+                      <input
+                        value={q.correct_text}
+                        onChange={(e) => setQuestions(questions.map((x, i) => (i === qi ? { ...x, correct_text: e.target.value } : x)))}
+                        className="input-base" placeholder="اكتبي الإجابة الصحيحة"
+                      />
+                    </Field>
+                  )}
+
+                  {q.question_type === "essay" && (
+                    <p className="text-[11px] text-muted-foreground">
+                      سؤال مقالي: تكتب المتدربة إجابة طويلة، وتظهر لكِ في «النتائج» لتصحيحها ووضع الدرجة يدويًا.
+                    </p>
+                  )}
+
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-muted-foreground">الدرجة</span>
                     <input
@@ -344,7 +422,6 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
                       onChange={(e) => setQuestions(questions.map((x, i) => (i === qi ? { ...x, points: Number(e.target.value) || 1 } : x)))}
                       className="input-base w-24"
                     />
-                    <span className="text-[11px] text-muted-foreground">حدّد الإجابة الصحيحة بالدائرة بجانب الخيار</span>
                   </div>
                   <TaskMediaUpload
                     folder="quiz"
@@ -389,11 +466,40 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
 };
 
 const QuizResults = ({ quizId }: { quizId: string }) => {
+  const qc = useQueryClient();
+  const [grades, setGrades] = useState<Record<string, string>>({});
+
+  const { data: essayQuestions } = useQuery({
+    queryKey: ["quiz-essay-questions", quizId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("quiz_questions").select("id, question, points, sort_order, question_type")
+        .eq("quiz_id", quizId).eq("question_type", "essay").order("sort_order");
+      if (error) throw error;
+      return (data || []) as { id: string; question: string; points: number }[];
+    },
+  });
+
+  const gradeMut = useMutation({
+    mutationFn: async ({ userId, score }: { userId: string; score: number }) => {
+      const { error } = await supabase
+        .from("quiz_submissions")
+        .update({ score, needs_review: false })
+        .eq("quiz_id", quizId).eq("user_id", userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["quiz-results", quizId] });
+      toast.success("تم حفظ الدرجة");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const { data, isLoading } = useQuery({
     queryKey: ["quiz-results", quizId],
     queryFn: async () => {
       const [{ data: subs, error }, { data: assigns, error: e2 }, { data: violations, error: e3 }] = await Promise.all([
-        supabase.from("quiz_submissions").select("user_id, score, total, submitted_at").eq("quiz_id", quizId),
+        supabase.from("quiz_submissions").select("user_id, score, total, submitted_at, needs_review, answers").eq("quiz_id", quizId),
         supabase.from("quiz_assignments").select("user_id").eq("quiz_id", quizId),
         supabase.from("quiz_violations").select("user_id, count").eq("quiz_id", quizId),
       ]);
@@ -416,6 +522,8 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
           total: sub ? Number(sub.total) : null,
           submitted_at: sub?.submitted_at as string | undefined,
           violations: violMap.get(a.user_id as string) || 0,
+          needs_review: !!sub?.needs_review,
+          answers: (sub?.answers || {}) as Record<string, unknown>,
         };
       });
     },
@@ -427,19 +535,50 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
   return (
     <div className="divide-y divide-border">
       {data.map((r) => (
-        <div key={r.user_id} className="flex items-center justify-between gap-3 py-2.5">
-          <div className="min-w-0">
-            <span className="text-xs font-bold block">{r.name}</span>
-            {r.violations > 0 && (
-              <span className="text-[10px] font-bold text-destructive">تحذيرات: {r.violations}</span>
+        <div key={r.user_id} className="py-2.5 space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-xs font-bold block">{r.name}</span>
+              {r.violations > 0 && (
+                <span className="text-[10px] font-bold text-destructive">تحذيرات: {r.violations}</span>
+              )}
+            </div>
+            {r.score === null ? (
+              <span className="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full bg-muted text-muted-foreground">لم يؤدِّ الاختبار</span>
+            ) : (
+              <span className={`shrink-0 text-[11px] font-bold px-2 py-1 rounded-full ${r.needs_review ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"}`}>
+                {r.needs_review ? "بانتظار التصحيح — " : ""}{r.score} / {r.total}
+              </span>
             )}
           </div>
-          {r.score === null ? (
-            <span className="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full bg-muted text-muted-foreground">لم يؤدِّ الاختبار</span>
-          ) : (
-            <span className="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full bg-green-100 text-green-700">
-              {r.score} / {r.total}
-            </span>
+
+          {r.score !== null && (essayQuestions?.length || 0) > 0 && (
+            <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
+              {essayQuestions!.map((eq) => (
+                <div key={eq.id}>
+                  <p className="text-[11px] font-bold">{eq.question} <span className="text-muted-foreground">({eq.points} درجة)</span></p>
+                  <p className="text-[11px] text-muted-foreground whitespace-pre-wrap">
+                    {String(r.answers[eq.id] ?? "") || "لا توجد إجابة"}
+                  </p>
+                </div>
+              ))}
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] text-muted-foreground">الدرجة النهائية</span>
+                <input
+                  type="number" min={0} max={r.total ?? undefined}
+                  value={grades[r.user_id] ?? String(r.score)}
+                  onChange={(e) => setGrades({ ...grades, [r.user_id]: e.target.value })}
+                  className="input-base w-24"
+                />
+                <button
+                  onClick={() => gradeMut.mutate({ userId: r.user_id, score: Number(grades[r.user_id] ?? r.score) })}
+                  disabled={gradeMut.isPending}
+                  className="gradient-primary text-white text-[11px] font-bold px-3 py-1.5 rounded-lg disabled:opacity-50"
+                >
+                  حفظ الدرجة
+                </button>
+              </div>
+            </div>
           )}
         </div>
       ))}
