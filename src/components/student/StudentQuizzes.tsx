@@ -191,7 +191,9 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
     !!questions && questions.length > 0 &&
     questions.every((q) => {
       const a = answers[q.id];
-      return typeof a === "number" ? true : typeof a === "string" && a.trim() !== "";
+      if (typeof a === "number") return true;
+      if (typeof a === "string" && a.trim() !== "") return true;
+      return !!attachments[q.id]?.url;
     });
 
   return (
