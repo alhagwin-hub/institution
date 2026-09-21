@@ -26,6 +26,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
   const qc = useQueryClient();
   const [active, setActive] = useState<Quiz | null>(null);
   const [answers, setAnswers] = useState<Record<string, number | string>>({});
+  const [attachments, setAttachments] = useState<Record<string, { url: string | null; kind: string | null }>>({});
   const [violations, setViolations] = useState(0);
   const violationsRef = useRef(0);
   const submittedRef = useRef(false);
