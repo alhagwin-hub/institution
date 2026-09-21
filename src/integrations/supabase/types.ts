@@ -1458,6 +1458,10 @@ export type Database = {
         Returns: number
       }
       bump_quiz_violation: { Args: { _quiz_id: string }; Returns: number }
+      delete_empty_course_section: {
+        Args: { _section_id: string }
+        Returns: undefined
+      }
       get_quiz_questions_for_student: {
         Args: { _quiz_id: string }
         Returns: {
