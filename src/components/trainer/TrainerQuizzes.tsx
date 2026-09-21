@@ -466,11 +466,40 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
 };
 
 const QuizResults = ({ quizId }: { quizId: string }) => {
+  const qc = useQueryClient();
+  const [grades, setGrades] = useState<Record<string, string>>({});
+
+  const { data: essayQuestions } = useQuery({
+    queryKey: ["quiz-essay-questions", quizId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("quiz_questions").select("id, question, points, sort_order, question_type")
+        .eq("quiz_id", quizId).eq("question_type", "essay").order("sort_order");
+      if (error) throw error;
+      return (data || []) as { id: string; question: string; points: number }[];
+    },
+  });
+
+  const gradeMut = useMutation({
+    mutationFn: async ({ userId, score }: { userId: string; score: number }) => {
+      const { error } = await supabase
+        .from("quiz_submissions")
+        .update({ score, needs_review: false })
+        .eq("quiz_id", quizId).eq("user_id", userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["quiz-results", quizId] });
+      toast.success("تم حفظ الدرجة");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const { data, isLoading } = useQuery({
     queryKey: ["quiz-results", quizId],
     queryFn: async () => {
       const [{ data: subs, error }, { data: assigns, error: e2 }, { data: violations, error: e3 }] = await Promise.all([
-        supabase.from("quiz_submissions").select("user_id, score, total, submitted_at").eq("quiz_id", quizId),
+        supabase.from("quiz_submissions").select("user_id, score, total, submitted_at, needs_review, answers").eq("quiz_id", quizId),
         supabase.from("quiz_assignments").select("user_id").eq("quiz_id", quizId),
         supabase.from("quiz_violations").select("user_id, count").eq("quiz_id", quizId),
       ]);
