@@ -127,16 +127,24 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
         .select("id").single();
       if (error) throw error;
 
-      const rows = questions.map((q, i) => ({
-        quiz_id: quiz.id,
-        question: q.question.trim(),
-        options: q.options.filter((o) => o.trim() !== ""),
-        correct_index: q.correct_index,
-        points: q.points || 1,
-        sort_order: i + 1,
-        media_url: q.media_url,
-        media_kind: q.media_kind,
-      }));
+      const rows = questions.map((q, i) => {
+        const opts =
+          q.question_type === "mcq" ? q.options.filter((o) => o.trim() !== "")
+          : q.question_type === "true_false" ? ["صح", "خطأ"]
+          : [];
+        return {
+          quiz_id: quiz.id,
+          question: q.question.trim(),
+          question_type: q.question_type,
+          options: opts,
+          correct_index: q.question_type === "mcq" || q.question_type === "true_false" ? q.correct_index : null,
+          correct_text: q.question_type === "short_answer" ? q.correct_text.trim() : null,
+          points: q.points || 1,
+          sort_order: i + 1,
+          media_url: q.media_url,
+          media_kind: q.media_kind,
+        };
+      });
       const { error: e2 } = await supabase.from("quiz_questions").insert(rows);
       if (e2) throw e2;
 
