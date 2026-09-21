@@ -7,7 +7,7 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { TaskMediaUpload } from "@/components/common/TaskMedia";
+import { TaskMediaUpload, TaskMediaViewer } from "@/components/common/TaskMedia";
 
 type SectionLite = { id: string; name: string; course_id: string; courses?: { title: string } | null };
 
@@ -555,11 +555,19 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
           {r.score !== null && (essayQuestions?.length || 0) > 0 && (
             <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
               {essayQuestions!.map((eq) => (
-                <div key={eq.id}>
+                <div key={eq.id} className="space-y-1.5">
                   <p className="text-[11px] font-bold">{eq.question} <span className="text-muted-foreground">({eq.points} درجة)</span></p>
-                  <p className="text-[11px] text-muted-foreground whitespace-pre-wrap">
-                    {String(r.answers[eq.id] ?? "") || "لا توجد إجابة"}
-                  </p>
+                  {(() => {
+                    const raw = r.answers[eq.id];
+                    const obj = raw && typeof raw === "object" ? (raw as { text?: string; media_url?: string; media_kind?: string }) : null;
+                    const text = obj ? obj.text || "" : String(raw ?? "");
+                    return (
+                      <>
+                        <p className="text-[11px] text-muted-foreground whitespace-pre-wrap">{text || "لا توجد إجابة نصية"}</p>
+                        {obj?.media_url && <TaskMediaViewer path={obj.media_url} kind={obj.media_kind} />}
+                      </>
+                    );
+                  })()}
                 </div>
               ))}
               <div className="flex items-center gap-2">

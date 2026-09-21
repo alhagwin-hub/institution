@@ -4,7 +4,7 @@ import { Loader2, ClipboardList, CalendarDays, CheckCircle2, ShieldAlert, Lock }
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { TaskMediaViewer } from "@/components/common/TaskMedia";
+import { TaskMediaViewer, TaskMediaUpload, VoiceRecorder } from "@/components/common/TaskMedia";
 
 type Quiz = {
   id: string;
@@ -26,6 +26,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
   const qc = useQueryClient();
   const [active, setActive] = useState<Quiz | null>(null);
   const [answers, setAnswers] = useState<Record<string, number | string>>({});
+  const [attachments, setAttachments] = useState<Record<string, { url: string | null; kind: string | null }>>({});
   const [violations, setViolations] = useState(0);
   const violationsRef = useRef(0);
   const submittedRef = useRef(false);
@@ -72,9 +73,18 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
 
   const submitMut = useMutation({
     mutationFn: async () => {
+      const payload: Record<string, unknown> = { ...answers };
+      Object.entries(attachments).forEach(([qid, att]) => {
+        if (!att?.url) return;
+        payload[qid] = {
+          text: typeof answers[qid] === "string" ? answers[qid] : "",
+          media_url: att.url,
+          media_kind: att.kind,
+        };
+      });
       const { data, error } = await supabase.rpc("submit_quiz", {
         _quiz_id: active!.id,
-        _answers: answers as unknown as Record<string, number>,
+        _answers: payload as unknown as Record<string, number>,
       });
       if (error) throw error;
       return (data as unknown as { score: number; total: number }[])?.[0];
@@ -191,7 +201,9 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
     !!questions && questions.length > 0 &&
     questions.every((q) => {
       const a = answers[q.id];
-      return typeof a === "number" ? true : typeof a === "string" && a.trim() !== "";
+      if (typeof a === "number") return true;
+      if (typeof a === "string" && a.trim() !== "") return true;
+      return !!attachments[q.id]?.url;
     });
 
   return (
@@ -296,6 +308,23 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
                       onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
                       className="input-base" placeholder="اكتبي إجابتك المقالية"
                     />
+                  )}
+
+                  {(q.question_type === "essay" || q.question_type === "short_answer") && (
+                    <div className="space-y-2 pt-1">
+                      <TaskMediaUpload
+                        folder={`quiz-answers/${q.id}`}
+                        value={attachments[q.id]?.url ?? null}
+                        kind={attachments[q.id]?.kind ?? null}
+                        onChange={(path, kind) => setAttachments({ ...attachments, [q.id]: { url: path, kind } })}
+                        label="إرفاق صورة أو مقطع صوتي أو فيديو (اختياري)"
+                      />
+                      <VoiceRecorder
+                        folder={`quiz-answers/${q.id}`}
+                        value={attachments[q.id]?.kind === "audio" ? attachments[q.id]?.url ?? null : null}
+                        onChange={(path) => setAttachments({ ...attachments, [q.id]: { url: path, kind: path ? "audio" : null } })}
+                      />
+                    </div>
                   )}
                 </div>
               ))}
