@@ -61,7 +61,13 @@ const StudentRegister = () => {
     });
     setLoading(false);
     if (error) {
-      toast.error(error.message.includes("already") ? t("student.register.emailTaken") : error.message);
+      const m = (error.message || "").toLowerCase();
+      let msg = error.message;
+      if (m.includes("already") || m.includes("registered")) msg = t("student.register.emailTaken");
+      else if (m.includes("weak") || m.includes("pwned") || m.includes("easy to guess")) msg = t("student.register.weakPassword");
+      else if (m.includes("invalid") && m.includes("email")) msg = t("student.register.invalidEmail");
+      else if (m.includes("rate limit") || m.includes("too many")) msg = t("student.register.rateLimit");
+      toast.error(msg);
       return;
     }
     toast.success(t("student.register.success"));
