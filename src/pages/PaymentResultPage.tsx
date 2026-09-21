@@ -28,6 +28,7 @@ const PaymentResultPage = () => {
 
   const [verified, setVerified] = useState<Verified | null>(null);
   const [paymobStatus, setPaymobStatus] = useState<"paid" | "pending" | "failed" | null>(null);
+  const paymobSuccessHint = redirectStatus === "true" || params.get("success") === "true";
   const [loading, setLoading] = useState(!!paymentId || isPaymob);
 
   useEffect(() => {
