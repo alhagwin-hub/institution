@@ -74,7 +74,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
     mutationFn: async () => {
       const { data, error } = await supabase.rpc("submit_quiz", {
         _quiz_id: active!.id,
-        _answers: answers as unknown as Record<string, unknown>,
+        _answers: answers as unknown as Record<string, number>,
       });
       if (error) throw error;
       return (data as unknown as { score: number; total: number }[])?.[0];
