@@ -522,6 +522,8 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
           total: sub ? Number(sub.total) : null,
           submitted_at: sub?.submitted_at as string | undefined,
           violations: violMap.get(a.user_id as string) || 0,
+          needs_review: !!sub?.needs_review,
+          answers: (sub?.answers || {}) as Record<string, unknown>,
         };
       });
     },
