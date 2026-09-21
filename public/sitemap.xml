@@ -146,6 +146,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://bbf.edu.sa/courses/a199fa34-9a09-4951-9dc8-ee6e73892b84</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://bbf.edu.sa/courses/5bc1ddb3-6dfa-4837-83d7-2abda30eeb66</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
