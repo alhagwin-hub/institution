@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
   Loader2, LogOut, Home, Users, CalendarDays, Clock, MapPin, Plus, Pencil, Trash2,
-  GraduationCap, ChevronDown, Phone, Radio, ClipboardList,
+  GraduationCap, ChevronDown, Phone, Radio, ClipboardList, Search,
 } from "lucide-react";
 import TrainerQuizzes from "@/components/trainer/TrainerQuizzes";
 import TrainerAssignments from "@/components/trainer/TrainerAssignments";
@@ -50,7 +50,7 @@ type Session = {
   location: string | null;
   sort_order: number;
 };
-type Student = { user_id: string; full_name: string; phone: string | null };
+type Student = { user_id: string; full_name: string; full_name_ar?: string | null; full_name_en?: string | null; phone: string | null };
 
 const STATUS = [
   { value: "present", label: "حاضر", cls: "bg-green-100 text-green-700" },
@@ -141,7 +141,7 @@ const TrainerDashboard = () => {
       const ids = (data || []).map((r) => r.user_id as string);
       if (ids.length === 0) return [] as Student[];
       const { data: profs, error: e2 } = await supabase
-        .from("profiles").select("user_id, full_name, phone").in("user_id", ids);
+        .from("profiles").select("user_id, full_name, full_name_ar, full_name_en, phone").in("user_id", ids);
       if (e2) throw e2;
       return profs as Student[];
     },
@@ -149,6 +149,7 @@ const TrainerDashboard = () => {
 
 
   const [pickStudent, setPickStudent] = useState("");
+  const [studentSearch, setStudentSearch] = useState("");
 
   const { data: candidates } = useQuery({
     queryKey: ["trainer-student-candidates", userId],
@@ -193,6 +194,13 @@ const TrainerDashboard = () => {
   const availableCandidates = (candidates || []).filter(
     (p) => !(students || []).some((s) => s.user_id === p.user_id)
   );
+  const normalizedStudentSearch = studentSearch.trim().toLocaleLowerCase("ar");
+  const filteredCandidates = availableCandidates.filter((student) => {
+    if (!normalizedStudentSearch) return true;
+    return [student.full_name_ar, student.full_name_en, student.full_name, student.phone]
+      .filter(Boolean)
+      .some((value) => value?.toLocaleLowerCase("ar").includes(normalizedStudentSearch));
+  });
 
   const { data: sessions } = useQuery({
     queryKey: ["trainer-section-sessions", current?.id],
@@ -563,6 +571,17 @@ const TrainerDashboard = () => {
                   <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     {/* Students */}
                     <div className="bg-card rounded-3xl border border-border p-5">
+                      <div className="relative mb-2">
+                        <Search className="absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          type="search"
+                          value={studentSearch}
+                          onChange={(event) => setStudentSearch(event.target.value)}
+                          placeholder="ابحث بالاسم العربي أو الإنجليزي أو الجوال"
+                          maxLength={100}
+                          className="w-full rounded-xl border border-border bg-background py-2 pr-9 pl-3 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        />
+                      </div>
                       <div className="flex items-center gap-2 mb-4">
                         <Users className="w-4 h-4 text-primary" />
                         <h2 className="font-bold text-sm">طلاب {current.name}</h2>
@@ -577,9 +596,9 @@ const TrainerDashboard = () => {
                           className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-border bg-background text-xs"
                         >
                           <option value="">اختر طالبًا لإضافته…</option>
-                          {availableCandidates.map((p) => (
+                          {filteredCandidates.map((p) => (
                             <option key={p.user_id} value={p.user_id}>
-                              {p.full_name || "متدرب"}{p.phone ? ` — ${p.phone}` : ""}
+                              {p.full_name_ar || p.full_name || "متدرب"}{p.full_name_en ? ` / ${p.full_name_en}` : ""}{p.phone ? ` — ${p.phone}` : ""}
                             </option>
                           ))}
                         </select>

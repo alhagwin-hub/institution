@@ -12,7 +12,10 @@ import { useCourses } from "@/hooks/useCoursesData";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const getSchema = (t: (k: string) => string) => z.object({
-  fullName: z.string().trim().min(2, t("student.register.nameShort")).max(100),
+  fullNameAr: z.string().trim().max(100)
+    .refine((value) => value.split(/\s+/).filter(Boolean).length >= 3 && /^[ء-ي\sـ-]+$/.test(value), t("student.register.nameArInvalid")),
+  fullNameEn: z.string().trim().max(100)
+    .refine((value) => value.split(/\s+/).filter(Boolean).length >= 3 && /^[A-Za-z\s'-]+$/.test(value), t("student.register.nameEnInvalid")),
   phone: z.string().trim().regex(/^[0-9+\-\s]{8,20}$/, t("student.register.phoneInvalid")),
   email: z.string().trim().email(t("student.register.emailInvalid")).max(255),
   password: z.string().min(8, t("student.register.passwordShort")).max(72),
@@ -25,7 +28,8 @@ const StudentRegister = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { data: courses = [] } = useCourses();
-  const [fullName, setFullName] = useState("");
+  const [fullNameAr, setFullNameAr] = useState("");
+  const [fullNameEn, setFullNameEn] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,7 +41,7 @@ const StudentRegister = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const schema = getSchema(t);
-    const parsed = schema.safeParse({ fullName, phone, email, password, gender, userType, courseId });
+    const parsed = schema.safeParse({ fullNameAr, fullNameEn, phone, email, password, gender, userType, courseId });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
       return;
@@ -50,7 +54,9 @@ const StudentRegister = () => {
       options: {
         emailRedirectTo: `${window.location.origin}/student/thanks`,
         data: {
-          full_name: parsed.data.fullName,
+          full_name: parsed.data.fullNameAr,
+          full_name_ar: parsed.data.fullNameAr,
+          full_name_en: parsed.data.fullNameEn,
           phone: parsed.data.phone,
           gender: parsed.data.gender,
           user_type: parsed.data.userType,
@@ -97,11 +103,22 @@ const StudentRegister = () => {
             <form onSubmit={handleSubmit} className="space-y-3">
               <input
                 type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder={t("student.register.fullNamePlaceholder")}
+                value={fullNameAr}
+                onChange={(e) => setFullNameAr(e.target.value)}
+                placeholder={t("student.register.fullNameArPlaceholder")}
                 required
                 maxLength={100}
+                dir="rtl"
+                className="input-base"
+              />
+              <input
+                type="text"
+                value={fullNameEn}
+                onChange={(e) => setFullNameEn(e.target.value)}
+                placeholder={t("student.register.fullNameEnPlaceholder")}
+                required
+                maxLength={100}
+                dir="ltr"
                 className="input-base"
               />
               <input
@@ -129,7 +146,7 @@ const StudentRegister = () => {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={t("student.register.passwordPlaceholder")}
                 required
-                minLength={6}
+                minLength={8}
                 maxLength={72}
                 autoComplete="new-password"
                 className="input-base"
