@@ -17,6 +17,7 @@ type Quiz = {
 type Question = {
   id: string; question: string; options: string[]; points: number; sort_order: number;
   media_url?: string | null; media_kind?: string | null;
+  question_type?: string | null;
 };
 
 const MAX_VIOLATIONS = 2;
