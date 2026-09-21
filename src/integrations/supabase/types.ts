@@ -1567,6 +1567,10 @@ export type Database = {
         Returns: number
       }
       bump_quiz_violation: { Args: { _quiz_id: string }; Returns: number }
+      can_view_notification: {
+        Args: { _notification_id: string; _user_id: string }
+        Returns: boolean
+      }
       get_quiz_questions_for_student: {
         Args: { _quiz_id: string }
         Returns: {
