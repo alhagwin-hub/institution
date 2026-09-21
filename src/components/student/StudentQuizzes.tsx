@@ -73,9 +73,18 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
 
   const submitMut = useMutation({
     mutationFn: async () => {
+      const payload: Record<string, unknown> = { ...answers };
+      Object.entries(attachments).forEach(([qid, att]) => {
+        if (!att?.url) return;
+        payload[qid] = {
+          text: typeof answers[qid] === "string" ? answers[qid] : "",
+          media_url: att.url,
+          media_kind: att.kind,
+        };
+      });
       const { data, error } = await supabase.rpc("submit_quiz", {
         _quiz_id: active!.id,
-        _answers: answers as unknown as Record<string, number>,
+        _answers: payload as unknown as Record<string, number>,
       });
       if (error) throw error;
       return (data as unknown as { score: number; total: number }[])?.[0];
