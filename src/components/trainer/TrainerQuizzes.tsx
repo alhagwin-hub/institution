@@ -185,10 +185,7 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const validQuestions = useMemo(
-    () => questions.filter((q) => q.question.trim() && q.options.filter((o) => o.trim()).length >= 2),
-    [questions],
-  );
+  const validQuestions = useMemo(() => questions.filter(questionIsValid), [questions]);
   const canSave = title.trim() !== "" && sectionId !== "" && validQuestions.length === questions.length && questions.length > 0 && selected.length > 0;
 
   const sectionName = (id: string | null) => sections.find((s) => s.id === id)?.name || "—";
