@@ -1,8 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { BookOpen, MessageSquarePlus, LogOut, GraduationCap, Star, Clock, CheckCircle2, Keyboard } from "lucide-react";
+import { BookOpen, MessageSquarePlus, LogOut, GraduationCap, Star, Clock, CheckCircle2, Keyboard, Bell } from "lucide-react";
 import PageTransition from "@/components/PageTransition";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
@@ -22,11 +22,13 @@ import StudentRecordings from "@/components/student/StudentRecordings";
 import { getCurrentUserRoles } from "@/lib/roles";
 import ProfileEditor from "@/components/account/ProfileEditor";
 import NotificationCenter from "@/components/notifications/NotificationCenter";
+import { Button } from "@/components/ui/button";
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
   const { t: translate } = useLanguage();
   const { user, loading, signOut } = useStudentAuth();
+  const [showNotifications, setShowNotifications] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) navigate("/student/login", { replace: true });
@@ -186,6 +188,18 @@ const StudentDashboard = () => {
             </div>
             <div className="flex items-center gap-2">
             <ProfileEditor userId={user.id} />
+            <Button
+              type="button"
+              variant={showNotifications ? "default" : "outline"}
+              size="sm"
+              className="gap-2"
+              onClick={() => setShowNotifications((current) => !current)}
+              aria-expanded={showNotifications}
+              aria-controls="student-notifications"
+            >
+              <Bell className="w-4 h-4" />
+              الإشعارات
+            </Button>
             {isTrainer && (
               <Link
                 to="/trainer"
@@ -238,8 +252,8 @@ const StudentDashboard = () => {
 
           <StudentProfileGate profile={profile as never} />
 
-          {user && (
-            <div className="mb-8">
+          {user && showNotifications && (
+            <div id="student-notifications" className="mb-8">
               <NotificationCenter role="student" userId={user.id} />
             </div>
           )}
