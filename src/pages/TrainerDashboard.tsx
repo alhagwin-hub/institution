@@ -271,15 +271,12 @@ const TrainerDashboard = () => {
 
   const deleteSectionMut = useMutation({
     mutationFn: async (sectionId: string) => {
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from("course_sections")
         .delete()
         .eq("id", sectionId)
-        .eq("trainer_id", userId ?? "")
-        .select("id")
-        .maybeSingle();
+        .eq("trainer_id", userId ?? "");
       if (error) throw error;
-      if (!data) throw new Error("تعذر حذف الشعبة. تأكد أنها تابعة لك ثم حاول مرة أخرى.");
     },
     onSuccess: (_, deletedId) => {
       if (activeSection === deletedId) setActiveSection(null);
