@@ -342,27 +342,79 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
                       </button>
                     )}
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {q.options.map((opt, oi) => (
-                      <label key={oi} className="flex items-center gap-2">
-                        <input
-                          type="radio"
-                          name={`correct-${qi}`}
-                          checked={q.correct_index === oi}
-                          onChange={() => setQuestions(questions.map((x, i) => (i === qi ? { ...x, correct_index: oi } : x)))}
-                          className="w-4 h-4 accent-primary shrink-0"
-                        />
-                        <input
-                          value={opt}
-                          onChange={(e) =>
-                            setQuestions(questions.map((x, i) =>
-                              i === qi ? { ...x, options: x.options.map((o, j) => (j === oi ? e.target.value : o)) } : x))
-                          }
-                          className="input-base flex-1" placeholder={`الخيار ${oi + 1}`}
-                        />
-                      </label>
-                    ))}
-                  </div>
+                  <Field label="نوع السؤال">
+                    <select
+                      value={q.question_type}
+                      onChange={(e) =>
+                        setQuestions(questions.map((x, i) =>
+                          i === qi ? { ...x, question_type: e.target.value as QType, correct_index: 0 } : x))
+                      }
+                      className="input-base"
+                    >
+                      {(Object.keys(TYPE_LABELS) as QType[]).map((t) => (
+                        <option key={t} value={t}>{TYPE_LABELS[t]}</option>
+                      ))}
+                    </select>
+                  </Field>
+
+                  {q.question_type === "mcq" && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {q.options.map((opt, oi) => (
+                        <label key={oi} className="flex items-center gap-2">
+                          <input
+                            type="radio"
+                            name={`correct-${qi}`}
+                            checked={q.correct_index === oi}
+                            onChange={() => setQuestions(questions.map((x, i) => (i === qi ? { ...x, correct_index: oi } : x)))}
+                            className="w-4 h-4 accent-primary shrink-0"
+                          />
+                          <input
+                            value={opt}
+                            onChange={(e) =>
+                              setQuestions(questions.map((x, i) =>
+                                i === qi ? { ...x, options: x.options.map((o, j) => (j === oi ? e.target.value : o)) } : x))
+                            }
+                            className="input-base flex-1" placeholder={`الخيار ${oi + 1}`}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                  )}
+
+                  {q.question_type === "true_false" && (
+                    <div className="flex items-center gap-4">
+                      {["صح", "خطأ"].map((lbl, oi) => (
+                        <label key={lbl} className="flex items-center gap-2 text-xs font-semibold">
+                          <input
+                            type="radio"
+                            name={`correct-${qi}`}
+                            checked={q.correct_index === oi}
+                            onChange={() => setQuestions(questions.map((x, i) => (i === qi ? { ...x, correct_index: oi } : x)))}
+                            className="w-4 h-4 accent-primary"
+                          />
+                          {lbl}
+                        </label>
+                      ))}
+                      <span className="text-[11px] text-muted-foreground">حدّد الإجابة الصحيحة</span>
+                    </div>
+                  )}
+
+                  {q.question_type === "short_answer" && (
+                    <Field label="الإجابة الصحيحة (تُصحَّح آليًا بدون حساسية لحالة الأحرف)">
+                      <input
+                        value={q.correct_text}
+                        onChange={(e) => setQuestions(questions.map((x, i) => (i === qi ? { ...x, correct_text: e.target.value } : x)))}
+                        className="input-base" placeholder="اكتبي الإجابة الصحيحة"
+                      />
+                    </Field>
+                  )}
+
+                  {q.question_type === "essay" && (
+                    <p className="text-[11px] text-muted-foreground">
+                      سؤال مقالي: تكتب المتدربة إجابة طويلة، وتظهر لكِ في «النتائج» لتصحيحها ووضع الدرجة يدويًا.
+                    </p>
+                  )}
+
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-muted-foreground">الدرجة</span>
                     <input
@@ -370,7 +422,6 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
                       onChange={(e) => setQuestions(questions.map((x, i) => (i === qi ? { ...x, points: Number(e.target.value) || 1 } : x)))}
                       className="input-base w-24"
                     />
-                    <span className="text-[11px] text-muted-foreground">حدّد الإجابة الصحيحة بالدائرة بجانب الخيار</span>
                   </div>
                   <TaskMediaUpload
                     folder="quiz"
