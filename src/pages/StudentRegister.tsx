@@ -15,7 +15,7 @@ const getSchema = (t: (k: string) => string) => z.object({
   fullName: z.string().trim().min(2, t("student.register.nameShort")).max(100),
   phone: z.string().trim().regex(/^[0-9+\-\s]{8,20}$/, t("student.register.phoneInvalid")),
   email: z.string().trim().email(t("student.register.emailInvalid")).max(255),
-  password: z.string().min(6, t("student.register.passwordShort")).max(72),
+  password: z.string().min(8, t("student.register.passwordShort")).max(72),
   gender: z.union([z.literal("male"), z.literal("female")], { message: t("student.register.chooseGender") }),
   userType: z.union([z.literal("visitor"), z.literal("student")], { message: t("student.register.chooseType") }),
   courseId: z.string().min(1, t("student.register.chooseCourse")),
@@ -61,7 +61,13 @@ const StudentRegister = () => {
     });
     setLoading(false);
     if (error) {
-      toast.error(error.message.includes("already") ? t("student.register.emailTaken") : error.message);
+      const m = (error.message || "").toLowerCase();
+      let msg = error.message;
+      if (m.includes("already") || m.includes("registered")) msg = t("student.register.emailTaken");
+      else if (m.includes("weak") || m.includes("pwned") || m.includes("easy to guess")) msg = t("student.register.weakPassword");
+      else if (m.includes("invalid") && m.includes("email")) msg = t("student.register.invalidEmail");
+      else if (m.includes("rate limit") || m.includes("too many")) msg = t("student.register.rateLimit");
+      toast.error(msg);
       return;
     }
     toast.success(t("student.register.success"));
