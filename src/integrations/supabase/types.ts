@@ -702,6 +702,85 @@ export type Database = {
           },
         ]
       }
+      notification_recipients: {
+        Row: {
+          created_at: string
+          id: string
+          notification_id: string
+          read_at: string | null
+          recipient_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notification_id: string
+          read_at?: string | null
+          recipient_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notification_id?: string
+          read_at?: string | null
+          recipient_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_recipients_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          section_id: string | null
+          sender_id: string
+          sender_role: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          kind?: string
+          section_id?: string | null
+          sender_id: string
+          sender_role: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          section_id?: string | null
+          sender_id?: string
+          sender_role?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_change_history: {
         Row: {
           changed_by: string | null
@@ -1550,6 +1629,35 @@ export type Database = {
       is_trainer_of_student: {
         Args: { _student_id: string; _trainer_id: string }
         Returns: boolean
+      }
+      send_admin_notification: {
+        Args: {
+          _audience: string
+          _body: string
+          _kind?: string
+          _recipient_id: string
+          _title: string
+        }
+        Returns: number
+      }
+      send_notification: {
+        Args: {
+          _body: string
+          _kind?: string
+          _recipient_id: string
+          _section_id?: string
+          _title: string
+        }
+        Returns: string
+      }
+      send_section_notification: {
+        Args: {
+          _body: string
+          _kind?: string
+          _section_id: string
+          _title: string
+        }
+        Returns: number
       }
       session_belongs_to_trainer: {
         Args: { _session_id: string; _trainer_id: string }
