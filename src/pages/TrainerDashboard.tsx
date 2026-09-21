@@ -17,6 +17,17 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import Seo from "@/components/Seo";
 
 type Section = {
@@ -71,6 +82,7 @@ const TrainerDashboard = () => {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [sectionOpen, setSectionOpen] = useState(false);
   const [sectionForm, setSectionForm] = useState({ ...emptySectionForm });
+  const [sectionToDelete, setSectionToDelete] = useState<Section | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -255,6 +267,34 @@ const TrainerDashboard = () => {
       setSectionForm({ ...emptySectionForm });
     },
     onError: (e: Error) => toast.error(e.message),
+  });
+
+  const deleteSectionMut = useMutation({
+    mutationFn: async (sectionId: string) => {
+      const { data, error } = await supabase
+        .from("course_sections")
+        .delete()
+        .eq("id", sectionId)
+        .eq("trainer_id", userId ?? "")
+        .select("id")
+        .maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("تعذر حذف الشعبة. تأكد أنها تابعة لك ثم حاول مرة أخرى.");
+    },
+    onSuccess: (_, deletedId) => {
+      if (activeSection === deletedId) setActiveSection(null);
+      setExpanded(null);
+      setSectionToDelete(null);
+      qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
+      toast.success("تم حذف الشعبة");
+    },
+    onError: (e: Error & { code?: string }) => {
+      if (e.code === "23503") {
+        toast.error("لا يمكن حذف الشعبة لوجود طلاب أو جلسات أو محتوى مرتبط بها. احذف البيانات المرتبطة أولًا.");
+        return;
+      }
+      toast.error(e.message || "تعذر حذف الشعبة");
+    },
   });
 
   const endBroadcastMut = useMutation({
@@ -474,16 +514,34 @@ const TrainerDashboard = () => {
                   {(sections ?? []).map((s) => {
                     const isActive = current?.id === s.id;
                     return (
-                      <motion.button
+                      <motion.div
                         key={s.id}
                         whileHover={{ y: -2 }}
                         onClick={() => { setActiveSection(s.id); setExpanded(null); }}
-                        className={`p-5 rounded-2xl border text-right transition-all ${
+                        className={`p-5 rounded-2xl border text-right transition-all cursor-pointer ${
                           isActive ? "border-primary bg-primary/5 shadow-sm" : "border-border bg-card hover:border-primary/50"
                         }`}
                       >
-                        <p className="text-[11px] text-muted-foreground mb-1">{s.courses?.title}</p>
-                        <p className="font-black text-card-foreground">{s.name}</p>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-[11px] text-muted-foreground mb-1">{s.courses?.title}</p>
+                            <p className="font-black text-card-foreground">{s.name}</p>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            title={`حذف شعبة ${s.name}`}
+                            aria-label={`حذف شعبة ${s.name}`}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setSectionToDelete(s);
+                            }}
+                            className="h-8 w-8 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
                         <Link
                           to={`/live/${s.id}`}
                           onClick={(e) => e.stopPropagation()}
@@ -499,7 +557,7 @@ const TrainerDashboard = () => {
                           )}
                           {s.capacity && <span>السعة: {s.capacity}</span>}
                         </div>
-                      </motion.button>
+                      </motion.div>
                     );
                   })}
                 </div>
@@ -726,6 +784,27 @@ const TrainerDashboard = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <AlertDialog open={!!sectionToDelete} onOpenChange={(isOpen) => !isOpen && setSectionToDelete(null)}>
+        <AlertDialogContent dir="rtl">
+          <AlertDialogHeader className="text-right sm:text-right">
+            <AlertDialogTitle>حذف الشعبة؟</AlertDialogTitle>
+            <AlertDialogDescription>
+              سيتم حذف شعبة «{sectionToDelete?.name}» نهائيًا. لن يتم الحذف إذا كانت مرتبطة بطلاب أو جلسات أو اختبارات أو واجبات، حفاظًا على بياناتهم.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2 sm:space-x-0">
+            <AlertDialogCancel disabled={deleteSectionMut.isPending}>إلغاء</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => sectionToDelete && deleteSectionMut.mutate(sectionToDelete.id)}
+              disabled={deleteSectionMut.isPending}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleteSectionMut.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              حذف الشعبة
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
