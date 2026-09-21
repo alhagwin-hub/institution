@@ -535,19 +535,50 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
   return (
     <div className="divide-y divide-border">
       {data.map((r) => (
-        <div key={r.user_id} className="flex items-center justify-between gap-3 py-2.5">
-          <div className="min-w-0">
-            <span className="text-xs font-bold block">{r.name}</span>
-            {r.violations > 0 && (
-              <span className="text-[10px] font-bold text-destructive">تحذيرات: {r.violations}</span>
+        <div key={r.user_id} className="py-2.5 space-y-2">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-xs font-bold block">{r.name}</span>
+              {r.violations > 0 && (
+                <span className="text-[10px] font-bold text-destructive">تحذيرات: {r.violations}</span>
+              )}
+            </div>
+            {r.score === null ? (
+              <span className="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full bg-muted text-muted-foreground">لم يؤدِّ الاختبار</span>
+            ) : (
+              <span className={`shrink-0 text-[11px] font-bold px-2 py-1 rounded-full ${r.needs_review ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"}`}>
+                {r.needs_review ? "بانتظار التصحيح — " : ""}{r.score} / {r.total}
+              </span>
             )}
           </div>
-          {r.score === null ? (
-            <span className="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full bg-muted text-muted-foreground">لم يؤدِّ الاختبار</span>
-          ) : (
-            <span className="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full bg-green-100 text-green-700">
-              {r.score} / {r.total}
-            </span>
+
+          {r.score !== null && (essayQuestions?.length || 0) > 0 && (
+            <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
+              {essayQuestions!.map((eq) => (
+                <div key={eq.id}>
+                  <p className="text-[11px] font-bold">{eq.question} <span className="text-muted-foreground">({eq.points} درجة)</span></p>
+                  <p className="text-[11px] text-muted-foreground whitespace-pre-wrap">
+                    {String(r.answers[eq.id] ?? "") || "لا توجد إجابة"}
+                  </p>
+                </div>
+              ))}
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] text-muted-foreground">الدرجة النهائية</span>
+                <input
+                  type="number" min={0} max={r.total ?? undefined}
+                  value={grades[r.user_id] ?? String(r.score)}
+                  onChange={(e) => setGrades({ ...grades, [r.user_id]: e.target.value })}
+                  className="input-base w-24"
+                />
+                <button
+                  onClick={() => gradeMut.mutate({ userId: r.user_id, score: Number(grades[r.user_id] ?? r.score) })}
+                  disabled={gradeMut.isPending}
+                  className="gradient-primary text-white text-[11px] font-bold px-3 py-1.5 rounded-lg disabled:opacity-50"
+                >
+                  حفظ الدرجة
+                </button>
+              </div>
+            </div>
           )}
         </div>
       ))}
