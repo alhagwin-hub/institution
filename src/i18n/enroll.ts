@@ -123,6 +123,8 @@ export const enroll = {
     "enroll.err.sessionExpired": "Your session has expired, please log in again",
     "enroll.err.sessionExpiredRelogin": "Your session has expired, log in again",
     "enroll.err.saveFailed": "Could not save the form:",
+    "enroll.err.paymentInitFailed": "We could not open the payment page right now. Please try again shortly or contact the institute.",
+    "enroll.err.paymentInitFallback": "The payment page could not open, redirecting you to the alternative payment link.",
     "enroll.success.saved": "Form saved successfully",
     "enroll.info.willContactForPayment": "We will contact you to complete the payment",
     "enroll.tabby.rejection.not_available": "Sorry, Tabby is unable to approve this purchase. Please use an alternative payment method for your order.",
