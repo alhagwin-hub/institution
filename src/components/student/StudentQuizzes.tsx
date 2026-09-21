@@ -25,7 +25,7 @@ const MAX_VIOLATIONS = 2;
 const StudentQuizzes = ({ userId }: { userId: string }) => {
   const qc = useQueryClient();
   const [active, setActive] = useState<Quiz | null>(null);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [answers, setAnswers] = useState<Record<string, number | string>>({});
   const [violations, setViolations] = useState(0);
   const violationsRef = useRef(0);
   const submittedRef = useRef(false);
