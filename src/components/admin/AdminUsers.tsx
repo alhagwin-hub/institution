@@ -76,6 +76,7 @@ const AdminUsers = () => {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [historyProfile, setHistoryProfile] = useState<ProfileRow | null>(null);
+  const [allHistoryOpen, setAllHistoryOpen] = useState(false);
   const [changes, setChanges] = useState<ChangeRow[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
 
@@ -130,6 +131,19 @@ const AdminUsers = () => {
       .select("id,user_id,changed_by,field_name,old_value,new_value,created_at")
       .eq("user_id", profile.user_id)
       .order("created_at", { ascending: false });
+    if (error) toast.error("تعذر تحميل سجل التغييرات");
+    setChanges((data || []) as ChangeRow[]);
+    setHistoryLoading(false);
+  };
+
+  const openAllHistory = async () => {
+    setAllHistoryOpen(true);
+    setHistoryLoading(true);
+    const { data, error } = await supabase
+      .from("profile_change_history")
+      .select("id,user_id,changed_by,field_name,old_value,new_value,created_at")
+      .order("created_at", { ascending: false })
+      .limit(200);
     if (error) toast.error("تعذر تحميل سجل التغييرات");
     setChanges((data || []) as ChangeRow[]);
     setHistoryLoading(false);
@@ -248,6 +262,9 @@ const AdminUsers = () => {
         >
           <Download className="w-4 h-4" /> تصدير Excel
         </button>
+        <Button type="button" variant="outline" onClick={openAllHistory}>
+          <History className="h-4 w-4" /> سجل التغييرات
+        </Button>
       </div>
 
       {/* List */}
@@ -385,6 +402,37 @@ const AdminUsers = () => {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={allHistoryOpen} onOpenChange={setAllHistoryOpen}>
+        <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto" dir="rtl">
+          <DialogHeader><DialogTitle>سجل تغييرات الحسابات</DialogTitle></DialogHeader>
+          {historyLoading ? (
+            <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+          ) : changes.length === 0 ? (
+            <div className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">لا توجد تعديلات مسجلة حتى الآن.</div>
+          ) : (
+            <div className="space-y-3">
+              {changes.map((change) => {
+                const owner = profiles.find((profile) => profile.user_id === change.user_id);
+                const role = owner?.roles.includes("trainer") ? "المدرب" : owner?.user_type === "student" ? "الطالب" : "الزائر";
+                return (
+                  <div key={change.id} className="rounded-lg border border-border p-4">
+                    <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-start">
+                      <p className="font-bold text-foreground">
+                        {role} {owner?.full_name_ar || owner?.full_name || "مستخدم"} عدّل {FIELD_LABELS[change.field_name] || change.field_name}
+                      </p>
+                      <time className="shrink-0 text-[11px] text-muted-foreground">{new Date(change.created_at).toLocaleString("ar-SA")}</time>
+                    </div>
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      من «{displayValue(change.field_name, change.old_value)}» إلى «{displayValue(change.field_name, change.new_value)}»
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           )}
         </DialogContent>
