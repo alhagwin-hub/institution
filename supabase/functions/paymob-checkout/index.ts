@@ -23,10 +23,16 @@ async function paymobPost(path: string, body: unknown, secretKey: string) {
     },
     body: JSON.stringify(body),
   })
-  const data = await res.json().catch(() => ({}))
+  const raw = await res.text()
+  let data: any = {}
+  try { data = raw ? JSON.parse(raw) : {} } catch { data = {} }
   if (!res.ok) {
-    safeLog('paymob request failed', { path, status: res.status, detail: data?.detail ?? '' })
-    throw new Error(`paymob ${path} failed: ${res.status}`)
+    // Paymob returns validation details in varying shapes; log the body (it contains no secrets).
+    safeLog('paymob request failed', { path, status: res.status, body: raw.slice(0, 500) })
+    const err = new Error(`paymob ${path} failed: ${res.status}`) as Error & { status?: number; detail?: string }
+    err.status = res.status
+    err.detail = raw.slice(0, 300)
+    throw err
   }
   return data
 }
