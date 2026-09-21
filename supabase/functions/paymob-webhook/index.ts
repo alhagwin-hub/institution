@@ -61,7 +61,9 @@ Deno.serve(async (req) => {
   const transactionId = String(object.id ?? "");
   const order = isRecord(object.order) ? object.order : {};
   const paymobOrderId = String(order.id ?? "");
-  const enrollmentId = String(order.merchant_order_id ?? "");
+  // Checkout sends "<enrollment uuid>-<timestamp>" so each attempt has a unique reference.
+  const merchantOrderId = String(order.merchant_order_id ?? "");
+  const enrollmentId = merchantOrderId.slice(0, 36);
   const receivedHmac = new URL(req.url).searchParams.get("hmac") ?? "";
 
   if (!(await verifyPaymobHmac(object, receivedHmac, hmacSecret))) {

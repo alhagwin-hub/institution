@@ -23,10 +23,16 @@ async function paymobPost(path: string, body: unknown, secretKey: string) {
     },
     body: JSON.stringify(body),
   })
-  const data = await res.json().catch(() => ({}))
+  const raw = await res.text()
+  let data: any = {}
+  try { data = raw ? JSON.parse(raw) : {} } catch { data = {} }
   if (!res.ok) {
-    safeLog('paymob request failed', { path, status: res.status, detail: data?.detail ?? '' })
-    throw new Error(`paymob ${path} failed: ${res.status}`)
+    // Paymob returns validation details in varying shapes; log the body (it contains no secrets).
+    safeLog('paymob request failed', { path, status: res.status, body: raw.slice(0, 500) })
+    const err = new Error(`paymob ${path} failed: ${res.status}`) as Error & { status?: number; detail?: string }
+    err.status = res.status
+    err.detail = raw.slice(0, 300)
+    throw err
   }
   return data
 }
@@ -96,37 +102,56 @@ Deno.serve(async (req) => {
   const redirectUrl = `https://bbf.edu.sa/payment/result?course=${form.course_id ?? ''}`
   const webhookUrl = 'https://hfnwxpqnhznbkvnhiihq.supabase.co/functions/v1/paymob-webhook'
 
+  // Paymob rejects a special_reference that was already used, so each attempt gets a unique
+  // suffix. The webhook resolves the enrollment from the leading UUID.
+  const specialReference = `${form.id}-${Date.now()}`
+
+  const buildBody = (methods: (number | string)[]) => ({
+    amount: amountCents,
+    currency: 'SAR',
+    payment_methods: methods,
+    special_reference: specialReference,
+    redirection_url: redirectUrl,
+    notification_url: webhookUrl,
+    billing_data: {
+      first_name: firstName || 'Student',
+      last_name: lastName,
+      email: form.email || 'na@bbf.edu.sa',
+      phone_number: form.phone || '0500000000',
+      apartment: 'NA', floor: 'NA', street: 'NA', building: 'NA',
+      shipping_method: 'NA', postal_code: 'NA', city: 'Riyadh',
+      country: 'SAU', state: 'Riyadh',
+    },
+    customer: {
+      first_name: firstName || 'Student',
+      last_name: lastName,
+      email: form.email || 'na@bbf.edu.sa',
+      phone_number: form.phone || '0500000000',
+    },
+    items: [
+      {
+        name: 'Course Enrollment',
+        amount: amountCents,
+        quantity: 1,
+      },
+    ],
+  })
+
   try {
-    const intention = await paymobPost('/v1/intention/', {
-      amount: amountCents,
-      currency: 'SAR',
-      payment_methods: paymentMethods,
-      special_reference: form.id,
-      redirection_url: redirectUrl,
-      notification_url: webhookUrl,
-      billing_data: {
-        first_name: firstName || 'Student',
-        last_name: lastName,
-        email: form.email || 'na@bbf.edu.sa',
-        phone_number: form.phone || '0500000000',
-        apartment: 'NA', floor: 'NA', street: 'NA', building: 'NA',
-        shipping_method: 'NA', postal_code: 'NA', city: 'Riyadh',
-        country: 'SAU', state: 'Riyadh',
-      },
-      customer: {
-        first_name: firstName || 'Student',
-        last_name: lastName,
-        email: form.email || 'na@bbf.edu.sa',
-        phone_number: form.phone || '0500000000',
-      },
-      items: [
-        {
-          name: 'Course Enrollment',
-          amount: amountCents,
-          quantity: 1,
-        },
-      ],
-    }, secretKey)
+    let intention: any
+    try {
+      intention = await paymobPost('/v1/intention/', buildBody(paymentMethods), secretKey)
+    } catch (firstErr) {
+      // A bad/foreign integration id (commonly the Apple Pay one) makes Paymob reject the
+      // whole intention — retry with the card integration alone before giving up.
+      const cardOnly = integrationId ? [Number(integrationId)] : []
+      if (cardOnly.length && paymentMethods.length > 1) {
+        safeLog('retrying with card integration only', { enrollment: form.id })
+        intention = await paymobPost('/v1/intention/', buildBody(cardOnly), secretKey)
+      } else {
+        throw firstErr
+      }
+    }
 
     const clientSecret = intention?.client_secret
     const intentionId = intention?.id
@@ -145,7 +170,8 @@ Deno.serve(async (req) => {
     safeLog('checkout created', { enrollment: form.id, intention: intentionId })
     return json({ checkout_url: checkoutUrl, client_secret: clientSecret, intention_id: intentionId })
   } catch (e) {
-    safeLog('checkout failed', { enrollment: form.id, error: String(e).slice(0, 120) })
-    return json({ error: 'payment init failed' }, 502)
+    const detail = (e as { detail?: string })?.detail ?? ''
+    safeLog('checkout failed', { enrollment: form.id, error: String(e).slice(0, 120), detail })
+    return json({ error: 'payment init failed', detail }, 502)
   }
 })

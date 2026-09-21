@@ -28,6 +28,7 @@ const PaymentResultPage = () => {
 
   const [verified, setVerified] = useState<Verified | null>(null);
   const [paymobStatus, setPaymobStatus] = useState<"paid" | "pending" | "failed" | null>(null);
+  const paymobSuccessHint = redirectStatus === "true" || params.get("success") === "true";
   const [loading, setLoading] = useState(!!paymentId || isPaymob);
 
   useEffect(() => {
@@ -51,53 +52,52 @@ const PaymentResultPage = () => {
     let active = true;
     setLoading(true);
 
+    const finish = (next: "paid" | "pending" | "failed") => {
+      if (!active) return;
+      setPaymobStatus(next);
+      setLoading(false);
+    };
+
     const checkStatus = async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user || !courseId) {
-        setLoading(false);
-        return;
-      }
-      const { data: enrollments, error } = await supabase
+      if (!user) return;
+      let query = supabase
         .from("enrollment_forms")
         .select("payment_status")
-        .eq("user_id", user.id)
-        .eq("course_id", courseId)
+        .eq("user_id", user.id);
+      if (courseId) query = query.eq("course_id", courseId);
+      const { data: enrollments, error } = await query
         .order("created_at", { ascending: false })
         .limit(1);
       if (!active || error) return;
       const status = enrollments?.[0]?.payment_status;
-      if (status === "paid") {
-        setPaymobStatus("paid");
-        setLoading(false);
-      } else if (status === "failed") {
-        setPaymobStatus("failed");
-        setLoading(false);
-      }
+      if (status === "paid") finish("paid");
+      else if (status === "failed") finish("failed");
     };
 
     checkStatus();
-    const interval = setInterval(() => {
-      checkStatus();
-      if (!active) clearInterval(interval);
-    }, 3000);
+    const interval = setInterval(checkStatus, 3000);
 
+    // The bank notification can take a while; never claim failure on timeout.
     const timeout = setTimeout(() => {
-      active = false;
       clearInterval(interval);
-      setLoading(false);
-      if (!paymobStatus) setPaymobStatus("pending");
-    }, 30000);
+      finish("pending");
+    }, 90000);
 
     return () => {
       active = false;
       clearInterval(interval);
       clearTimeout(timeout);
     };
-  }, [isPaymob, paymentId, courseId, paymobStatus]);
+  }, [isPaymob, paymentId, courseId]);
 
   const status = verified?.tabby_status;
   const isPaid = status === "AUTHORIZED" || status === "CLOSED" || paymobStatus === "paid";
-  const isCancelled = status === "EXPIRED" || (!status && redirectStatus === "cancel") || paymobStatus === "failed";
+  const isCancelled =
+    status === "EXPIRED" ||
+    (!status && !isPaymob && redirectStatus === "cancel") ||
+    paymobStatus === "failed";
+  const isPaymobPending = isPaymob && !isPaid && !isCancelled;
   const reason = verified?.rejection_reason ?? "not_available";
   const rejectionMessage =
     reason === "order_amount_too_high"
@@ -122,6 +122,14 @@ const PaymentResultPage = () => {
         title: t("pay.confirmed.title"),
         message: t("pay.confirmed.msg"),
       }
+    : isPaymobPending
+    ? {
+        icon: AlertCircle,
+        spin: false,
+        tone: "bg-sky-50 border-sky-200 text-sky-900",
+        title: t("pay.pending.title"),
+        message: paymobSuccessHint ? t("pay.pending.paidMsg") : t("pay.pending.msg"),
+      }
     : isCancelled
     ? {
         icon: XCircle,
@@ -135,9 +143,7 @@ const PaymentResultPage = () => {
         spin: false,
         tone: "bg-red-50 border-amber-200 text-amber-800",
         title: t("pay.notApproved.title"),
-        message: isPaymob && !paymobStatus
-          ? t("pay.verifying.msg")
-          : rejectionMessage,
+        message: rejectionMessage,
       };
 
   const Icon = view.icon;
