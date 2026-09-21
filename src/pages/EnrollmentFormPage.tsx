@@ -162,20 +162,22 @@ const EnrollmentFormPage = () => {
         body: { enrollment_id: enrollmentId },
       });
       setLoading(false);
-      if (!error && data?.checkout_url) {
-        window.location.href = data.checkout_url;
+      const url = !error ? (data?.checkout_url || data?.iframe_url) : null;
+      if (url) {
+        window.location.href = url;
         return;
       }
-      if (!error && data?.iframe_url) {
-        window.location.href = data.iframe_url;
+      if (error && !course?.manual_payment_url) {
+        toast.error(t("enroll.err.paymentInitFailed"));
         return;
       }
       if (error) {
-        toast.error(t("enroll.err.saveFailed"));
+        toast.error(t("enroll.err.paymentInitFallback"));
       }
     }
     if (course?.manual_payment_url) {
-      window.open(course.manual_payment_url, "_blank", "noopener,noreferrer");
+      // Same-tab navigation: a popup opened after an awaited call is blocked by browsers.
+      window.location.href = course.manual_payment_url;
     } else {
       toast.info(t("enroll.info.willContactForPayment"));
       navigate(`/courses/${id}`);
