@@ -20,6 +20,7 @@ import StudentGrades from "@/components/student/StudentGrades";
 import StudentContent from "@/components/student/StudentContent";
 import StudentRecordings from "@/components/student/StudentRecordings";
 import { getCurrentUserRoles } from "@/lib/roles";
+import ProfileEditor from "@/components/account/ProfileEditor";
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
@@ -183,6 +184,7 @@ const StudentDashboard = () => {
               </div>
             </div>
             <div className="flex items-center gap-2">
+            <ProfileEditor userId={user.id} />
             {isTrainer && (
               <Link
                 to="/trainer"
