@@ -187,7 +187,12 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
   if (!quizzes || quizzes.length === 0) return null;
 
   const subMap = new Map((submissions || []).map((s) => [s.quiz_id, s]));
-  const allAnswered = !!questions && questions.length > 0 && Object.keys(answers).length >= questions.length;
+  const allAnswered =
+    !!questions && questions.length > 0 &&
+    questions.every((q) => {
+      const a = answers[q.id];
+      return typeof a === "number" ? true : typeof a === "string" && a.trim() !== "";
+    });
 
   return (
     <div className="mb-8">
