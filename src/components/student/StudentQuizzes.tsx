@@ -267,18 +267,36 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
                 <div key={q.id} className="border border-border rounded-2xl p-4 space-y-2">
                   <p className="text-sm font-bold">{i + 1}. {q.question}</p>
                   {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} />}
-                  {q.options.map((opt, oi) => (
-                    <label key={oi} className="flex items-center gap-2 text-xs cursor-pointer">
-                      <input
-                        type="radio"
-                        name={`q-${q.id}`}
-                        checked={answers[q.id] === oi}
-                        onChange={() => setAnswers({ ...answers, [q.id]: oi })}
-                        className="w-4 h-4 accent-primary"
-                      />
-                      {opt}
-                    </label>
-                  ))}
+                  {(q.question_type === "mcq" || q.question_type === "true_false") &&
+                    (q.options.length ? q.options : ["صح", "خطأ"]).map((opt, oi) => (
+                      <label key={oi} className="flex items-center gap-2 text-xs cursor-pointer">
+                        <input
+                          type="radio"
+                          name={`q-${q.id}`}
+                          checked={answers[q.id] === oi}
+                          onChange={() => setAnswers({ ...answers, [q.id]: oi })}
+                          className="w-4 h-4 accent-primary"
+                        />
+                        {opt}
+                      </label>
+                    ))}
+
+                  {q.question_type === "short_answer" && (
+                    <input
+                      value={(answers[q.id] as string) || ""}
+                      onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
+                      className="input-base" placeholder="اكتبي إجابتك"
+                    />
+                  )}
+
+                  {q.question_type === "essay" && (
+                    <textarea
+                      rows={5}
+                      value={(answers[q.id] as string) || ""}
+                      onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
+                      className="input-base" placeholder="اكتبي إجابتك المقالية"
+                    />
+                  )}
                 </div>
               ))}
             </div>
