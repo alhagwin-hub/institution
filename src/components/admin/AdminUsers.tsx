@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Users, Search, Phone, BookOpen, Trash2, Download } from "lucide-react";
+import { Loader2, Users, Search, Phone, BookOpen, Trash2, Download, History, ChevronDown, ChevronUp, CalendarDays, IdCard } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -25,8 +27,46 @@ interface ProfileRow {
   user_type: string | null;
   enrolled_course_title: string | null;
   enrolled_course_id: string | null;
+  full_name_ar: string | null;
+  full_name_en: string | null;
+  national_id: string | null;
+  nationality: string | null;
+  date_of_birth: string | null;
+  education_level: string | null;
+  created_at: string;
+  updated_at: string;
+  roles: string[];
+  change_count: number;
+}
+
+interface ChangeRow {
+  id: string;
+  user_id: string;
+  changed_by: string | null;
+  field_name: string;
+  old_value: string | null;
+  new_value: string | null;
   created_at: string;
 }
+
+const FIELD_LABELS: Record<string, string> = {
+  full_name_ar: "الاسم بالعربية",
+  full_name_en: "الاسم بالإنجليزية",
+  phone: "رقم الجوال",
+  gender: "الجنس",
+  national_id: "رقم الهوية",
+  nationality: "الجنسية",
+  date_of_birth: "تاريخ الميلاد",
+  education_level: "المؤهل التعليمي",
+  user_type: "حالة الحساب",
+};
+
+const displayValue = (field: string, value: string | null) => {
+  if (!value) return "غير محدد";
+  if (field === "user_type") return value === "student" ? "طالب" : value === "visitor" ? "زائر" : value;
+  if (field === "gender") return value === "female" ? "أنثى" : value === "male" ? "ذكر" : value;
+  return value;
+};
 
 const AdminUsers = () => {
   const [profiles, setProfiles] = useState<ProfileRow[]>([]);
@@ -34,6 +74,10 @@ const AdminUsers = () => {
   const [filter, setFilter] = useState<"all" | "student" | "visitor">("all");
   const [search, setSearch] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [historyProfile, setHistoryProfile] = useState<ProfileRow | null>(null);
+  const [changes, setChanges] = useState<ChangeRow[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
 
   const handleDelete = async (userId: string, name: string) => {
     setDeletingId(userId);
@@ -51,13 +95,44 @@ const AdminUsers = () => {
 
   const load = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("id,user_id,full_name,phone,gender,user_type,enrolled_course_title,enrolled_course_id,created_at")
-      .order("created_at", { ascending: false });
+    const [{ data, error }, rolesResult, countsResult] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("id,user_id,full_name,full_name_ar,full_name_en,phone,gender,user_type,enrolled_course_title,enrolled_course_id,national_id,nationality,date_of_birth,education_level,created_at,updated_at")
+        .order("created_at", { ascending: false }),
+      supabase.from("user_roles").select("user_id,role"),
+      supabase.from("profile_change_history").select("user_id"),
+    ]);
 
-    if (!error && data) setProfiles(data as ProfileRow[]);
+    if (!error && data) {
+      const roleMap = new Map<string, string[]>();
+      for (const role of rolesResult.data || []) {
+        roleMap.set(role.user_id, [...(roleMap.get(role.user_id) || []), role.role]);
+      }
+      const changeCounts = new Map<string, number>();
+      for (const row of countsResult.data || []) {
+        changeCounts.set(row.user_id, (changeCounts.get(row.user_id) || 0) + 1);
+      }
+      setProfiles(data.map((profile) => ({
+        ...profile,
+        roles: roleMap.get(profile.user_id) || [],
+        change_count: changeCounts.get(profile.user_id) || 0,
+      })) as ProfileRow[]);
+    }
     setLoading(false);
+  };
+
+  const openHistory = async (profile: ProfileRow) => {
+    setHistoryProfile(profile);
+    setHistoryLoading(true);
+    const { data, error } = await supabase
+      .from("profile_change_history")
+      .select("id,user_id,changed_by,field_name,old_value,new_value,created_at")
+      .eq("user_id", profile.user_id)
+      .order("created_at", { ascending: false });
+    if (error) toast.error("تعذر تحميل سجل التغييرات");
+    setChanges((data || []) as ChangeRow[]);
+    setHistoryLoading(false);
   };
 
   useEffect(() => {
@@ -82,6 +157,8 @@ const AdminUsers = () => {
         const q = search.trim().toLowerCase();
         return (
           p.full_name?.toLowerCase().includes(q) ||
+          p.full_name_ar?.toLowerCase().includes(q) ||
+          p.full_name_en?.toLowerCase().includes(q) ||
           p.phone?.toLowerCase().includes(q) ||
           (p.enrolled_course_title || "").toLowerCase().includes(q)
         );
@@ -91,14 +168,20 @@ const AdminUsers = () => {
   }, [profiles, filter, search]);
 
   const exportCsv = () => {
-    const header = ["الاسم", "الجوال", "النوع", "الحالة", "الدورة المسجلة", "تاريخ التسجيل"];
+    const header = ["الاسم بالعربية", "الاسم بالإنجليزية", "الجوال", "الجنس", "نوع الحساب", "الدورة المسجلة", "رقم الهوية", "الجنسية", "تاريخ الميلاد", "المؤهل", "حالة التعديل", "آخر تحديث"];
     const rows = filtered.map((p) => [
-      p.full_name || "",
+      p.full_name_ar || p.full_name || "",
+      p.full_name_en || "",
       p.phone || "",
       p.gender === "female" ? "أنثى" : p.gender === "male" ? "ذكر" : "",
-      p.user_type === "student" ? "طالب" : "زائر",
+      p.roles.includes("trainer") ? "مدرب" : p.user_type === "student" ? "طالب" : "زائر",
       p.enrolled_course_title || "",
-      new Date(p.created_at).toLocaleDateString("ar"),
+      p.national_id || "",
+      p.nationality || "",
+      p.date_of_birth || "",
+      p.education_level || "",
+      p.change_count > 0 ? "تم التعديل" : "لم يعدل",
+      new Date(p.updated_at).toLocaleString("ar-SA"),
     ]);
     const csv = [header, ...rows]
       .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
@@ -174,20 +257,27 @@ const AdminUsers = () => {
         <div className="bg-card rounded-2xl border border-border overflow-hidden">
           <div className="divide-y divide-border">
             {filtered.map((p) => {
+              const isTrainer = p.roles.includes("trainer");
               const isStudent = p.user_type === "student";
+              const accountLabel = isTrainer ? "مدرب" : isStudent ? "طالب" : "زائر";
+              const isExpanded = expandedId === p.user_id;
               return (
                 <div
                   key={p.id}
-                  className="p-4 flex flex-col sm:flex-row sm:items-center gap-3 hover:bg-muted/30 transition-colors"
+                  className="p-4 hover:bg-muted/30 transition-colors"
                 >
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-bold text-foreground">{p.full_name || "—"}</h3>
+                      <h3 className="font-bold text-foreground">{p.full_name_ar || p.full_name || "—"}</h3>
                       <Badge
-                        variant={isStudent ? "default" : "secondary"}
-                        className={isStudent ? "bg-primary text-primary-foreground" : ""}
+                        variant={isStudent || isTrainer ? "default" : "secondary"}
+                        className={isStudent || isTrainer ? "bg-primary text-primary-foreground" : ""}
                       >
-                        {isStudent ? "طالب" : "زائر"}
+                        {accountLabel}
+                      </Badge>
+                      <Badge variant={p.change_count > 0 ? "outline" : "secondary"}>
+                        {p.change_count > 0 ? `عُدّل (${p.change_count})` : "لم يُعدّل"}
                       </Badge>
                       {p.gender && (
                         <span className="text-[10px] text-muted-foreground border border-border rounded-full px-2 py-0.5">
@@ -208,10 +298,17 @@ const AdminUsers = () => {
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 sm:flex-col sm:items-end">
+                  <div className="flex items-center gap-2 flex-wrap sm:justify-end">
                     <div className="text-[10px] text-muted-foreground">
-                      {new Date(p.created_at).toLocaleDateString("ar-SA")}
+                      آخر تحديث: {new Date(p.updated_at).toLocaleString("ar-SA")}
                     </div>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setExpandedId(isExpanded ? null : p.user_id)}>
+                      {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                      المعلومات
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => openHistory(p)}>
+                      <History className="h-4 w-4" /> السجل
+                    </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <button
@@ -245,12 +342,53 @@ const AdminUsers = () => {
                       </AlertDialogContent>
                     </AlertDialog>
                   </div>
+                  </div>
+                  {isExpanded && (
+                    <div className="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-border bg-muted/20 p-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
+                      <div><span className="text-muted-foreground">الاسم بالإنجليزية</span><p className="mt-1 font-semibold" dir="ltr">{p.full_name_en || "—"}</p></div>
+                      <div><span className="text-muted-foreground">رقم الهوية</span><p className="mt-1 font-semibold" dir="ltr">{p.national_id || "—"}</p></div>
+                      <div><span className="text-muted-foreground">الجنسية</span><p className="mt-1 font-semibold">{p.nationality || "—"}</p></div>
+                      <div><span className="text-muted-foreground">تاريخ الميلاد</span><p className="mt-1 font-semibold">{p.date_of_birth || "—"}</p></div>
+                      <div><span className="text-muted-foreground">المؤهل التعليمي</span><p className="mt-1 font-semibold">{p.education_level || "—"}</p></div>
+                      <div><span className="text-muted-foreground">الجنس</span><p className="mt-1 font-semibold">{p.gender === "female" ? "أنثى" : p.gender === "male" ? "ذكر" : "—"}</p></div>
+                      <div><span className="text-muted-foreground">تاريخ التسجيل</span><p className="mt-1 flex items-center gap-1 font-semibold"><CalendarDays className="h-3.5 w-3.5" />{new Date(p.created_at).toLocaleDateString("ar-SA")}</p></div>
+                      <div><span className="text-muted-foreground">حالة البيانات</span><p className="mt-1 flex items-center gap-1 font-semibold"><IdCard className="h-3.5 w-3.5" />{p.change_count > 0 ? "سبق تعديلها" : "البيانات الأصلية"}</p></div>
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
         </div>
       )}
+
+      <Dialog open={Boolean(historyProfile)} onOpenChange={(next) => { if (!next) setHistoryProfile(null); }}>
+        <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto" dir="rtl">
+          <DialogHeader>
+            <DialogTitle>سجل تغييرات {historyProfile?.full_name_ar || historyProfile?.full_name}</DialogTitle>
+          </DialogHeader>
+          {historyLoading ? (
+            <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+          ) : changes.length === 0 ? (
+            <div className="rounded-lg border border-border p-8 text-center text-sm text-muted-foreground">لم تُجرَ أي تعديلات على هذا الحساب.</div>
+          ) : (
+            <div className="space-y-3">
+              {changes.map((change) => (
+                <div key={change.id} className="rounded-lg border border-border p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-bold text-foreground">تعديل {FIELD_LABELS[change.field_name] || change.field_name}</p>
+                    <time className="shrink-0 text-[11px] text-muted-foreground">{new Date(change.created_at).toLocaleString("ar-SA")}</time>
+                  </div>
+                  <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div className="rounded-md bg-muted p-3"><span className="text-[10px] text-muted-foreground">قبل</span><p className="mt-1 text-sm">{displayValue(change.field_name, change.old_value)}</p></div>
+                    <div className="rounded-md bg-primary/5 p-3"><span className="text-[10px] text-muted-foreground">بعد</span><p className="mt-1 text-sm font-semibold text-primary">{displayValue(change.field_name, change.new_value)}</p></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
