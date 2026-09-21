@@ -309,6 +309,23 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
                       className="input-base" placeholder="اكتبي إجابتك المقالية"
                     />
                   )}
+
+                  {(q.question_type === "essay" || q.question_type === "short_answer") && (
+                    <div className="space-y-2 pt-1">
+                      <TaskMediaUpload
+                        folder={`quiz-answers/${q.id}`}
+                        value={attachments[q.id]?.url ?? null}
+                        kind={attachments[q.id]?.kind ?? null}
+                        onChange={(path, kind) => setAttachments({ ...attachments, [q.id]: { url: path, kind } })}
+                        label="إرفاق صورة أو مقطع صوتي أو فيديو (اختياري)"
+                      />
+                      <VoiceRecorder
+                        folder={`quiz-answers/${q.id}`}
+                        value={attachments[q.id]?.kind === "audio" ? attachments[q.id]?.url ?? null : null}
+                        onChange={(path) => setAttachments({ ...attachments, [q.id]: { url: path, kind: path ? "audio" : null } })}
+                      />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
