@@ -1475,6 +1475,8 @@ export type Database = {
         Args: never
         Returns: {
           full_name: string
+          full_name_ar: string
+          full_name_en: string
           phone: string
           user_id: string
         }[]
