@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList, Loader2, Layout, Users, CalendarDays, Layers, Video } from "lucide-react";
+import { LogOut, BookOpen, Tag, Settings as SettingsIcon, Home, Sparkles, Image as ImageIcon, MessageSquare, ClipboardList, Loader2, Layout, Users, CalendarDays, Layers, Video, Bell } from "lucide-react";
 import { CreditCard } from "lucide-react";
 import { isCurrentUserAdmin, adminLogout } from "@/lib/adminAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -18,6 +18,7 @@ import AdminUsers from "@/components/admin/AdminUsers";
 import AdminPayments from "@/components/admin/AdminPayments";
 import AdminRecordings from "@/components/admin/AdminRecordings";
 import AdminGrades from "@/components/admin/AdminGrades";
+import NotificationCenter from "@/components/notifications/NotificationCenter";
 import { Award } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,6 +26,7 @@ import { supabase } from "@/integrations/supabase/client";
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const [ready, setReady] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -35,6 +37,12 @@ const AdminDashboard = () => {
       if (!ok) {
         navigate("/admin-login", { replace: true });
       } else {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          navigate("/admin-login", { replace: true });
+          return;
+        }
+        setUserId(user.id);
         setReady(true);
       }
     };
@@ -150,6 +158,10 @@ const AdminDashboard = () => {
               <Users className="w-4 h-4" />
               <span>المستخدمون</span>
             </TabsTrigger>
+            <TabsTrigger value="notifications" className="gap-2 flex-1 min-w-[120px]">
+              <Bell className="w-4 h-4" />
+              <span>الإشعارات</span>
+            </TabsTrigger>
             <TabsTrigger value="settings" className="gap-2 flex-1 min-w-[110px]">
               <SettingsIcon className="w-4 h-4" />
               <span>الإعدادات</span>
@@ -194,6 +206,9 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="users">
             <AdminUsers />
+          </TabsContent>
+          <TabsContent value="notifications">
+            {userId && <NotificationCenter role="admin" userId={userId} />}
           </TabsContent>
           <TabsContent value="settings">
             <AdminSettings />

@@ -21,6 +21,7 @@ import StudentContent from "@/components/student/StudentContent";
 import StudentRecordings from "@/components/student/StudentRecordings";
 import { getCurrentUserRoles } from "@/lib/roles";
 import ProfileEditor from "@/components/account/ProfileEditor";
+import NotificationCenter from "@/components/notifications/NotificationCenter";
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
@@ -236,6 +237,12 @@ const StudentDashboard = () => {
           </div>
 
           <StudentProfileGate profile={profile as never} />
+
+          {user && (
+            <div className="mb-8">
+              <NotificationCenter role="student" userId={user.id} />
+            </div>
+          )}
 
           {user && <StudentSections userId={user.id} />}
 
