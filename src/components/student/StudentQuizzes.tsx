@@ -59,8 +59,8 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
     queryFn: async () => {
       const { data, error } = await supabase.rpc("get_quiz_questions_for_student", { _quiz_id: active!.id });
       if (error) throw error;
-      return ((data || []) as unknown as { id: string; question: string; options: unknown; points: number; sort_order: number; media_url?: string | null; media_kind?: string | null }[])
-        .map((q) => ({ ...q, options: (q.options as string[]) || [] })) as Question[];
+      return ((data || []) as unknown as { id: string; question: string; options: unknown; points: number; sort_order: number; media_url?: string | null; media_kind?: string | null; question_type?: string | null }[])
+        .map((q) => ({ ...q, options: (q.options as string[]) || [], question_type: q.question_type || "mcq" })) as Question[];
     },
   });
 
