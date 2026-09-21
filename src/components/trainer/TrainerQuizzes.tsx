@@ -22,16 +22,37 @@ type Quiz = {
   created_at: string;
 };
 
+type QType = "mcq" | "true_false" | "short_answer" | "essay";
+
 type QuestionDraft = {
   question: string;
+  question_type: QType;
   options: string[];
   correct_index: number;
+  correct_text: string;
   points: number;
   media_url: string | null;
   media_kind: string | null;
 };
 
-const emptyQuestion = (): QuestionDraft => ({ question: "", options: ["", "", "", ""], correct_index: 0, points: 1, media_url: null, media_kind: null });
+const TYPE_LABELS: Record<QType, string> = {
+  mcq: "اختيار من متعدد",
+  true_false: "صح / خطأ",
+  short_answer: "إجابة قصيرة (تصحيح آلي)",
+  essay: "سؤال مقالي (تصحيح المدربة)",
+};
+
+const emptyQuestion = (): QuestionDraft => ({
+  question: "", question_type: "mcq", options: ["", "", "", ""], correct_index: 0,
+  correct_text: "", points: 1, media_url: null, media_kind: null,
+});
+
+const questionIsValid = (q: QuestionDraft) => {
+  if (!q.question.trim()) return false;
+  if (q.question_type === "mcq") return q.options.filter((o) => o.trim()).length >= 2;
+  if (q.question_type === "short_answer") return q.correct_text.trim() !== "";
+  return true;
+};
 
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div>
