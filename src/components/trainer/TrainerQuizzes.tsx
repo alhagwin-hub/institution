@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
-  Loader2, Plus, Trash2, ClipboardList, Users, CalendarDays, Eye, EyeOff, BarChart3, X,
+  Loader2, Plus, Trash2, ClipboardList, Users, CalendarDays, Eye, EyeOff, BarChart3, X, Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,6 +25,7 @@ type Quiz = {
 type QType = "mcq" | "true_false" | "short_answer" | "essay";
 
 type QuestionDraft = {
+  id?: string;
   question: string;
   question_type: QType;
   options: string[];
@@ -39,7 +40,7 @@ const TYPE_LABELS: Record<QType, string> = {
   mcq: "اختيار من متعدد",
   true_false: "صح / خطأ",
   short_answer: "إجابة قصيرة (تصحيح آلي)",
-  essay: "سؤال مقالي (تصحيح المدربة)",
+  essay: "سؤال مقالي (تصحيح المدرب/ة)",
 };
 
 const emptyQuestion = (): QuestionDraft => ({
@@ -54,6 +55,13 @@ const questionIsValid = (q: QuestionDraft) => {
   return true;
 };
 
+const toLocalInput = (iso: string | null) => {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
 const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div>
     <label className="text-xs font-semibold text-muted-foreground block mb-1.5">{label}</label>
@@ -64,6 +72,8 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: SectionLite[] }) => {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [loadingQuiz, setLoadingQuiz] = useState(false);
   const [resultsFor, setResultsFor] = useState<Quiz | null>(null);
 
   const [title, setTitle] = useState("");
@@ -74,11 +84,60 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
   const [publish, setPublish] = useState(true);
   const [questions, setQuestions] = useState<QuestionDraft[]>([emptyQuestion()]);
   const [selected, setSelected] = useState<string[]>([]);
+  const [initialSelected, setInitialSelected] = useState<string[]>([]);
+  const [initialQuestionIds, setInitialQuestionIds] = useState<string[]>([]);
 
   const resetForm = () => {
+    setEditingId(null);
     setTitle(""); setDescription(""); setSectionId(sections[0]?.id || "");
     setDuration(""); setDueAt(""); setPublish(true);
     setQuestions([emptyQuestion()]); setSelected([]);
+    setInitialSelected([]); setInitialQuestionIds([]);
+  };
+
+  const openForEdit = async (quiz: Quiz) => {
+    setLoadingQuiz(true);
+    setOpen(true);
+    try {
+      const [{ data: qs, error }, { data: asg, error: e2 }] = await Promise.all([
+        supabase.from("quiz_questions").select("*").eq("quiz_id", quiz.id).order("sort_order"),
+        supabase.from("quiz_assignments").select("user_id").eq("quiz_id", quiz.id),
+      ]);
+      if (error) throw error;
+      if (e2) throw e2;
+      setEditingId(quiz.id);
+      setTitle(quiz.title);
+      setDescription(quiz.description || "");
+      setSectionId(quiz.section_id || "");
+      setDuration(quiz.duration_minutes ? String(quiz.duration_minutes) : "");
+      setDueAt(toLocalInput(quiz.due_at));
+      setPublish(quiz.is_published);
+      const drafts: QuestionDraft[] = (qs || []).map((row) => {
+        const opts = Array.isArray(row.options) ? (row.options as unknown[]).map((o) => String(o)) : [];
+        const type = (row.question_type as QType) || "mcq";
+        return {
+          id: row.id as string,
+          question: (row.question as string) || "",
+          question_type: type,
+          options: type === "mcq" ? [...opts, "", "", "", ""].slice(0, Math.max(4, opts.length)) : ["", "", "", ""],
+          correct_index: row.correct_index ?? 0,
+          correct_text: (row.correct_text as string) || "",
+          points: Number(row.points) || 1,
+          media_url: (row.media_url as string) || null,
+          media_kind: (row.media_kind as string) || null,
+        };
+      });
+      setQuestions(drafts.length ? drafts : [emptyQuestion()]);
+      setInitialQuestionIds(drafts.map((d) => d.id!).filter(Boolean));
+      const ids = (asg || []).map((a) => a.user_id as string);
+      setSelected(ids);
+      setInitialSelected(ids);
+    } catch (err) {
+      toast.error((err as Error).message);
+      setOpen(false);
+    } finally {
+      setLoadingQuiz(false);
+    }
   };
 
   const { data: quizzes, isLoading } = useQuery({
@@ -109,55 +168,87 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
     },
   });
 
-  const createMut = useMutation({
+  const buildRow = (q: QuestionDraft, i: number, quizId: string) => {
+    const opts =
+      q.question_type === "mcq" ? q.options.filter((o) => o.trim() !== "")
+      : q.question_type === "true_false" ? ["صح", "خطأ"]
+      : [];
+    return {
+      quiz_id: quizId,
+      question: q.question.trim(),
+      question_type: q.question_type,
+      options: opts,
+      correct_index: q.question_type === "mcq" || q.question_type === "true_false" ? q.correct_index : null,
+      correct_text: q.question_type === "short_answer" ? q.correct_text.trim() : null,
+      points: q.points || 1,
+      sort_order: i + 1,
+      media_url: q.media_url,
+      media_kind: q.media_kind,
+    };
+  };
+
+  const saveMut = useMutation({
     mutationFn: async () => {
       const section = sections.find((s) => s.id === sectionId);
-      const { data: quiz, error } = await supabase
-        .from("quizzes")
-        .insert({
-          trainer_id: userId,
-          section_id: sectionId || null,
-          course_id: section?.course_id || null,
-          title: title.trim(),
-          description: description.trim() || null,
-          duration_minutes: duration ? Number(duration) : null,
-          due_at: dueAt ? new Date(dueAt).toISOString() : null,
-          is_published: publish,
-        })
-        .select("id").single();
-      if (error) throw error;
+      const payload = {
+        section_id: sectionId || null,
+        course_id: section?.course_id || null,
+        title: title.trim(),
+        description: description.trim() || null,
+        duration_minutes: duration ? Number(duration) : null,
+        due_at: dueAt ? new Date(dueAt).toISOString() : null,
+        is_published: publish,
+      };
 
-      const rows = questions.map((q, i) => {
-        const opts =
-          q.question_type === "mcq" ? q.options.filter((o) => o.trim() !== "")
-          : q.question_type === "true_false" ? ["صح", "خطأ"]
-          : [];
-        return {
-          quiz_id: quiz.id,
-          question: q.question.trim(),
-          question_type: q.question_type,
-          options: opts,
-          correct_index: q.question_type === "mcq" || q.question_type === "true_false" ? q.correct_index : null,
-          correct_text: q.question_type === "short_answer" ? q.correct_text.trim() : null,
-          points: q.points || 1,
-          sort_order: i + 1,
-          media_url: q.media_url,
-          media_kind: q.media_kind,
-        };
-      });
-      const { error: e2 } = await supabase.from("quiz_questions").insert(rows);
-      if (e2) throw e2;
+      let quizId = editingId;
+      if (editingId) {
+        const { error } = await supabase.from("quizzes").update(payload).eq("id", editingId);
+        if (error) throw error;
 
-      if (selected.length > 0) {
+        // questions: update existing, insert new, delete removed
+        const keptIds = questions.map((q) => q.id).filter(Boolean) as string[];
+        const removed = initialQuestionIds.filter((id) => !keptIds.includes(id));
+        if (removed.length) {
+          const { error: eDel } = await supabase.from("quiz_questions").delete().in("id", removed);
+          if (eDel) throw eDel;
+        }
+        for (let i = 0; i < questions.length; i++) {
+          const row = buildRow(questions[i], i, editingId);
+          if (questions[i].id) {
+            const { error: eUp } = await supabase.from("quiz_questions").update(row).eq("id", questions[i].id!);
+            if (eUp) throw eUp;
+          } else {
+            const { error: eIn } = await supabase.from("quiz_questions").insert(row);
+            if (eIn) throw eIn;
+          }
+        }
+      } else {
+        const { data: quiz, error } = await supabase
+          .from("quizzes").insert({ trainer_id: userId, ...payload }).select("id").single();
+        if (error) throw error;
+        quizId = quiz.id as string;
+        const rows = questions.map((q, i) => buildRow(q, i, quizId!));
+        const { error: e2 } = await supabase.from("quiz_questions").insert(rows);
+        if (e2) throw e2;
+      }
+
+      // assignments diff
+      const toAdd = selected.filter((id) => !initialSelected.includes(id));
+      const toRemove = initialSelected.filter((id) => !selected.includes(id));
+      if (toAdd.length) {
         const { error: e3 } = await supabase
-          .from("quiz_assignments")
-          .insert(selected.map((uid) => ({ quiz_id: quiz.id, user_id: uid })));
+          .from("quiz_assignments").insert(toAdd.map((uid) => ({ quiz_id: quizId!, user_id: uid })));
         if (e3) throw e3;
+      }
+      if (toRemove.length) {
+        const { error: e4 } = await supabase
+          .from("quiz_assignments").delete().eq("quiz_id", quizId!).in("user_id", toRemove);
+        if (e4) throw e4;
       }
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["trainer-quizzes", userId] });
-      toast.success("تم إنشاء الاختبار");
+      toast.success(editingId ? "تم حفظ التعديلات" : "تم إنشاء الاختبار");
       setOpen(false);
       resetForm();
     },
@@ -186,7 +277,8 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
   });
 
   const validQuestions = useMemo(() => questions.filter(questionIsValid), [questions]);
-  const canSave = title.trim() !== "" && sectionId !== "" && validQuestions.length === questions.length && questions.length > 0 && selected.length > 0;
+  const baseValid = title.trim() !== "" && sectionId !== "" && validQuestions.length === questions.length && questions.length > 0;
+  const canSave = baseValid && (!publish || selected.length > 0);
 
   const sectionName = (id: string | null) => sections.find((s) => s.id === id)?.name || "—";
 
@@ -222,7 +314,7 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
                   <h3 className="font-bold text-card-foreground truncate">{q.title}</h3>
                 </div>
                 <span className={`shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full ${q.is_published ? "bg-green-100 text-green-700" : "bg-muted text-muted-foreground"}`}>
-                  {q.is_published ? "منشور" : "مسودة"}
+                  {q.is_published ? "منشور" : "مسودة محفوظة"}
                 </span>
               </div>
               <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
@@ -233,10 +325,14 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
                   </span>
                 )}
               </div>
-              <div className="flex gap-2 mt-auto">
+              <div className="flex flex-wrap gap-2 mt-auto">
                 <button onClick={() => setResultsFor(q)}
                   className="flex-1 inline-flex items-center justify-center gap-1.5 border border-border text-xs font-bold px-3 py-2 rounded-xl hover:bg-muted">
-                  <BarChart3 className="w-3.5 h-3.5" /> النتائج
+                  <BarChart3 className="w-3.5 h-3.5" /> النتائج والإجابات
+                </button>
+                <button onClick={() => openForEdit(q)}
+                  className="inline-flex items-center justify-center gap-1.5 border border-border text-xs font-bold px-3 py-2 rounded-xl hover:bg-muted">
+                  <Pencil className="w-3.5 h-3.5" /> تعديل
                 </button>
                 <button onClick={() => togglePublishMut.mutate(q)}
                   className="inline-flex items-center justify-center gap-1.5 border border-border text-xs font-bold px-3 py-2 rounded-xl hover:bg-muted">
@@ -252,10 +348,13 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
         </div>
       )}
 
-      {/* Create dialog */}
-      <Dialog open={open} onOpenChange={setOpen}>
+      {/* Create / edit dialog */}
+      <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
-          <DialogHeader><DialogTitle>وضع اختبار جديد</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editingId ? "تعديل الاختبار" : "وضع اختبار جديد"}</DialogTitle></DialogHeader>
+          {loadingQuiz ? (
+            <div className="flex justify-center p-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
+          ) : (
           <div className="space-y-4">
             <Field label="عنوان الاختبار">
               <input value={title} onChange={(e) => setTitle(e.target.value)} className="input-base" placeholder="اختبار الوحدة الأولى" />
@@ -318,6 +417,9 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
                   ))
                 )}
               </div>
+              <p className="text-[11px] text-muted-foreground mt-1.5">
+                يمكنك حفظ الاختبار كمسودة بدون طلاب، والعودة لاحقًا لإضافة الطالبات أو تعديل الأسئلة في أي وقت.
+              </p>
             </div>
 
             {/* Questions */}
@@ -329,7 +431,7 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
                 </button>
               </div>
               {questions.map((q, qi) => (
-                <div key={qi} className="border border-border rounded-2xl p-4 space-y-3 bg-muted/20">
+                <div key={q.id ?? `new-${qi}`} className="border border-border rounded-2xl p-4 space-y-3 bg-muted/20">
                   <div className="flex items-start gap-2">
                     <input
                       value={q.question}
@@ -404,14 +506,14 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
                       <input
                         value={q.correct_text}
                         onChange={(e) => setQuestions(questions.map((x, i) => (i === qi ? { ...x, correct_text: e.target.value } : x)))}
-                        className="input-base" placeholder="اكتبي الإجابة الصحيحة"
+                        className="input-base" placeholder="اكتب/ي الإجابة الصحيحة"
                       />
                     </Field>
                   )}
 
                   {q.question_type === "essay" && (
                     <p className="text-[11px] text-muted-foreground">
-                      سؤال مقالي: تكتب المتدربة إجابة طويلة، وتظهر لكِ في «النتائج» لتصحيحها ووضع الدرجة يدويًا.
+                      سؤال مقالي: يكتب المتدرب/ة إجابة طويلة، وتظهر لك في «النتائج والإجابات» لتصحيحها ووضع الدرجة يدويًا.
                     </p>
                   )}
 
@@ -438,17 +540,21 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
 
             <label className="flex items-center gap-2 text-xs font-semibold">
               <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} className="w-4 h-4 accent-primary" />
-              نشر الاختبار للطلاب فورًا
+              نشر الاختبار للطلاب
             </label>
+            {publish && selected.length === 0 && (
+              <p className="text-[11px] text-destructive">اختر طالبًا واحدًا على الأقل قبل النشر، أو أزل علامة النشر لحفظه كمسودة.</p>
+            )}
           </div>
+          )}
           <DialogFooter>
-            <button onClick={() => setOpen(false)} className="px-4 py-2 rounded-lg border border-border text-sm">إلغاء</button>
+            <button onClick={() => { setOpen(false); resetForm(); }} className="px-4 py-2 rounded-lg border border-border text-sm">إلغاء</button>
             <button
-              onClick={() => createMut.mutate()}
-              disabled={!canSave || createMut.isPending}
+              onClick={() => saveMut.mutate()}
+              disabled={!canSave || saveMut.isPending || loadingQuiz}
               className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
             >
-              {createMut.isPending ? "جارٍ الحفظ…" : "حفظ الاختبار"}
+              {saveMut.isPending ? "جارٍ الحفظ…" : editingId ? "حفظ التعديلات" : "حفظ الاختبار"}
             </button>
           </DialogFooter>
         </DialogContent>
@@ -456,8 +562,8 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
 
       {/* Results dialog */}
       <Dialog open={!!resultsFor} onOpenChange={(v) => !v && setResultsFor(null)}>
-        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto" dir="rtl">
-          <DialogHeader><DialogTitle>نتائج: {resultsFor?.title}</DialogTitle></DialogHeader>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto" dir="rtl">
+          <DialogHeader><DialogTitle>نتائج وإجابات: {resultsFor?.title}</DialogTitle></DialogHeader>
           {resultsFor && <QuizResults quizId={resultsFor.id} />}
         </DialogContent>
       </Dialog>
@@ -465,18 +571,53 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
   );
 };
 
+type QRow = {
+  id: string;
+  question: string;
+  points: number;
+  question_type: QType;
+  options: string[];
+  correct_index: number | null;
+  correct_text: string | null;
+};
+
+const answerText = (raw: unknown, q: QRow) => {
+  const obj = raw && typeof raw === "object" ? (raw as { text?: string; media_url?: string; media_kind?: string }) : null;
+  if (obj) return { text: obj.text || "", media_url: obj.media_url, media_kind: obj.media_kind };
+  if (typeof raw === "number") {
+    return { text: q.options[raw] ?? String(raw), media_url: undefined, media_kind: undefined };
+  }
+  return { text: raw === undefined || raw === null ? "" : String(raw), media_url: undefined, media_kind: undefined };
+};
+
+const correctText = (q: QRow) => {
+  if (q.question_type === "short_answer") return q.correct_text || "";
+  if (q.correct_index === null || q.correct_index === undefined) return "";
+  return q.options[q.correct_index] ?? "";
+};
+
 const QuizResults = ({ quizId }: { quizId: string }) => {
   const qc = useQueryClient();
   const [grades, setGrades] = useState<Record<string, string>>({});
+  const [openStudent, setOpenStudent] = useState<string | null>(null);
 
-  const { data: essayQuestions } = useQuery({
-    queryKey: ["quiz-essay-questions", quizId],
+  const { data: allQuestions } = useQuery({
+    queryKey: ["quiz-all-questions", quizId],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("quiz_questions").select("id, question, points, sort_order, question_type")
-        .eq("quiz_id", quizId).eq("question_type", "essay").order("sort_order");
+        .from("quiz_questions")
+        .select("id, question, points, sort_order, question_type, options, correct_index, correct_text")
+        .eq("quiz_id", quizId).order("sort_order");
       if (error) throw error;
-      return (data || []) as { id: string; question: string; points: number }[];
+      return (data || []).map((r) => ({
+        id: r.id as string,
+        question: r.question as string,
+        points: Number(r.points) || 0,
+        question_type: (r.question_type as QType) || "mcq",
+        options: Array.isArray(r.options) ? (r.options as unknown[]).map((o) => String(o)) : [],
+        correct_index: r.correct_index as number | null,
+        correct_text: (r.correct_text as string) || null,
+      })) as QRow[];
     },
   });
 
@@ -543,33 +684,51 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
                 <span className="text-[10px] font-bold text-destructive">تحذيرات: {r.violations}</span>
               )}
             </div>
-            {r.score === null ? (
-              <span className="shrink-0 text-[11px] font-bold px-2 py-1 rounded-full bg-muted text-muted-foreground">لم يؤدِّ الاختبار</span>
-            ) : (
-              <span className={`shrink-0 text-[11px] font-bold px-2 py-1 rounded-full ${r.needs_review ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"}`}>
-                {r.needs_review ? "بانتظار التصحيح — " : ""}{r.score} / {r.total}
-              </span>
-            )}
+            <div className="flex items-center gap-2 shrink-0">
+              {r.score !== null && (
+                <button
+                  onClick={() => setOpenStudent(openStudent === r.user_id ? null : r.user_id)}
+                  className="text-[11px] font-bold border border-border rounded-lg px-2.5 py-1 hover:bg-muted"
+                >
+                  {openStudent === r.user_id ? "إخفاء الإجابات" : "عرض الإجابات"}
+                </button>
+              )}
+              {r.score === null ? (
+                <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-muted text-muted-foreground">لم يؤدِّ الاختبار</span>
+              ) : (
+                <span className={`text-[11px] font-bold px-2 py-1 rounded-full ${r.needs_review ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"}`}>
+                  {r.needs_review ? "بانتظار التصحيح — " : ""}{r.score} / {r.total}
+                </span>
+              )}
+            </div>
           </div>
 
-          {r.score !== null && (essayQuestions?.length || 0) > 0 && (
-            <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-2">
-              {essayQuestions!.map((eq) => (
-                <div key={eq.id} className="space-y-1.5">
-                  <p className="text-[11px] font-bold">{eq.question} <span className="text-muted-foreground">({eq.points} درجة)</span></p>
-                  {(() => {
-                    const raw = r.answers[eq.id];
-                    const obj = raw && typeof raw === "object" ? (raw as { text?: string; media_url?: string; media_kind?: string }) : null;
-                    const text = obj ? obj.text || "" : String(raw ?? "");
-                    return (
-                      <>
-                        <p className="text-[11px] text-muted-foreground whitespace-pre-wrap">{text || "لا توجد إجابة نصية"}</p>
-                        {obj?.media_url && <TaskMediaViewer path={obj.media_url} kind={obj.media_kind} />}
-                      </>
-                    );
-                  })()}
-                </div>
-              ))}
+          {r.score !== null && openStudent === r.user_id && (
+            <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-3">
+              {(allQuestions || []).map((q, idx) => {
+                const a = answerText(r.answers[q.id], q);
+                const expected = correctText(q);
+                const isAuto = q.question_type !== "essay";
+                const isCorrect = isAuto && expected !== "" &&
+                  a.text.trim().toLowerCase() === expected.trim().toLowerCase();
+                return (
+                  <div key={q.id} className="space-y-1.5 border-b border-border/60 last:border-0 pb-2 last:pb-0">
+                    <p className="text-[11px] font-bold">
+                      {idx + 1}. {q.question} <span className="text-muted-foreground">({q.points} درجة)</span>
+                    </p>
+                    <p className="text-[11px]">
+                      <span className="text-muted-foreground">الإجابة: </span>
+                      <span className={isAuto && expected !== "" ? (isCorrect ? "text-green-700 font-semibold" : "text-destructive font-semibold") : ""}>
+                        {a.text || "لا توجد إجابة"}
+                      </span>
+                    </p>
+                    {isAuto && expected !== "" && !isCorrect && (
+                      <p className="text-[11px] text-muted-foreground">الإجابة الصحيحة: {expected}</p>
+                    )}
+                    {a.media_url && <TaskMediaViewer path={a.media_url} kind={a.media_kind} />}
+                  </div>
+                );
+              })}
               <div className="flex items-center gap-2">
                 <span className="text-[11px] text-muted-foreground">الدرجة النهائية</span>
                 <input
