@@ -309,6 +309,12 @@ const TrainerDashboard = () => {
 
   const deleteSectionMut = useMutation({
     mutationFn: async (sectionId: string) => {
+      // إزالة الطلاب المرتبطين أولًا حتى لا يمنع الحذف
+      const { error: unlinkError } = await supabase
+        .from("section_students")
+        .delete()
+        .eq("section_id", sectionId);
+      if (unlinkError) throw unlinkError;
       const { error } = await supabase
         .from("course_sections")
         .delete()
@@ -325,7 +331,7 @@ const TrainerDashboard = () => {
     },
     onError: (e: Error & { code?: string }) => {
       if (e.code === "23503") {
-        toast.error("لا يمكن حذف الشعبة لوجود طلاب أو جلسات أو محتوى مرتبط بها. احذف البيانات المرتبطة أولًا.");
+        toast.error("لا يمكن حذف الشعبة لوجود جلسات أو اختبارات أو واجبات أو محتوى مرتبط بها. احذف هذه البيانات أولًا.");
         return;
       }
       toast.error(e.message || "تعذر حذف الشعبة");
@@ -538,7 +544,7 @@ const TrainerDashboard = () => {
                     <Users className="w-4 h-4 text-primary" /> شُعبي
                   </h2>
                   <button
-                    onClick={() => { setSectionForm({ ...emptySectionForm }); setSectionOpen(true); }}
+                    onClick={() => { setEditingSection(null); setSectionForm({ ...emptySectionForm }); setSectionOpen(true); }}
                     className="inline-flex items-center gap-2 gradient-primary text-white text-xs font-bold px-4 py-2 rounded-xl"
                   >
                     <Plus className="w-4 h-4" /> شعبة جديدة
@@ -873,7 +879,7 @@ const TrainerDashboard = () => {
           <AlertDialogHeader className="text-right sm:text-right">
             <AlertDialogTitle>حذف الشعبة؟</AlertDialogTitle>
             <AlertDialogDescription>
-              سيتم حذف شعبة «{sectionToDelete?.name}» نهائيًا. لن يتم الحذف إذا كانت مرتبطة بطلاب أو جلسات أو اختبارات أو واجبات، حفاظًا على بياناتهم.
+              سيتم حذف شعبة «{sectionToDelete?.name}» نهائيًا وإزالة الطلاب المضافين إليها. لن يتم الحذف إذا كانت مرتبطة بجلسات أو اختبارات أو واجبات أو محتوى، حفاظًا على بياناتهم.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2 sm:space-x-0">
