@@ -174,7 +174,7 @@ const TrainerAssignments = ({ userId, sections }: { userId: string; sections: Se
 
       {/* Create dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" dir="rtl">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" dir="rtl" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
           <DialogHeader><DialogTitle>إدراج واجب جديد</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <Field label="عنوان الواجب">
