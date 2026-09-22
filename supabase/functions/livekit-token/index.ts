@@ -111,6 +111,8 @@ Deno.serve(async (req) => {
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {
-    return new Response(JSON.stringify({ error: (e as Error).message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const err = e as Error;
+    console.error("livekit-token failed:", err?.name, err?.message, err?.stack);
+    return new Response(JSON.stringify({ error: "تعذر إنشاء رابط الدخول للبث", detail: err?.message ?? String(e) }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });
