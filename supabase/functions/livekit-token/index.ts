@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     const section_id: string | undefined = body?.section_id;
     if (!section_id || typeof section_id !== "string") {
       return new Response(JSON.stringify({ error: "section_id required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
