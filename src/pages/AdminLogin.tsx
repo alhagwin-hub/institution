@@ -17,7 +17,31 @@ const AdminLogin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotSent, setForgotSent] = useState(false);
   const navigate = useNavigate();
+
+  const handleForgot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const email = forgotEmail.trim().toLowerCase();
+    if (!email.includes("@") || email.endsWith(`@${ADMIN_EMAIL_DOMAIN}`)) {
+      toast.error("هذا الحساب مسجل باسم مستخدم بدون بريد إلكتروني — تواصل مع إدارة المعهد لإعادة تعيين كلمة المرور.");
+      return;
+    }
+    setForgotLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/student/reset-password`,
+    });
+    setForgotLoading(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    setForgotSent(true);
+    toast.success("تم إرسال رابط إعادة التعيين إلى بريدك الإلكتروني");
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,7 +179,50 @@ const AdminLogin = () => {
               >
                 {isLoading ? "جاري الدخول..." : "دخول"}
               </button>
+
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setForgotOpen((v) => !v)}
+                  className="text-xs text-muted-foreground hover:text-primary transition-colors"
+                >
+                  نسيت كلمة المرور؟
+                </button>
+              </div>
             </form>
+
+            {forgotOpen && (
+              <form onSubmit={handleForgot} className="mt-4 p-4 rounded-xl border border-border bg-muted/30 space-y-3">
+                {forgotSent ? (
+                  <p className="text-xs text-card-foreground leading-relaxed">
+                    أرسلنا رابط إعادة تعيين كلمة المرور إلى <span className="font-bold">{forgotEmail}</span>. افتح بريدك واتبع الرابط لتعيين كلمة مرور جديدة.
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      أدخل بريدك الإلكتروني المسجل وسنرسل لك رابط إعادة التعيين. الحسابات المسجلة باسم مستخدم فقط تُعاد كلمات مرورها عن طريق الإدارة.
+                    </p>
+                    <input
+                      type="email"
+                      value={forgotEmail}
+                      onChange={(e) => setForgotEmail(e.target.value)}
+                      placeholder="name@email.com"
+                      required
+                      autoComplete="email"
+                      className="w-full h-11 px-4 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                      dir="ltr"
+                    />
+                    <button
+                      type="submit"
+                      disabled={forgotLoading || !forgotEmail.trim()}
+                      className="w-full gradient-primary text-white font-bold py-2.5 rounded-xl text-xs hover:opacity-90 transition-opacity disabled:opacity-50"
+                    >
+                      {forgotLoading ? "جاري الإرسال..." : "إرسال رابط الاستعادة"}
+                    </button>
+                  </>
+                )}
+              </form>
+            )}
 
             <Link
               to="/"
