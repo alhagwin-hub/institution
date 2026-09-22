@@ -861,10 +861,10 @@ const TrainerDashboard = () => {
           <DialogFooter>
             <button onClick={() => setSectionOpen(false)} className="px-4 py-2 rounded-lg border border-border text-sm">إلغاء</button>
             <button
-              onClick={() => createSectionMut.mutate()}
-              disabled={!sectionForm.course_id || !sectionForm.name || createSectionMut.isPending}
+              onClick={() => (editingSection ? updateSectionMut.mutate() : createSectionMut.mutate())}
+              disabled={!sectionForm.course_id || !sectionForm.name || createSectionMut.isPending || updateSectionMut.isPending}
               className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
-            >إنشاء</button>
+            >{editingSection ? "حفظ التعديلات" : "إنشاء"}</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
