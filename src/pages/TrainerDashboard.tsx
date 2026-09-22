@@ -12,7 +12,7 @@ import TrainerPoints from "@/components/trainer/TrainerPoints";
 import TrainerGrades from "@/components/trainer/TrainerGrades";
 import TrainerContent from "@/components/trainer/TrainerContent";
 import TrainerRecordings from "@/components/trainer/TrainerRecordings";
-import { NotebookPen, Award, BookMarked, Pencil } from "lucide-react";
+import { NotebookPen, Award, BookMarked } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
