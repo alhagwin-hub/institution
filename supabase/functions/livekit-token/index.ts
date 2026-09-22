@@ -83,7 +83,15 @@ Deno.serve(async (req) => {
 
     const { data: profile } = await supabase.from("profiles").select("full_name").eq("user_id", user.id).maybeSingle();
 
-    const at = new AccessToken(Deno.env.get("LIVEKIT_API_KEY")!, Deno.env.get("LIVEKIT_API_SECRET")!, {
+    const lkKey = Deno.env.get("LIVEKIT_API_KEY");
+    const lkSecret = Deno.env.get("LIVEKIT_API_SECRET");
+    const lkUrl = Deno.env.get("LIVEKIT_URL");
+    if (!lkKey || !lkSecret || !lkUrl) {
+      console.error("livekit-token: missing config", { hasKey: !!lkKey, hasSecret: !!lkSecret, hasUrl: !!lkUrl });
+      return new Response(JSON.stringify({ error: "خدمة البث غير مهيأة. تواصل مع الإدارة." }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    const at = new AccessToken(lkKey, lkSecret, {
       identity: user.id,
       name: profile?.full_name || (isTrainer ? "Trainer" : "Student"),
       ttl: "4h",
