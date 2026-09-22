@@ -12,7 +12,7 @@ import TrainerPoints from "@/components/trainer/TrainerPoints";
 import TrainerGrades from "@/components/trainer/TrainerGrades";
 import TrainerContent from "@/components/trainer/TrainerContent";
 import TrainerRecordings from "@/components/trainer/TrainerRecordings";
-import { NotebookPen, Award, BookMarked } from "lucide-react";
+import { NotebookPen, Award, BookMarked, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
@@ -85,6 +85,7 @@ const TrainerDashboard = () => {
   const [sectionOpen, setSectionOpen] = useState(false);
   const [sectionForm, setSectionForm] = useState({ ...emptySectionForm });
   const [sectionToDelete, setSectionToDelete] = useState<Section | null>(null);
+  const [editingSection, setEditingSection] = useState<Section | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -274,6 +275,33 @@ const TrainerDashboard = () => {
       qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
       toast.success("تم إنشاء الشعبة");
       setSectionOpen(false);
+      setSectionForm({ ...emptySectionForm });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const updateSectionMut = useMutation({
+    mutationFn: async () => {
+      if (!userId || !editingSection) throw new Error("غير مسجل");
+      const { error } = await supabase
+        .from("course_sections")
+        .update({
+          course_id: sectionForm.course_id,
+          name: sectionForm.name,
+          capacity: sectionForm.capacity ? parseInt(sectionForm.capacity, 10) : null,
+          start_date: sectionForm.start_date || null,
+          end_date: sectionForm.end_date || null,
+          notes: sectionForm.notes || null,
+        })
+        .eq("id", editingSection.id)
+        .eq("trainer_id", userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
+      toast.success("تم تحديث بيانات الشعبة");
+      setSectionOpen(false);
+      setEditingSection(null);
       setSectionForm({ ...emptySectionForm });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -544,6 +572,29 @@ const TrainerDashboard = () => {
                             type="button"
                             variant="ghost"
                             size="icon"
+                            title={`تعديل شعبة ${s.name}`}
+                            aria-label={`تعديل شعبة ${s.name}`}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              setEditingSection(s);
+                              setSectionForm({
+                                course_id: s.course_id ?? "",
+                                name: s.name,
+                                capacity: s.capacity ? String(s.capacity) : "",
+                                start_date: s.start_date ?? "",
+                                end_date: s.end_date ?? "",
+                                notes: s.notes ?? "",
+                              });
+                              setSectionOpen(true);
+                            }}
+                            className="h-8 w-8 shrink-0 text-muted-foreground hover:bg-primary/10 hover:text-primary"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
                             title={`حذف شعبة ${s.name}`}
                             aria-label={`حذف شعبة ${s.name}`}
                             onClick={(event) => {
@@ -764,9 +815,18 @@ const TrainerDashboard = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <Dialog open={sectionOpen} onOpenChange={setSectionOpen}>
+      <Dialog
+        open={sectionOpen}
+        onOpenChange={(isOpen) => {
+          setSectionOpen(isOpen);
+          if (!isOpen) {
+            setEditingSection(null);
+            setSectionForm({ ...emptySectionForm });
+          }
+        }}
+      >
         <DialogContent className="max-h-[90vh] overflow-y-auto" dir="rtl">
-          <DialogHeader><DialogTitle>شعبة جديدة</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{editingSection ? `تعديل شعبة ${editingSection.name}` : "شعبة جديدة"}</DialogTitle></DialogHeader>
           <div className="space-y-4">
             <Field label="الدورة">
               <select
