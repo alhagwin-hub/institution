@@ -331,7 +331,7 @@ const TrainerDashboard = () => {
     },
     onError: (e: Error & { code?: string }) => {
       if (e.code === "23503") {
-        toast.error("لا يمكن حذف الشعبة لوجود طلاب أو جلسات أو محتوى مرتبط بها. احذف البيانات المرتبطة أولًا.");
+        toast.error("لا يمكن حذف الشعبة لوجود جلسات أو اختبارات أو واجبات أو محتوى مرتبط بها. احذف هذه البيانات أولًا.");
         return;
       }
       toast.error(e.message || "تعذر حذف الشعبة");
@@ -879,7 +879,7 @@ const TrainerDashboard = () => {
           <AlertDialogHeader className="text-right sm:text-right">
             <AlertDialogTitle>حذف الشعبة؟</AlertDialogTitle>
             <AlertDialogDescription>
-              سيتم حذف شعبة «{sectionToDelete?.name}» نهائيًا. لن يتم الحذف إذا كانت مرتبطة بطلاب أو جلسات أو اختبارات أو واجبات، حفاظًا على بياناتهم.
+              سيتم حذف شعبة «{sectionToDelete?.name}» نهائيًا وإزالة الطلاب المضافين إليها. لن يتم الحذف إذا كانت مرتبطة بجلسات أو اختبارات أو واجبات أو محتوى، حفاظًا على بياناتهم.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2 sm:space-x-0">
