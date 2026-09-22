@@ -309,6 +309,12 @@ const TrainerDashboard = () => {
 
   const deleteSectionMut = useMutation({
     mutationFn: async (sectionId: string) => {
+      // إزالة الطلاب المرتبطين أولًا حتى لا يمنع الحذف
+      const { error: unlinkError } = await supabase
+        .from("section_students")
+        .delete()
+        .eq("section_id", sectionId);
+      if (unlinkError) throw unlinkError;
       const { error } = await supabase
         .from("course_sections")
         .delete()
@@ -538,7 +544,7 @@ const TrainerDashboard = () => {
                     <Users className="w-4 h-4 text-primary" /> شُعبي
                   </h2>
                   <button
-                    onClick={() => { setSectionForm({ ...emptySectionForm }); setSectionOpen(true); }}
+                    onClick={() => { setEditingSection(null); setSectionForm({ ...emptySectionForm }); setSectionOpen(true); }}
                     className="inline-flex items-center gap-2 gradient-primary text-white text-xs font-bold px-4 py-2 rounded-xl"
                   >
                     <Plus className="w-4 h-4" /> شعبة جديدة
