@@ -350,7 +350,7 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
 
       {/* Create / edit dialog */}
       <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
           <DialogHeader><DialogTitle>{editingId ? "تعديل الاختبار" : "وضع اختبار جديد"}</DialogTitle></DialogHeader>
           {loadingQuiz ? (
             <div className="flex justify-center p-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
