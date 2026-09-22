@@ -10,7 +10,7 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     const section_id: string | undefined = body?.section_id;
     if (!section_id || typeof section_id !== "string") {
       return new Response(JSON.stringify({ error: "section_id required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
@@ -83,7 +83,15 @@ Deno.serve(async (req) => {
 
     const { data: profile } = await supabase.from("profiles").select("full_name").eq("user_id", user.id).maybeSingle();
 
-    const at = new AccessToken(Deno.env.get("LIVEKIT_API_KEY")!, Deno.env.get("LIVEKIT_API_SECRET")!, {
+    const lkKey = Deno.env.get("LIVEKIT_API_KEY");
+    const lkSecret = Deno.env.get("LIVEKIT_API_SECRET");
+    const lkUrl = Deno.env.get("LIVEKIT_URL");
+    if (!lkKey || !lkSecret || !lkUrl) {
+      console.error("livekit-token: missing config", { hasKey: !!lkKey, hasSecret: !!lkSecret, hasUrl: !!lkUrl });
+      return new Response(JSON.stringify({ error: "خدمة البث غير مهيأة. تواصل مع الإدارة." }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    const at = new AccessToken(lkKey, lkSecret, {
       identity: user.id,
       name: profile?.full_name || (isTrainer ? "Trainer" : "Student"),
       ttl: "4h",
@@ -99,10 +107,12 @@ Deno.serve(async (req) => {
     });
 
     return new Response(
-      JSON.stringify({ token: await at.toJwt(), url: Deno.env.get("LIVEKIT_URL"), role: isTrainer ? "trainer" : "student", room: roomName, personal: isPersonal }),
+      JSON.stringify({ token: await at.toJwt(), url: lkUrl, role: isTrainer ? "trainer" : "student", room: roomName, personal: isPersonal }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {
-    return new Response(JSON.stringify({ error: (e as Error).message }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const err = e as Error;
+    console.error("livekit-token failed:", err?.name, err?.message, err?.stack);
+    return new Response(JSON.stringify({ error: "تعذر إنشاء رابط الدخول للبث", detail: err?.message ?? String(e) }), { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   }
 });
