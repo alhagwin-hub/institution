@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
     });
 
     return new Response(
-      JSON.stringify({ token: await at.toJwt(), url: Deno.env.get("LIVEKIT_URL"), role: isTrainer ? "trainer" : "student", room: roomName, personal: isPersonal }),
+      JSON.stringify({ token: await at.toJwt(), url: lkUrl, role: isTrainer ? "trainer" : "student", room: roomName, personal: isPersonal }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (e) {
