@@ -206,7 +206,7 @@ const StudentDashboard = () => {
                 className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl gradient-primary text-white"
               >
                 <GraduationCap className="w-4 h-4" />
-                {translate("trainer.dashboard.open") === "trainer.dashboard.open" ? "لوحة المدرب" : translate("trainer.dashboard.open")}
+                {translate("trainer.dashboard.open") === "trainer.dashboard.open" ? "لوحة المدرب/ة" : translate("trainer.dashboard.open")}
               </Link>
             )}
             <button

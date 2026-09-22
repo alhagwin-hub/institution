@@ -327,7 +327,7 @@ const TrainerDashboard = () => {
 
   return (
     <div className="min-h-screen bg-muted/30" dir="rtl">
-      <Seo title="لوحة المدرب | معهد بناء المستقبل المشرق" description="لوحة المدرب لمتابعة الشُعب والطلاب والجداول والحضور." path="/trainer" />
+      <Seo title="لوحة المدرب/ة | معهد بناء المستقبل المشرق" description="لوحة المدرب لمتابعة الشُعب والطلاب والجداول والحضور." path="/trainer" />
 
       <header className="gradient-hero text-white">
         <div className="container py-6 flex items-center justify-between gap-3">
@@ -336,7 +336,7 @@ const TrainerDashboard = () => {
               <GraduationCap className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="font-black text-lg">لوحة المدرب</h1>
+              <h1 className="font-black text-lg">لوحة المدرب/ة</h1>
               <p className="text-xs text-white/70">شُعبك وطلابك وجداولك في مكان واحد</p>
             </div>
           </div>
