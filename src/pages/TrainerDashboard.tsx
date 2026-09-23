@@ -309,17 +309,8 @@ const TrainerDashboard = () => {
 
   const deleteSectionMut = useMutation({
     mutationFn: async (sectionId: string) => {
-      // إزالة الطلاب المرتبطين أولًا حتى لا يمنع الحذف
-      const { error: unlinkError } = await supabase
-        .from("section_students")
-        .delete()
-        .eq("section_id", sectionId);
-      if (unlinkError) throw unlinkError;
-      const { error } = await supabase
-        .from("course_sections")
-        .delete()
-        .eq("id", sectionId)
-        .eq("trainer_id", userId ?? "");
+      // حذف ذري عبر دالة قاعدة البيانات: إما حذف كامل أو لا شيء
+      const { error } = await supabase.rpc("delete_section" as never, { _section_id: sectionId } as never);
       if (error) throw error;
     },
     onSuccess: (_, deletedId) => {

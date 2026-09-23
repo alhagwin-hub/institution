@@ -1571,6 +1571,7 @@ export type Database = {
         Args: { _notification_id: string; _user_id: string }
         Returns: boolean
       }
+      delete_section: { Args: { _section_id: string }; Returns: undefined }
       get_quiz_questions_for_student: {
         Args: { _quiz_id: string }
         Returns: {
