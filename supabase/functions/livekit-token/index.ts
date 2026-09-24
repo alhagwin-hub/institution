@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
-import { AccessToken } from "npm:livekit-server-sdk@2";
+import { AccessToken, TrackSource } from "npm:livekit-server-sdk@2";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
       roomJoin: true,
       // Students may publish their microphone only; trainers publish everything
       canPublish: true,
-      canPublishSources: isTrainer ? undefined : ["microphone"],
+      canPublishSources: isTrainer ? undefined : [TrackSource.MICROPHONE],
       canSubscribe: true,
       canPublishData: true,
     });
