@@ -430,7 +430,10 @@ const TrainerDashboard = () => {
             )}
 
             {activeTab === "assignments" && userId && (
-              <TrainerAssignments userId={userId} sections={sections ?? []} />
+              <div className="space-y-8">
+                <TrainerQuizzes userId={userId} sections={sections ?? []} kind="assignment" />
+                <TrainerAssignments userId={userId} sections={sections ?? []} />
+              </div>
             )}
 
             {activeTab === "grades" && userId && (

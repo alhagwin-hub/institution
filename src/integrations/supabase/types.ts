@@ -1055,6 +1055,7 @@ export type Database = {
           duration_minutes: number | null
           id: string
           is_published: boolean
+          kind: string
           section_id: string | null
           title: string
           trainer_id: string
@@ -1068,6 +1069,7 @@ export type Database = {
           duration_minutes?: number | null
           id?: string
           is_published?: boolean
+          kind?: string
           section_id?: string | null
           title: string
           trainer_id: string
@@ -1081,6 +1083,7 @@ export type Database = {
           duration_minutes?: number | null
           id?: string
           is_published?: boolean
+          kind?: string
           section_id?: string | null
           title?: string
           trainer_id?: string
