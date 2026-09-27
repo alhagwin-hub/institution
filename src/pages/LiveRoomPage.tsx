@@ -319,13 +319,27 @@ const LiveRoomPage = () => {
     await room.localParticipant.publishData(payload, { reliable: true });
     toast.success(c.mutedAll);
   };
+  const [shareMenu, setShareMenu] = useState(false);
+  const startShare = async (surface: "monitor" | "window") => {
+    const room = roomRef.current; if (!room) return;
+    setShareMenu(false);
+    try {
+      await room.localParticipant.setScreenShareEnabled(true, {
+        audio: true,
+        systemAudio: "include",
+        selfBrowserSurface: "exclude",
+        surfaceSwitching: "include",
+        preferCurrentTab: false,
+        video: { displaySurface: surface },
+      } as never);
+      setSharing(true);
+    } catch { setSharing(false); }
+  };
   const toggleShare = async () => {
     const room = roomRef.current; if (!room) return;
-    const next = !sharing;
-    try {
-      await room.localParticipant.setScreenShareEnabled(next);
-      setSharing(next);
-    } catch { setSharing(false); }
+    if (!sharing) { setShareMenu((v) => !v); return; }
+    try { await room.localParticipant.setScreenShareEnabled(false); } catch { /* ignore */ }
+    setSharing(false);
   };
 
   const sendChat = async () => {
@@ -441,10 +455,22 @@ const LiveRoomPage = () => {
                     className={`p-3.5 rounded-full transition-colors ${camOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
                     {camOn ? <Video className="w-5 h-5" /> : <VideoOff className="w-5 h-5" />}
                   </button>
-                  <button onClick={toggleShare} title={sharing ? c.stopShare : c.shareScreen}
-                    className={`p-3.5 rounded-full transition-colors ${sharing ? "bg-primary" : "bg-white/10 hover:bg-white/20"}`}>
-                    <MonitorUp className="w-5 h-5" />
-                  </button>
+                  <div className="relative">
+                    <button onClick={toggleShare} title={sharing ? c.stopShare : c.shareScreen}
+                      className={`p-3.5 rounded-full transition-colors ${sharing ? "bg-primary" : "bg-white/10 hover:bg-white/20"}`}>
+                      <MonitorUp className="w-5 h-5" />
+                    </button>
+                    {shareMenu && !sharing && (
+                      <div className="absolute bottom-full mb-2 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-52 rounded-xl bg-[#1a2335] border border-white/10 shadow-xl p-1 z-20">
+                        <button onClick={() => startShare("monitor")} className="w-full text-start px-3 py-2 rounded-lg text-sm hover:bg-white/10">
+                          {lang === "en" ? "Entire screen" : "الشاشة كاملة"}
+                        </button>
+                        <button onClick={() => startShare("window")} className="w-full text-start px-3 py-2 rounded-lg text-sm hover:bg-white/10">
+                          {lang === "en" ? "Window / app only" : "نافذة أو تطبيق فقط"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
                   <button
                     onClick={recording ? stopRecording : startRecording}
                     disabled={savingRec}
