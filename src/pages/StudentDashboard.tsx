@@ -262,6 +262,7 @@ const StudentDashboard = () => {
 
           {user && <StudentQuizzes userId={user.id} />}
 
+          {user && <StudentQuizzes userId={user.id} kind="assignment" />}
           {user && <StudentAssignments userId={user.id} />}
           {user && <StudentPoints userId={user.id} />}
 
