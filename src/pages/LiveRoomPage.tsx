@@ -98,6 +98,7 @@ const LiveRoomPage = () => {
   const [draft, setDraft] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [trainerPresent, setTrainerPresent] = useState(false);
+  const [people, setPeople] = useState<{ id: string; name: string; me: boolean }[]>([]);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const msgId = useRef(0);
@@ -123,6 +124,11 @@ const LiveRoomPage = () => {
     setRemoteTracks(tracks);
     setTrainerPresent(trainer);
     setCount(room.remoteParticipants.size + 1);
+    const list: { id: string; name: string; me: boolean }[] = [];
+    const lp = room.localParticipant;
+    if (lp) list.push({ id: lp.identity, name: lp.name || lp.identity, me: true });
+    room.remoteParticipants.forEach((p) => list.push({ id: p.identity, name: p.name || p.identity, me: false }));
+    setPeople(list);
   }, []);
 
   const attachTracks = useCallback(() => {
@@ -180,6 +186,7 @@ const LiveRoomPage = () => {
         });
 
       await room.connect(data.url, data.token);
+      refreshTracks(room);
 
       const personalRoom = !!data.personal;
       if (data.role === "trainer") {
@@ -348,7 +355,7 @@ const LiveRoomPage = () => {
     const payload = new TextEncoder().encode(JSON.stringify({ type: "chat", text }));
     await room.localParticipant.publishData(payload, { reliable: true });
     const { data: { user } } = await supabase.auth.getUser();
-    setMsgs((m) => [...m, { id: ++msgId.current, from: lang === "en" ? "Me" : "أنا", text, mine: true, ts: Date.now() }]);
+    setMsgs((m) => [...m, { id: ++msgId.current, from: room.localParticipant.name || (lang === "en" ? "Me" : "أنا"), text, mine: true, ts: Date.now() }]);
     void user;
     setDraft("");
   };
@@ -502,10 +509,24 @@ const LiveRoomPage = () => {
             <h3 className="font-bold text-sm inline-flex items-center gap-2"><MessageSquare className="w-4 h-4" /> {c.chat}</h3>
             <button onClick={() => setChatOpen(false)} className="lg:hidden p-1"><X className="w-5 h-5" /></button>
           </div>
+          <div className="px-4 py-2 border-b border-white/10 max-h-40 overflow-y-auto">
+            <p className="text-[11px] font-bold text-white/60 mb-1 inline-flex items-center gap-1"><Users className="w-3.5 h-3.5" /> {c.participants} ({people.length})</p>
+            <ul className="space-y-0.5">
+              {people.map((p) => (
+                <li key={p.id} className="text-xs flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  {p.name}{p.me ? (lang === "en" ? " (you)" : " (أنت)") : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
             {msgs.map((m) => (
               <div key={m.id} className={`max-w-[85%] rounded-2xl px-3 py-2 text-xs ${m.mine ? "bg-primary text-white ms-auto" : "bg-white/10"}`}>
-                <p className="font-bold text-[10px] opacity-70 mb-0.5">{m.from}</p>
+                <p className="font-bold text-[10px] opacity-70 mb-0.5 flex justify-between gap-2">
+                  <span>{m.from}</span>
+                  <span className="font-normal" dir="ltr">{new Date(m.ts).toLocaleTimeString(lang === "en" ? "en-GB" : "ar-SA", { hour: "2-digit", minute: "2-digit" })}</span>
+                </p>
                 <p className="break-words">{m.text}</p>
               </div>
             ))}
