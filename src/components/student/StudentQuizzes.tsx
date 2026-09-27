@@ -22,7 +22,10 @@ type Question = {
 
 const MAX_VIOLATIONS = 2;
 
-const StudentQuizzes = ({ userId }: { userId: string }) => {
+const tw = (kind: string, s: string) => kind === "assignment"
+  ? s.replace(/الاختبارات/g, "الواجبات").replace(/اختبارات/g, "واجبات").replace(/الاختبار/g, "الواجب").replace(/اختبار/g, "واجب")
+  : s;
+const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "quiz" | "assignment" }) => {
   const qc = useQueryClient();
   const [active, setActive] = useState<Quiz | null>(null);
   const [answers, setAnswers] = useState<Record<string, number | string>>({});
@@ -32,12 +35,13 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
   const submittedRef = useRef(false);
 
   const { data: quizzes, isLoading } = useQuery({
-    queryKey: ["student-quizzes", userId],
+    queryKey: ["student-quizzes", userId, kind],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("quizzes")
         .select("id, title, description, duration_minutes, due_at")
         .eq("is_published", true)
+        .eq("kind", kind)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data || []) as Quiz[];
@@ -93,7 +97,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
       submittedRef.current = true;
       violationsRef.current = 0;
       qc.invalidateQueries({ queryKey: ["student-quiz-submissions", userId] });
-      toast.success(res ? `تم التسليم — درجتك ${res.score} من ${res.total}` : "تم تسليم الاختبار");
+      toast.success(res ? `تم التسليم — درجتك ${res.score} من ${res.total}` : tw(kind, "تم تسليم الاختبار"));
       await exitLock();
       setActive(null);
       setAnswers({});
@@ -132,7 +136,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
       ) {
         e.preventDefault();
         e.stopPropagation();
-        toast.error("هذا الإجراء ممنوع أثناء الاختبار");
+        toast.error(tw(kind, "هذا الإجراء ممنوع أثناء الاختبار"));
       }
     };
 
@@ -144,10 +148,10 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
       if (error) console.error("violation log failed", error);
       setViolations(next);
       if (next >= MAX_VIOLATIONS) {
-        toast.error("تم رصد خروج متكرر من الاختبار، سيتم تسليم إجاباتك تلقائيًا");
+        toast.error(tw(kind, "تم رصد خروج متكرر من الاختبار، سيتم تسليم إجاباتك تلقائيًا"));
         submitMut.mutate();
       } else {
-        toast.error(`تحذير ${next}/${MAX_VIOLATIONS}: لا يمكنك مغادرة صفحة الاختبار`);
+        toast.error(tw(kind, `تحذير ${next}/${MAX_VIOLATIONS}: لا يمكنك مغادرة صفحة الاختبار`));
       }
     };
 
@@ -209,7 +213,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
   return (
     <div className="mb-8">
       <h2 className="text-lg font-bold text-foreground mb-3 inline-flex items-center gap-2">
-        <ClipboardList className="w-5 h-5 text-primary" /> اختباراتي
+        <ClipboardList className="w-5 h-5 text-primary" /> {kind === "assignment" ? "واجباتي" : "اختباراتي"}
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {quizzes.map((q) => {
@@ -336,7 +340,7 @@ const StudentQuizzes = ({ userId }: { userId: string }) => {
               disabled={submitMut.isPending || !allAnswered}
               className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
             >
-              {submitMut.isPending ? "جارٍ التسليم…" : "تسليم الاختبار"}
+              {submitMut.isPending ? "جارٍ التسليم…" : tw(kind, "تسليم الاختبار")}
             </button>
           </DialogFooter>
         </DialogContent>

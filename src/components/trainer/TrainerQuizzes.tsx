@@ -69,7 +69,10 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
   </div>
 );
 
-const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: SectionLite[] }) => {
+const tw = (kind: string, s: string) => kind === "assignment"
+  ? s.replace(/الاختبارات/g, "الواجبات").replace(/اختبارات/g, "واجبات").replace(/الاختبار/g, "الواجب").replace(/اختبار/g, "واجب")
+  : s;
+const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; sections: SectionLite[]; kind?: "quiz" | "assignment" }) => {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -141,10 +144,10 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
   };
 
   const { data: quizzes, isLoading } = useQuery({
-    queryKey: ["trainer-quizzes", userId],
+    queryKey: ["trainer-quizzes", userId, kind],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("quizzes").select("*").eq("trainer_id", userId)
+        .from("quizzes").select("*").eq("trainer_id", userId).eq("kind", kind)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data as Quiz[];
@@ -224,7 +227,7 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
         }
       } else {
         const { data: quiz, error } = await supabase
-          .from("quizzes").insert({ trainer_id: userId, ...payload }).select("id").single();
+          .from("quizzes").insert({ trainer_id: userId, kind, ...payload }).select("id").single();
         if (error) throw error;
         quizId = quiz.id as string;
         const rows = questions.map((q, i) => buildRow(q, i, quizId!));
@@ -248,7 +251,7 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["trainer-quizzes", userId] });
-      toast.success(editingId ? "تم حفظ التعديلات" : "تم إنشاء الاختبار");
+      toast.success(editingId ? "تم حفظ التعديلات" : tw(kind, "تم إنشاء الاختبار"));
       setOpen(false);
       resetForm();
     },
@@ -271,7 +274,7 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["trainer-quizzes", userId] });
-      toast.success("تم حذف الاختبار");
+      toast.success(tw(kind, "تم حذف الاختبار"));
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -286,13 +289,13 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-bold text-sm inline-flex items-center gap-2">
-          <ClipboardList className="w-4 h-4 text-primary" /> الاختبارات
+          <ClipboardList className="w-4 h-4 text-primary" /> {tw(kind, "الاختبارات")}
         </h2>
         <button
           onClick={() => { resetForm(); setOpen(true); }}
           className="inline-flex items-center gap-2 gradient-primary text-white text-xs font-bold px-4 py-2.5 rounded-xl"
         >
-          <Plus className="w-4 h-4" /> وضع اختبار
+          <Plus className="w-4 h-4" /> {tw(kind, "وضع اختبار")}
         </button>
       </div>
 
@@ -301,7 +304,7 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
       ) : !quizzes || quizzes.length === 0 ? (
         <div className="p-10 text-center bg-card rounded-3xl border border-border">
           <ClipboardList className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-          <p className="text-sm text-muted-foreground">لا توجد اختبارات بعد. اضغط «وضع اختبار» لإنشاء أول اختبار واختيار الشعبة والطلاب.</p>
+          <p className="text-sm text-muted-foreground">{tw(kind, "لا توجد اختبارات بعد. اضغط «وضع اختبار» لإنشاء أول اختبار واختيار الشعبة والطلاب.")}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -351,12 +354,12 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
       {/* Create / edit dialog */}
       <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) resetForm(); }}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" dir="rtl" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
-          <DialogHeader><DialogTitle>{editingId ? "تعديل الاختبار" : "وضع اختبار جديد"}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle>{tw(kind, editingId ? "تعديل الاختبار" : "وضع اختبار جديد")}</DialogTitle></DialogHeader>
           {loadingQuiz ? (
             <div className="flex justify-center p-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
           ) : (
           <div className="space-y-4">
-            <Field label="عنوان الاختبار">
+            <Field label={tw(kind, "عنوان الاختبار")}>
               <input value={title} onChange={(e) => setTitle(e.target.value)} className="input-base" placeholder="اختبار الوحدة الأولى" />
             </Field>
             <Field label="وصف مختصر (اختياري)">
@@ -540,7 +543,7 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
 
             <label className="flex items-center gap-2 text-xs font-semibold">
               <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} className="w-4 h-4 accent-primary" />
-              نشر الاختبار للطلاب
+              {tw(kind, "نشر الاختبار للطلاب")}
             </label>
             {publish && selected.length === 0 && (
               <p className="text-[11px] text-destructive">اختر طالبًا واحدًا على الأقل قبل النشر، أو أزل علامة النشر لحفظه كمسودة.</p>
@@ -554,7 +557,7 @@ const TrainerQuizzes = ({ userId, sections }: { userId: string; sections: Sectio
               disabled={!canSave || saveMut.isPending || loadingQuiz}
               className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
             >
-              {saveMut.isPending ? "جارٍ الحفظ…" : editingId ? "حفظ التعديلات" : "حفظ الاختبار"}
+              {saveMut.isPending ? "جارٍ الحفظ…" : editingId ? "حفظ التعديلات" : tw(kind, "حفظ الاختبار")}
             </button>
           </DialogFooter>
         </DialogContent>
