@@ -1,3 +1,4 @@
+import ContactAdminPasswordDialog from "@/components/ContactAdminPasswordDialog";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -10,6 +11,7 @@ import { AnimatedCharacters } from "@/components/ui/animated-characters-login";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const StudentLogin = () => {
+  const [forgotOpen, setForgotOpen] = useState(false);
   const navigate = useNavigate();
   const { t } = useLanguage();
   const { user } = useStudentAuth();
@@ -136,12 +138,11 @@ const StudentLogin = () => {
               </button>
 
               <div className="text-center">
-                <Link
-                  to="/student/forgot-password"
-                  className="text-xs text-primary font-semibold hover:underline"
-                >
+                <button type="button" onClick={() => setForgotOpen(true)}
+                  className="text-xs text-primary font-semibold hover:underline">
                   {t("student.login.forgotPassword")}
-                </Link>
+                </button>
+                <ContactAdminPasswordDialog open={forgotOpen} onOpenChange={setForgotOpen} />
               </div>
             </form>
 

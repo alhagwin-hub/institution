@@ -1,3 +1,4 @@
+import ContactAdminPasswordDialog from "@/components/ContactAdminPasswordDialog";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { Lock, Home, Eye, EyeOff } from "lucide-react";
@@ -183,7 +184,7 @@ const AdminLogin = () => {
               <div className="text-center">
                 <button
                   type="button"
-                  onClick={() => setForgotOpen((v) => !v)}
+                  onClick={() => setForgotOpen(true)}
                   className="text-xs text-muted-foreground hover:text-primary transition-colors"
                 >
                   نسيت كلمة المرور؟
@@ -191,36 +192,7 @@ const AdminLogin = () => {
               </div>
             </form>
 
-            {forgotOpen && (
-              <form onSubmit={handleForgot} className="mt-4 p-4 rounded-xl border border-border bg-muted/30 space-y-3">
-                {forgotSent ? (
-                  <p className="text-xs text-card-foreground leading-relaxed">
-                    أرسلنا رابط إعادة تعيين كلمة المرور إلى <span className="font-bold">{forgotEmail}</span>. افتح بريدك واتبع الرابط لتعيين كلمة مرور جديدة.
-                  </p>
-                ) : (
-                  <>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      أدخل بريدك الإلكتروني المسجل وسنرسل لك رابط إعادة التعيين. الحسابات المسجلة باسم مستخدم فقط تُعاد كلمات مرورها عن طريق الإدارة.
-                    </p>
-                    <input
-                      type="email"
-                      value={forgotEmail}
-                      onChange={(e) => setForgotEmail(e.target.value)}
-                      placeholder="name@email.com"
-                      required
-                      autoComplete="email"
-                      className="w-full h-11 px-4 rounded-xl border border-border bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-                      dir="ltr"
-                    />
-                    <button
-                      type="submit"
-                      disabled={forgotLoading || !forgotEmail.trim()}
-                      className="w-full gradient-primary text-white font-bold py-2.5 rounded-xl text-xs hover:opacity-90 transition-opacity disabled:opacity-50"
-                    >
-                      {forgotLoading ? "جاري الإرسال..." : "إرسال رابط الاستعادة"}
-                    </button>
-                  </>
-                )}
+            <ContactAdminPasswordDialog open={forgotOpen} onOpenChange={setForgotOpen} />
               </form>
             )}
 
