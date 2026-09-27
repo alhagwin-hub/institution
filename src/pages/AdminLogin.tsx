@@ -193,8 +193,6 @@ const AdminLogin = () => {
             </form>
 
             <ContactAdminPasswordDialog open={forgotOpen} onOpenChange={setForgotOpen} />
-              </form>
-            )}
 
             <Link
               to="/"
