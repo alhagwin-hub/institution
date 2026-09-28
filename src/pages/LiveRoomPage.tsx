@@ -247,10 +247,8 @@ const LiveRoomPage = () => {
 
     return () => {
       cancelled = true;
+      leavingRef.current = true;
       if (room) {
-        if (roomRef.current?.localParticipant) {
-          // trainer leaving ends the live flag
-        }
         room.disconnect();
       }
     };
@@ -343,6 +341,7 @@ const LiveRoomPage = () => {
     if (role === "trainer" && sectionId && sectionId !== "personal" && !sectionId.startsWith("trainer-")) {
       await supabase.from("course_sections").update({ is_live: false }).eq("id", sectionId);
     }
+    leavingRef.current = true;
     roomRef.current?.disconnect();
     navigate(role === "trainer" ? "/trainer" : "/student/dashboard");
   };
@@ -352,6 +351,7 @@ const LiveRoomPage = () => {
     const next = !camOn;
     await room.localParticipant.setCameraEnabled(next);
     setCamOn(next);
+    wantCamRef.current = next;
   };
   const toggleMic = async () => {
     const room = roomRef.current; if (!room) return;
@@ -359,6 +359,7 @@ const LiveRoomPage = () => {
     try {
       await room.localParticipant.setMicrophoneEnabled(next);
       setMicOn(next);
+      wantMicRef.current = next;
     } catch {
       toast.error(c.micDenied);
     }
@@ -397,11 +398,20 @@ const LiveRoomPage = () => {
     const room = roomRef.current; const text = draft.trim();
     if (!room || !text) return;
     const payload = new TextEncoder().encode(JSON.stringify({ type: "chat", text }));
-    await room.localParticipant.publishData(payload, { reliable: true });
-    const { data: { user } } = await supabase.auth.getUser();
+    try {
+      await room.localParticipant.publishData(payload, { reliable: true });
+    } catch {
+      toast.error(c.chatFailed);
+      return;
+    }
     setMsgs((m) => [...m, { id: ++msgId.current, from: room.localParticipant.name || (lang === "en" ? "Me" : "أنا"), text, mine: true, ts: Date.now() }]);
-    void user;
     setDraft("");
+  };
+
+  const enableAudio = async () => {
+    try { await roomRef.current?.startAudio(); } catch { /* ignore */ }
+    document.querySelectorAll("audio").forEach((a) => { void a.play().catch(() => {}); });
+    setAudioBlocked(!(roomRef.current?.canPlaybackAudio ?? true));
   };
 
   const videoList = remoteTracks.filter((t) => t.track.kind === Track.Kind.Video);
@@ -478,19 +488,20 @@ const LiveRoomPage = () => {
                     className="w-full max-w-4xl max-h-[65vh] rounded-2xl bg-black object-contain"
                   />
                 ))}
-              {/* Hidden audio elements */}
-              {audioList.map(({ id, track }) => (
-                <audio
-                  key={id}
-                  ref={(el) => { if (el) { videoRefs.current.set(id, el as unknown as HTMLVideoElement); track.attach(el); } }}
-                  autoPlay
-                />
-              ))}
             </>
           )}
 
+          {/* Hidden audio elements — kept mounted during reconnects */}
+          {audioList.map(({ id, track }) => (
+            <audio
+              key={id}
+              ref={(el) => { if (el) { videoRefs.current.set(id, el as unknown as HTMLVideoElement); track.attach(el); } }}
+              autoPlay
+            />
+          ))}
+
           {/* Controls */}
-          {state === ConnectionState.Connected && (
+          {role !== null && (
             <div className="flex items-center gap-2 flex-wrap justify-center">
               <button onClick={toggleMic} title={micOn ? c.mute : c.unmute}
                 className={`p-3.5 rounded-full transition-colors ${micOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
