@@ -232,7 +232,7 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
   return (
     <section className="mb-8">
       <h2 className="text-lg font-bold text-foreground mb-3 inline-flex items-center gap-2">
-        <NotebookPen className="w-5 h-5 text-primary" /> واجباتي
+        <NotebookPen className="w-5 h-5 text-primary" /> واجبات سابقة
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {data.assignments.map((a) => {

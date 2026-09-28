@@ -109,28 +109,19 @@ const TrainerAssignments = ({ userId, sections }: { userId: string; sections: Se
   const canSave = title.trim() !== "" && sectionId !== "";
   const sectionName = (id: string | null) => sections.find((s) => s.id === id)?.name || "—";
 
+  if (!isLoading && (!assignments || assignments.length === 0)) return null;
+
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-bold text-sm inline-flex items-center gap-2">
-          <NotebookPen className="w-4 h-4 text-primary" /> الواجبات
+          <NotebookPen className="w-4 h-4 text-primary" /> واجبات سابقة (للتصحيح)
         </h2>
-        <button
-          onClick={() => { resetForm(); setOpen(true); }}
-          className="inline-flex items-center gap-2 gradient-primary text-white text-xs font-bold px-4 py-2.5 rounded-xl"
-        >
-          <Plus className="w-4 h-4" /> إدراج واجب
-        </button>
       </div>
 
       {isLoading ? (
         <div className="flex justify-center p-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
-      ) : !assignments || assignments.length === 0 ? (
-        <div className="p-10 text-center bg-card rounded-3xl border border-border">
-          <NotebookPen className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-          <p className="text-sm text-muted-foreground">لا توجد واجبات بعد. اضغط «إدراج واجب» لإضافة أول واجب لشعبتك.</p>
-        </div>
-      ) : (
+      ) : !assignments || assignments.length === 0 ? null : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {assignments.map((a) => (
             <motion.div key={a.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
