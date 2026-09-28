@@ -55,6 +55,8 @@ const AdminLogin = () => {
       email,
       password,
     });
+    await logLogin(email, "admin", error?.message);
+
 
     if (error) {
       toast.error("بيانات الدخول غير صحيحة");

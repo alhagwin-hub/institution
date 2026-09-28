@@ -29,6 +29,7 @@ const StudentLogin = () => {
     e.preventDefault();
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
+    await logLogin(email, "student", error?.message);
     setLoading(false);
     if (error) {
       toast.error(error.message.includes("Invalid") ? t("student.login.errorInvalid") : error.message);
