@@ -44,6 +44,11 @@ const copy = {
     recUnsupported: "المتصفح لا يدعم التسجيل، جرّب Chrome",
     muteAll: "كتم مايك الجميع",
     mutedAll: "تم كتم مايك جميع الطلاب",
+    reconnecting: "انقطع الاتصال — جارٍ إعادة الاتصال تلقائيًا...",
+    reconnected: "تمت إعادة الاتصال بالمحاضرة",
+    connectionLost: "تعذرت إعادة الاتصال. اخرج من المحاضرة وادخل من جديد.",
+    enableAudio: "🔊 اضغط هنا لسماع أصوات المشاركين",
+    chatFailed: "لم تُرسل الرسالة — الاتصال غير مستقر، حاول مرة أخرى",
     mutedByTrainer: "قام المدرب بكتم المايكروفونات",
     micDenied: "تم رفض إذن المايكروفون",
   },
@@ -75,6 +80,11 @@ const copy = {
     recUnsupported: "Your browser doesn't support recording, try Chrome",
     muteAll: "Mute everyone",
     mutedAll: "All students have been muted",
+    reconnecting: "Connection dropped — reconnecting automatically...",
+    reconnected: "Reconnected to the lecture",
+    connectionLost: "Could not reconnect. Please leave and rejoin the lecture.",
+    enableAudio: "🔊 Tap here to hear participants",
+    chatFailed: "Message not sent — connection is unstable, try again",
     mutedByTrainer: "The trainer muted all microphones",
     micDenied: "Microphone permission denied",
   },
@@ -150,6 +160,7 @@ const LiveRoomPage = () => {
 
   useEffect(() => {
     let cancelled = false;
+    leavingRef.current = false;
     let room: Room | null = null;
 
     (async () => {
@@ -438,21 +449,37 @@ const LiveRoomPage = () => {
             </span>
           )}
         </div>
-        <button onClick={() => setChatOpen(!chatOpen)} className="p-2 rounded-xl bg-white/10 hover:bg-white/20 lg:hidden">
+        <button onClick={() => setChatOpen(!chatOpen)} className="relative p-2 rounded-xl bg-white/10 hover:bg-white/20 lg:hidden">
           <MessageSquare className="w-5 h-5" />
+          {unread > 0 && (
+            <span className="absolute -top-1 -end-1 min-w-5 h-5 px-1 rounded-full bg-red-600 text-[10px] font-bold flex items-center justify-center">{unread}</span>
+          )}
         </button>
       </header>
+
+      {role !== null && state !== ConnectionState.Connected && (
+        <div className="flex items-center justify-center gap-2 bg-amber-500/90 text-black text-sm font-semibold py-2 px-4">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          {c.reconnecting}
+        </div>
+      )}
+      {audioBlocked && (
+        <button onClick={enableAudio} className="w-full bg-sky-600 hover:bg-sky-500 text-sm font-bold py-2.5">
+          {c.enableAudio}
+        </button>
+      )}
 
       <div className="flex-1 flex min-h-0">
         {/* Stage */}
         <main className="flex-1 flex flex-col items-center justify-center p-4 gap-4 min-h-0">
-          {state !== ConnectionState.Connected ? (
+          {role === null ? (
             <div className="flex flex-col items-center gap-3 text-white/70">
               <Loader2 className="w-8 h-8 animate-spin" />
               <p className="text-sm">{c.connecting}</p>
             </div>
           ) : (
             <>
+
               {role === "trainer" && (
                 <div className="w-full max-w-4xl">
                   <p className="text-center text-xs text-white/60 mb-2">{c.trainerView}</p>
