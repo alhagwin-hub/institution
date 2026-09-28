@@ -1,3 +1,4 @@
+import { logLogin } from "@/lib/logLogin";
 import ContactAdminPasswordDialog from "@/components/ContactAdminPasswordDialog";
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -29,6 +30,7 @@ const StudentLogin = () => {
     e.preventDefault();
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
+    await logLogin(email, "student", error?.message);
     setLoading(false);
     if (error) {
       toast.error(error.message.includes("Invalid") ? t("student.login.errorInvalid") : error.message);

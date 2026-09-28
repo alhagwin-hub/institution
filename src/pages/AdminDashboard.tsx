@@ -18,6 +18,8 @@ import AdminUsers from "@/components/admin/AdminUsers";
 import AdminPayments from "@/components/admin/AdminPayments";
 import AdminRecordings from "@/components/admin/AdminRecordings";
 import AdminGrades from "@/components/admin/AdminGrades";
+import AdminLoginEvents from "@/components/admin/AdminLoginEvents";
+import { LogIn } from "lucide-react";
 import NotificationCenter from "@/components/notifications/NotificationCenter";
 import { Award } from "lucide-react";
 import { toast } from "sonner";
@@ -158,6 +160,10 @@ const AdminDashboard = () => {
               <Users className="w-4 h-4" />
               <span>المستخدمون</span>
             </TabsTrigger>
+            <TabsTrigger value="logins" className="gap-2 flex-1 min-w-[140px]">
+              <LogIn className="w-4 h-4" />
+              <span>تسجيلات الدخول</span>
+            </TabsTrigger>
             <TabsTrigger value="notifications" className="gap-2 flex-1 min-w-[120px]">
               <Bell className="w-4 h-4" />
               <span>الإشعارات</span>
@@ -206,6 +212,9 @@ const AdminDashboard = () => {
           </TabsContent>
           <TabsContent value="users">
             <AdminUsers />
+          </TabsContent>
+          <TabsContent value="logins">
+            <AdminLoginEvents />
           </TabsContent>
           <TabsContent value="notifications">
             {userId && <NotificationCenter role="admin" userId={userId} />}

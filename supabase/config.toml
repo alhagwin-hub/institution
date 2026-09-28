@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.tabby-config]
 verify_jwt = false
+
+[functions.log-login]
+verify_jwt = false
