@@ -109,6 +109,13 @@ const LiveRoomPage = () => {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const recStartRef = useRef(0);
+  const leavingRef = useRef(false);
+  const wantMicRef = useRef(false);
+  const wantCamRef = useRef(false);
+  const chatOpenRef = useRef(false);
+  const [audioBlocked, setAudioBlocked] = useState(false);
+  const [unread, setUnread] = useState(0);
+  useEffect(() => { chatOpenRef.current = chatOpen; if (chatOpen) setUnread(0); }, [chatOpen]);
 
   const refreshTracks = useCallback((room: Room) => {
     const tracks: { id: string; track: RemoteTrack }[] = [];
@@ -158,27 +165,60 @@ const LiveRoomPage = () => {
       if (cancelled) return;
       setRole(data.role);
 
-      room = new Room({ adaptiveStream: true, dynacast: true });
+      room = new Room({
+        adaptiveStream: true,
+        dynacast: true,
+        reconnectPolicy: { nextRetryDelayInMs: (ctx) => (ctx.retryCount > 30 ? null : Math.min(1000 * (ctx.retryCount + 1), 5000)) },
+      });
       roomRef.current = room;
+      const refresh = () => refreshTracks(room!);
+
+      const rejoin = async (attempt = 0) => {
+        if (cancelled || leavingRef.current || !room) return;
+        setState(ConnectionState.Reconnecting);
+        try {
+          const { data: fresh } = await supabase.functions.invoke("livekit-token", { body: { section_id: sectionId } });
+          await room.connect(fresh?.url || data.url, fresh?.token || data.token);
+          refresh();
+          // restore what the user had on before the drop
+          if (wantMicRef.current) await room.localParticipant.setMicrophoneEnabled(true).catch(() => {});
+          if (wantCamRef.current) await room.localParticipant.setCameraEnabled(true).catch(() => {});
+          toast.success(c.reconnected);
+        } catch {
+          if (attempt < 20) setTimeout(() => void rejoin(attempt + 1), Math.min(2000 * (attempt + 1), 10000));
+          else toast.error(c.connectionLost);
+        }
+      };
 
       room
         .on(RoomEvent.ConnectionStateChanged, (s) => setState(s))
-        .on(RoomEvent.TrackSubscribed, () => refreshTracks(room!))
-        .on(RoomEvent.TrackUnsubscribed, (_t, _p) => refreshTracks(room!))
-        .on(RoomEvent.ParticipantConnected, () => refreshTracks(room!))
-        .on(RoomEvent.ParticipantDisconnected, () => refreshTracks(room!))
-        .on(RoomEvent.Disconnected, () => setState(ConnectionState.Disconnected))
+        .on(RoomEvent.TrackSubscribed, refresh)
+        .on(RoomEvent.TrackUnsubscribed, refresh)
+        .on(RoomEvent.TrackPublished, refresh)
+        .on(RoomEvent.TrackUnpublished, refresh)
+        .on(RoomEvent.TrackMuted, refresh)
+        .on(RoomEvent.TrackUnmuted, refresh)
+        .on(RoomEvent.ParticipantConnected, refresh)
+        .on(RoomEvent.ParticipantDisconnected, refresh)
+        .on(RoomEvent.Reconnected, () => { refresh(); toast.success(c.reconnected); })
+        .on(RoomEvent.AudioPlaybackStatusChanged, () => setAudioBlocked(!room!.canPlaybackAudio))
+        .on(RoomEvent.Disconnected, () => {
+          setState(ConnectionState.Disconnected);
+          if (!cancelled && !leavingRef.current) void rejoin();
+        })
         .on(RoomEvent.DataReceived, (payload, participant) => {
           try {
             const parsed = JSON.parse(new TextDecoder().decode(payload));
             if (parsed.type === "chat") {
               setMsgs((m) => [...m, { id: ++msgId.current, from: participant?.name || participant?.identity || "?", text: parsed.text, mine: false, ts: Date.now() }]);
+              if (!chatOpenRef.current) setUnread((n) => n + 1);
             }
             if (parsed.type === "mute-all") {
               const lp = roomRef.current?.localParticipant;
               if (lp) {
                 lp.setMicrophoneEnabled(false).catch(() => {});
                 setMicOn(false);
+                wantMicRef.current = false;
                 toast.info(c.mutedByTrainer);
               }
             }
@@ -186,7 +226,9 @@ const LiveRoomPage = () => {
         });
 
       await room.connect(data.url, data.token);
-      refreshTracks(room);
+      refresh();
+      setAudioBlocked(!room.canPlaybackAudio);
+      room.startAudio().catch(() => {});
 
       const personalRoom = !!data.personal;
       if (data.role === "trainer") {
@@ -197,6 +239,8 @@ const LiveRoomPage = () => {
           await room.localParticipant.setMicrophoneEnabled(true);
           setCamOn(true);
           setMicOn(true);
+          wantCamRef.current = true;
+          wantMicRef.current = true;
         } catch { toast.error(lang === "en" ? "Camera/mic permission denied" : "تم رفض إذن الكاميرا/المايك"); }
       }
     })();
