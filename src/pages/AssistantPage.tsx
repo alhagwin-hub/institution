@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -35,16 +36,19 @@ const AssistantPage = () => {
     setLoading(true);
 
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("login");
       const res = await fetch(FN_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({ messages: next, lang }),
       });
 
+      if (res.status === 401) throw new Error("login");
       if (res.status === 429) throw new Error("rate");
       if (!res.ok || !res.body) throw new Error("err");
 
@@ -78,6 +82,11 @@ const AssistantPage = () => {
       }
     } catch (e) {
       const rate = e instanceof Error && e.message === "rate";
+      if (e instanceof Error && e.message === "login") {
+        toast.error(lang === "en" ? "Please log in to use the digital assistant." : "الرجاء تسجيل الدخول لاستخدام المساعد الرقمي.");
+        setMessages(messages);
+        return;
+      }
       toast.error(rate ? t("assistant.rateLimit") : t("assistant.error"));
       setMessages(next);
     } finally {
