@@ -568,7 +568,7 @@ const LiveRoomPage = () => {
               </button>
               {role === "trainer" && (
                 <>
-                  <button onClick={muteEveryone} title={c.muteAll}
+                  <button onClick={muteEveryone} title={micsLocked ? c.allowMics : c.muteAll}
                     className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-bold bg-white/10 hover:bg-white/20 transition-colors">
                     {micsLocked ? <><Mic className="w-4 h-4" /> {c.allowMics}</> : <><VolumeX className="w-4 h-4" /> {c.muteAll}</>}
                   </button>
