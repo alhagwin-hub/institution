@@ -14,7 +14,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 const StudentLogin = () => {
   const [forgotOpen, setForgotOpen] = useState(false);
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { user } = useStudentAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,6 +33,25 @@ const StudentLogin = () => {
     await logLogin(email, "student", error?.message);
     setLoading(false);
     if (error) {
+      const notConfirmed = (error as { code?: string }).code === "email_not_confirmed" || /not confirmed/i.test(error.message);
+      if (notConfirmed) {
+        const ar = lang === "ar";
+        toast.error(ar ? "لم يتم تأكيد بريدك بعد. افتحي رسالة التأكيد في بريدك." : "Your email isn't confirmed yet. Open the confirmation email.", {
+          duration: 10000,
+          action: {
+            label: ar ? "إعادة الإرسال" : "Resend",
+            onClick: async () => {
+              const { error: rErr } = await supabase.auth.resend({
+                type: "signup", email,
+                options: { emailRedirectTo: `${window.location.origin}/student/thanks` },
+              });
+              if (rErr) toast.error(ar ? "تعذر الإرسال، حاولي بعد دقيقة" : "Could not resend, try again shortly");
+              else toast.success(ar ? "تم إرسال رسالة التأكيد" : "Confirmation email sent");
+            },
+          },
+        });
+        return;
+      }
       toast.error(error.message.includes("Invalid") ? t("student.login.errorInvalid") : error.message);
       return;
     }
