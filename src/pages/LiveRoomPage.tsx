@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   Room, RoomEvent, Track, type RemoteParticipant, type RemoteTrackPublication,
-  type RemoteTrack, ConnectionState, VideoQuality,
+  type RemoteTrack, ConnectionState, VideoQuality, ScreenSharePresets,
 } from "livekit-client";
 import {
   Loader2, Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff, Users, Send, Radio, MessageSquare, X,
@@ -196,6 +196,12 @@ const LiveRoomPage = () => {
       room = new Room({
         adaptiveStream: false,
         dynacast: false,
+        publishDefaults: {
+          // Screen share: readable text, low bandwidth, with a lighter layer for weak connections
+          screenShareEncoding: { maxBitrate: 1_500_000, maxFramerate: 10 },
+          screenShareSimulcastLayers: [ScreenSharePresets.h720fps5],
+          videoCodec: "vp8",
+        },
         reconnectPolicy: { nextRetryDelayInMs: (ctx) => (ctx.retryCount > 30 ? null : Math.min(1000 * (ctx.retryCount + 1), 5000)) },
       });
       roomRef.current = room;
@@ -219,6 +225,8 @@ const LiveRoomPage = () => {
       };
 
       room
+        .on(RoomEvent.LocalTrackUnpublished, (pub) => { if (pub.source === Track.Source.ScreenShare) setSharing(false); })
+        .on(RoomEvent.TrackSubscriptionFailed, () => setTimeout(refresh, 1000))
         .on(RoomEvent.ConnectionStateChanged, (s) => setState(s))
         .on(RoomEvent.TrackSubscribed, refresh)
         .on(RoomEvent.TrackUnsubscribed, refresh)
