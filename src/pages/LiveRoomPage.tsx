@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   Room, RoomEvent, Track, type RemoteParticipant, type RemoteTrackPublication,
-  type RemoteTrack, ConnectionState,
+  type RemoteTrack, ConnectionState, VideoQuality,
 } from "livekit-client";
 import {
   Loader2, Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff, Users, Send, Radio, MessageSquare, X,
