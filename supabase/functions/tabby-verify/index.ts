@@ -46,14 +46,12 @@ Deno.serve(async (req) => {
     );
 
     // Resolve the enrollment tied to this payment and enforce ownership/admin access.
-    if (enrollmentId) {
-      const { data: enrollment } = await supabase
-        .from("enrollment_forms")
-        .select("id, user_id")
-        .eq("id", enrollmentId)
-        .maybeSingle();
+    {
+      const { data: enrollment } = enrollmentId
+        ? await supabase.from("enrollment_forms").select("id, user_id").eq("id", enrollmentId).maybeSingle()
+        : { data: null };
 
-      if (enrollment?.user_id && enrollment.user_id !== auth.user.id) {
+      if (!enrollment?.user_id || enrollment.user_id !== auth.user.id) {
         const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: auth.user.id, _role: "admin" });
         if (!isAdmin) {
           return json({ error: "forbidden" }, 403);

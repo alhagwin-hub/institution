@@ -61,8 +61,8 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Ownership check: guest enrollments (no user_id) are allowed; otherwise the caller must own it or be an admin.
-    if (enrollment.user_id && enrollment.user_id !== auth.user.id) {
+    // Ownership check: only the owner or an admin may start payment (guest forms: admin only).
+    if (!enrollment.user_id || enrollment.user_id !== auth.user.id) {
       const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: auth.user.id, _role: "admin" });
       if (!isAdmin) {
         return new Response(

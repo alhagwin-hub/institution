@@ -13,8 +13,12 @@ Deno.serve(async (req) => {
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const body = await req.json().catch(() => ({}));
     let email = String(body.email ?? "").trim().toLowerCase().slice(0, 200);
-    const portal = String(body.portal ?? "").slice(0, 30) || null;
-    const errorMsg = body.error ? String(body.error).slice(0, 200) : null;
+    const portal = ["student", "admin"].includes(String(body.portal)) ? String(body.portal) : null;
+    const rawErr = String(body.error ?? "").toLowerCase();
+    const errorMsg = rawErr.includes("confirm") ? "email_not_confirmed"
+      : rawErr.includes("rate") || rawErr.includes("too many") ? "rate_limited"
+      : rawErr.includes("role") || rawErr.includes("permission") ? "not_allowed"
+      : "invalid_credentials";
 
     // Success is only recorded when a valid session token accompanies the request.
     let userId: string | null = null;
@@ -27,7 +31,7 @@ Deno.serve(async (req) => {
         email = (data.user.email ?? email).toLowerCase();
       }
     }
-    if (!email) return new Response(JSON.stringify({ ok: false }), { status: 400, headers: corsHeaders });
+    if (!email || !/^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i.test(email)) return new Response(JSON.stringify({ ok: false }), { status: 400, headers: corsHeaders });
 
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() ||
       req.headers.get("cf-connecting-ip") || null;
@@ -42,6 +46,6 @@ Deno.serve(async (req) => {
     });
     return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {
-    return new Response(JSON.stringify({ error: (e as Error).message }), { status: 500, headers: corsHeaders });
+    return new Response(JSON.stringify({ error: "unexpected" }), { status: 500, headers: corsHeaders });
   }
 });

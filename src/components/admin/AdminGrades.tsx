@@ -73,10 +73,11 @@ const AdminGrades = () => {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const csvCell = (c: unknown) => `"${String(c ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
   const exportCsv = () => {
     const lines = [["الطالب", "الشعبة", "البند", "النوع", "الدرجة", "من", "التاريخ"].join(",")];
     (data || []).forEach((r) =>
-      lines.push([r.student, r.section, r.title, KIND_LABEL[r.kind] || r.kind, r.score, r.max_score, new Date(r.graded_at).toLocaleDateString("ar")].join(",")),
+      lines.push([r.student, r.section, r.title, KIND_LABEL[r.kind] || r.kind, r.score, r.max_score, new Date(r.graded_at).toLocaleDateString("ar")].map(csvCell).join(",")),
     );
     const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");

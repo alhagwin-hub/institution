@@ -1,5 +1,15 @@
 import logo from "@/assets/logo.png";
 
+const safeLogo = (u?: string) => {
+  if (!u) return logo;
+  try {
+    const url = new URL(u, window.location.origin);
+    return url.protocol === "https:" || url.protocol === "http:" || u.startsWith("/") ? u : logo;
+  } catch {
+    return logo;
+  }
+};
+
 export type PaymentRow = {
   id: string;
   full_name_ar: string | null;
@@ -87,7 +97,7 @@ const shell = (title: string, body: string, logoSrc = defaultLogoUrl()) => `<!do
 </style></head>
 <body>
 <header>
-  <img src="${logoSrc}" alt="شعار المعهد" />
+  <img src="${esc(safeLogo(logoSrc))}" alt="شعار المعهد" />
   <div>
     <div class="inst">معهد بناء المستقبل المشرق العالي للتدريب</div>
     <div class="sub">Bright Future Building Higher Training Institute</div>

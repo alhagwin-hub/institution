@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+import { requireAuth } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -10,7 +11,14 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const { messages = [], lang = "ar" } = await req.json();
+    const auth = await requireAuth(req);
+    if (!auth.user) return new Response(JSON.stringify({ error: "login_required" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    const body = await req.json();
+    const lang = body?.lang === "en" ? "en" : "ar";
+    const messages = (Array.isArray(body?.messages) ? body.messages : [])
+      .filter((m: any) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+      .slice(-20)
+      .map((m: any) => ({ role: m.role, content: m.content.slice(0, 2000) }));
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
