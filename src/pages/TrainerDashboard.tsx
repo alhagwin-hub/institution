@@ -12,6 +12,7 @@ import TrainerPoints from "@/components/trainer/TrainerPoints";
 import TrainerGrades from "@/components/trainer/TrainerGrades";
 import TrainerContent from "@/components/trainer/TrainerContent";
 import TrainerRecordings from "@/components/trainer/TrainerRecordings";
+import TrainerLiveAttendance from "@/components/trainer/TrainerLiveAttendance";
 import { NotebookPen, Award, BookMarked } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -446,6 +447,7 @@ const TrainerDashboard = () => {
             {activeTab === "content" && userId && (
               <div className="space-y-4">
                 <TrainerContent userId={userId} sections={sections ?? []} />
+                <TrainerLiveAttendance userId={userId} />
                 <TrainerRecordings userId={userId} />
               </div>
             )}
