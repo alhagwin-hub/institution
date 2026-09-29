@@ -83,6 +83,30 @@ Deno.serve(async (req) => {
 
     const { data: profile } = await supabase.from("profiles").select("full_name").eq("user_id", user.id).maybeSingle();
 
+    // Auto-record attendance (server-side, only after access was verified)
+    try {
+      let hostId: string | null = null;
+      if (isPersonal) hostId = roomName.slice("trainer-".length);
+      else {
+        const { data: sec } = await supabase.from("course_sections").select("trainer_id").eq("id", section_id).maybeSingle();
+        hostId = sec?.trainer_id ?? null;
+      }
+      const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      const { data: recent } = await admin.from("live_attendance").select("id")
+        .eq("room_name", roomName).eq("user_id", user.id).gte("joined_at", since).limit(1);
+      if (!recent?.length) {
+        await admin.from("live_attendance").insert({
+          room_name: roomName,
+          section_id: isPersonal ? null : section_id,
+          host_trainer_id: hostId,
+          user_id: user.id,
+          full_name: profile?.full_name ?? null,
+          role: isTrainer ? "trainer" : "student",
+        });
+      }
+    } catch (e) { console.error("attendance log failed", e); }
+
     const lkKey = Deno.env.get("LIVEKIT_API_KEY");
     const lkSecret = Deno.env.get("LIVEKIT_API_SECRET");
     const lkUrl = Deno.env.get("LIVEKIT_URL");
