@@ -1710,6 +1710,10 @@ export type Database = {
         Args: { _student_id: string; _trainer_id: string }
         Returns: boolean
       }
+      reset_quiz_attempt: {
+        Args: { _quiz_id: string; _user_id: string }
+        Returns: undefined
+      }
       send_admin_notification: {
         Args: {
           _audience: string
