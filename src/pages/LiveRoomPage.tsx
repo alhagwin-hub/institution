@@ -196,6 +196,12 @@ const LiveRoomPage = () => {
       room = new Room({
         adaptiveStream: false,
         dynacast: false,
+        publishDefaults: {
+          // Screen share: readable text, low bandwidth, with a lighter layer for weak connections
+          screenShareEncoding: { maxBitrate: 1_500_000, maxFramerate: 10 },
+          screenShareSimulcastLayers: [{ width: 1280, height: 720, encoding: { maxBitrate: 600_000, maxFramerate: 5 } } as never],
+          videoCodec: "vp8",
+        },
         reconnectPolicy: { nextRetryDelayInMs: (ctx) => (ctx.retryCount > 30 ? null : Math.min(1000 * (ctx.retryCount + 1), 5000)) },
       });
       roomRef.current = room;
@@ -219,6 +225,8 @@ const LiveRoomPage = () => {
       };
 
       room
+        .on(RoomEvent.LocalTrackUnpublished, (pub) => { if (pub.source === Track.Source.ScreenShare) setSharing(false); })
+        .on(RoomEvent.TrackSubscriptionFailed, () => setTimeout(refresh, 1000))
         .on(RoomEvent.ConnectionStateChanged, (s) => setState(s))
         .on(RoomEvent.TrackSubscribed, refresh)
         .on(RoomEvent.TrackUnsubscribed, refresh)
