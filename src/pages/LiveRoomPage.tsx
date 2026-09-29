@@ -99,6 +99,7 @@ const LiveRoomPage = () => {
   const roomRef = useRef<Room | null>(null);
   const [state, setState] = useState<ConnectionState>(ConnectionState.Disconnected);
   const [role, setRole] = useState<"trainer" | "student" | null>(null);
+  const [hasConnected, setHasConnected] = useState(false);
   const [camOn, setCamOn] = useState(false);
   const [micOn, setMicOn] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -237,6 +238,7 @@ const LiveRoomPage = () => {
         });
 
       await room.connect(data.url, data.token);
+      if (!cancelled) setHasConnected(true);
       refresh();
       setAudioBlocked(!room.canPlaybackAudio);
       room.startAudio().catch(() => {});
@@ -457,7 +459,7 @@ const LiveRoomPage = () => {
         </button>
       </header>
 
-      {role !== null && state !== ConnectionState.Connected && (
+      {hasConnected && state !== ConnectionState.Connected && (
         <div className="flex items-center justify-center gap-2 bg-amber-500/90 text-black text-sm font-semibold py-2 px-4">
           <Loader2 className="w-4 h-4 animate-spin" />
           {c.reconnecting}
@@ -528,7 +530,7 @@ const LiveRoomPage = () => {
           ))}
 
           {/* Controls */}
-          {role !== null && (
+          {hasConnected && (
             <div className="flex items-center gap-2 flex-wrap justify-center">
               <button onClick={toggleMic} title={micOn ? c.mute : c.unmute}
                 className={`p-3.5 rounded-full transition-colors ${micOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
