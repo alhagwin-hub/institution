@@ -322,7 +322,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const useTemplate = (t: { title: string; description: string | null; duration_minutes: number | null; questions: unknown }) => {
+  const applyTemplate = (t: { title: string; description: string | null; duration_minutes: number | null; questions: unknown }) => {
     resetForm();
     setTitle(t.title);
     setDescription(t.description || "");
@@ -649,7 +649,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <button onClick={() => useTemplate(t)} className="px-3 py-1.5 rounded-lg gradient-primary text-white text-xs font-bold">استخدام</button>
+                    <button onClick={() => applyTemplate(t)} className="px-3 py-1.5 rounded-lg gradient-primary text-white text-xs font-bold">استخدام</button>
                     <button
                       onClick={() => { if (confirm("حذف هذا النموذج؟")) deleteTemplateMut.mutate(t.id); }}
                       className="p-1.5 rounded-lg text-destructive hover:bg-destructive/10" title="حذف"
