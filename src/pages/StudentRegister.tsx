@@ -37,6 +37,47 @@ const StudentRegister = () => {
   const [userType, setUserType] = useState<"visitor" | "student" | "">("");
   const [courseId, setCourseId] = useState("");
   const [loading, setLoading] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const { lang } = useLanguage();
+  const ar = lang === "ar";
+  const resend = async () => {
+    if (!pendingEmail) return;
+    const { error } = await supabase.auth.resend({
+      type: "signup", email: pendingEmail,
+      options: { emailRedirectTo: `${window.location.origin}/student/thanks` },
+    });
+    if (error) toast.error(ar ? "تعذر إعادة الإرسال، حاولي بعد دقيقة" : "Could not resend, try again in a minute");
+    else toast.success(ar ? "تم إرسال رسالة التأكيد مرة أخرى" : "Confirmation email sent again");
+  };
+
+  if (pendingEmail) {
+    return (
+      <PageTransition>
+        <div className="min-h-screen flex flex-col">
+          <TopBar />
+          <Navbar />
+          <div className="flex-1 flex items-center justify-center p-4 bg-muted/30">
+            <div className="card-modern p-8 w-full max-w-md text-center space-y-4">
+              <h1 className="text-xl font-black text-card-foreground">
+                {ar ? "تبقّى خطوة واحدة: أكّدي بريدك" : "One last step: confirm your email"}
+              </h1>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {ar
+                  ? `أرسلنا رابط تأكيد إلى ${pendingEmail}. افتحي الرسالة واضغطي الرابط، ثم سجّلي الدخول. تحققي من مجلد الرسائل غير المرغوبة.`
+                  : `We sent a confirmation link to ${pendingEmail}. Open it, then log in. Check your spam folder too.`}
+              </p>
+              <button onClick={resend} className="w-full border border-border py-3 rounded-xl text-sm font-bold hover:bg-muted">
+                {ar ? "إعادة إرسال رسالة التأكيد" : "Resend confirmation email"}
+              </button>
+              <Link to="/student/login" className="block text-primary text-sm font-semibold hover:underline">
+                {t("student.register.login")}
+              </Link>
+            </div>
+          </div>
+        </div>
+      </PageTransition>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +89,7 @@ const StudentRegister = () => {
     }
     const selectedCourse = courses.find((c) => c.id === parsed.data.courseId);
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
+    const { data: signUpData, error } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
@@ -74,6 +115,10 @@ const StudentRegister = () => {
       else if (m.includes("invalid") && m.includes("email")) msg = t("student.register.invalidEmail");
       else if (m.includes("rate limit") || m.includes("too many")) msg = t("student.register.rateLimit");
       toast.error(msg);
+      return;
+    }
+    if (!signUpData.session) {
+      setPendingEmail(parsed.data.email);
       return;
     }
     toast.success(t("student.register.success"));
