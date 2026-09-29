@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   Room, RoomEvent, Track, type RemoteParticipant, type RemoteTrackPublication,
-  type RemoteTrack, ConnectionState,
+  type RemoteTrack, ConnectionState, VideoQuality,
 } from "livekit-client";
 import {
   Loader2, Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff, Users, Send, Radio, MessageSquare, X,
@@ -143,12 +143,18 @@ const LiveRoomPage = () => {
     let trainer = false;
     room.remoteParticipants.forEach((p: RemoteParticipant) => {
       p.trackPublications.forEach((pub: RemoteTrackPublication) => {
+        // Force subscription + highest quality so camera/screen show instantly for everyone
+        if (!pub.isSubscribed) { try { pub.setSubscribed(true); } catch { /* ignore */ } }
+        if (pub.kind === Track.Kind.Video) { try { pub.setVideoQuality(VideoQuality.HIGH); } catch { /* ignore */ } }
         if (pub.track && (pub.kind === Track.Kind.Video || pub.kind === Track.Kind.Audio)) {
+          if (pub.kind === Track.Kind.Video && pub.isMuted) return;
           tracks.push({ id: pub.trackSid + (pub.kind === Track.Kind.Audio ? "-a" : ""), track: pub.track });
         }
       });
       if (p.trackPublications.size > 0) trainer = true; // any publisher is the trainer
     });
+    // Screen share first
+    tracks.sort((a, b) => Number(b.track.source === Track.Source.ScreenShare) - Number(a.track.source === Track.Source.ScreenShare));
     setRemoteTracks(tracks);
     setTrainerPresent(trainer);
     setCount(room.remoteParticipants.size + 1);
@@ -188,8 +194,8 @@ const LiveRoomPage = () => {
       setRole(data.role);
 
       room = new Room({
-        adaptiveStream: true,
-        dynacast: true,
+        adaptiveStream: false,
+        dynacast: false,
         reconnectPolicy: { nextRetryDelayInMs: (ctx) => (ctx.retryCount > 30 ? null : Math.min(1000 * (ctx.retryCount + 1), 5000)) },
       });
       roomRef.current = room;
@@ -541,8 +547,9 @@ const LiveRoomPage = () => {
                 videoList.map(({ id, track }) => (
                   <video
                     key={id}
-                    ref={(el) => { if (el) { videoRefs.current.set(id, el); track.attach(el); } }}
+                    ref={(el) => { if (el) { videoRefs.current.set(id, el); track.attach(el); el.play().catch(() => {}); } }}
                     autoPlay
+                    muted
                     playsInline
                     className="w-full max-w-4xl max-h-[65vh] rounded-2xl bg-black object-contain"
                   />
