@@ -702,6 +702,47 @@ export type Database = {
           },
         ]
       }
+      live_attendance: {
+        Row: {
+          full_name: string | null
+          host_trainer_id: string | null
+          id: string
+          joined_at: string
+          role: string
+          room_name: string
+          section_id: string | null
+          user_id: string
+        }
+        Insert: {
+          full_name?: string | null
+          host_trainer_id?: string | null
+          id?: string
+          joined_at?: string
+          role?: string
+          room_name: string
+          section_id?: string | null
+          user_id: string
+        }
+        Update: {
+          full_name?: string | null
+          host_trainer_id?: string | null
+          id?: string
+          joined_at?: string
+          role?: string
+          room_name?: string
+          section_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_attendance_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       login_events: {
         Row: {
           created_at: string
