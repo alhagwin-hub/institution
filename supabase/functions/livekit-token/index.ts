@@ -95,6 +95,7 @@ Deno.serve(async (req) => {
       identity: user.id,
       name: profile?.full_name || (isTrainer ? "Trainer" : "Student"),
       ttl: "4h",
+      metadata: JSON.stringify({ role: isTrainer ? "trainer" : "student" }),
     });
     at.addGrant({
       room: roomName,

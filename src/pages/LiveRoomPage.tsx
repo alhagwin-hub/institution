@@ -51,6 +51,10 @@ const copy = {
     chatFailed: "لم تُرسل الرسالة — الاتصال غير مستقر، حاول مرة أخرى",
     mutedByTrainer: "قام المدرب بكتم المايكروفونات",
     micDenied: "تم رفض إذن المايكروفون",
+    allowMics: "السماح بالمايك للجميع",
+    micsAllowed: "تم السماح للطلاب بفتح المايك",
+    micsAllowedByTrainer: "سمح المدرب بفتح المايك",
+    micLocked: "المايك مقفل من المدرب حاليًا",
   },
   en: {
     connecting: "Connecting to the lecture...",
@@ -87,6 +91,10 @@ const copy = {
     chatFailed: "Message not sent — connection is unstable, try again",
     mutedByTrainer: "The trainer muted all microphones",
     micDenied: "Microphone permission denied",
+    allowMics: "Allow everyone's mic",
+    micsAllowed: "Students can now unmute",
+    micsAllowedByTrainer: "The trainer allowed microphones",
+    micLocked: "Microphones are locked by the trainer",
   },
 } as const;
 
@@ -122,6 +130,8 @@ const LiveRoomPage = () => {
   const recStartRef = useRef(0);
   const leavingRef = useRef(false);
   const wantMicRef = useRef(false);
+  const [micsLocked, setMicsLocked] = useState(false);
+  const micsLockedRef = useRef(false);
   const wantCamRef = useRef(false);
   const chatOpenRef = useRef(false);
   const [audioBlocked, setAudioBlocked] = useState(false);
@@ -210,7 +220,14 @@ const LiveRoomPage = () => {
         .on(RoomEvent.TrackUnpublished, refresh)
         .on(RoomEvent.TrackMuted, refresh)
         .on(RoomEvent.TrackUnmuted, refresh)
-        .on(RoomEvent.ParticipantConnected, refresh)
+        .on(RoomEvent.ParticipantConnected, (p) => {
+          refresh();
+          // Tell late joiners that mics are locked
+          if (micsLockedRef.current && roomRef.current) {
+            const payload = new TextEncoder().encode(JSON.stringify({ type: "mute-all" }));
+            roomRef.current.localParticipant.publishData(payload, { reliable: true, destinationIdentities: [p.identity] }).catch(() => {});
+          }
+        })
         .on(RoomEvent.ParticipantDisconnected, refresh)
         .on(RoomEvent.Reconnected, () => { refresh(); toast.success(c.reconnected); })
         .on(RoomEvent.AudioPlaybackStatusChanged, () => setAudioBlocked(!room!.canPlaybackAudio))
@@ -225,8 +242,17 @@ const LiveRoomPage = () => {
               setMsgs((m) => [...m, { id: ++msgId.current, from: participant?.name || participant?.identity || "?", text: parsed.text, mine: false, ts: Date.now() }]);
               if (!chatOpenRef.current) setUnread((n) => n + 1);
             }
-            if (parsed.type === "mute-all") {
+            let fromTrainer = false;
+            try { fromTrainer = JSON.parse(participant?.metadata || "{}").role === "trainer"; } catch { /* */ }
+            if (parsed.type === "unlock-mics" && fromTrainer) {
+              micsLockedRef.current = false;
+              setMicsLocked(false);
+              toast.info(c.micsAllowedByTrainer);
+            }
+            if (parsed.type === "mute-all" && fromTrainer) {
               const lp = roomRef.current?.localParticipant;
+              micsLockedRef.current = true;
+              setMicsLocked(true);
               if (lp) {
                 lp.setMicrophoneEnabled(false).catch(() => {});
                 setMicOn(false);
@@ -369,6 +395,7 @@ const LiveRoomPage = () => {
   const toggleMic = async () => {
     const room = roomRef.current; if (!room) return;
     const next = !micOn;
+    if (next && role !== "trainer" && micsLockedRef.current) { toast.info(c.micLocked); return; }
     try {
       await room.localParticipant.setMicrophoneEnabled(next);
       setMicOn(next);
@@ -380,9 +407,12 @@ const LiveRoomPage = () => {
 
   const muteEveryone = async () => {
     const room = roomRef.current; if (!room) return;
-    const payload = new TextEncoder().encode(JSON.stringify({ type: "mute-all" }));
+    const unlock = micsLockedRef.current;
+    const payload = new TextEncoder().encode(JSON.stringify({ type: unlock ? "unlock-mics" : "mute-all" }));
     await room.localParticipant.publishData(payload, { reliable: true });
-    toast.success(c.mutedAll);
+    micsLockedRef.current = !unlock;
+    setMicsLocked(!unlock);
+    toast.success(unlock ? c.micsAllowed : c.mutedAll);
   };
   const [shareMenu, setShareMenu] = useState(false);
   const startShare = async (surface: "monitor" | "window") => {
@@ -532,15 +562,15 @@ const LiveRoomPage = () => {
           {/* Controls */}
           {hasConnected && (
             <div className="flex items-center gap-2 flex-wrap justify-center">
-              <button onClick={toggleMic} title={micOn ? c.mute : c.unmute}
-                className={`p-3.5 rounded-full transition-colors ${micOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
+              <button onClick={toggleMic} title={role === "student" && micsLocked ? c.micLocked : micOn ? c.mute : c.unmute}
+                className={`p-3.5 rounded-full transition-colors ${micOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"} ${role === "student" && micsLocked ? "opacity-50" : ""}`}>
                 {micOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
               </button>
               {role === "trainer" && (
                 <>
-                  <button onClick={muteEveryone} title={c.muteAll}
+                  <button onClick={muteEveryone} title={micsLocked ? c.allowMics : c.muteAll}
                     className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-bold bg-white/10 hover:bg-white/20 transition-colors">
-                    <VolumeX className="w-4 h-4" /> {c.muteAll}
+                    {micsLocked ? <><Mic className="w-4 h-4" /> {c.allowMics}</> : <><VolumeX className="w-4 h-4" /> {c.muteAll}</>}
                   </button>
                   <button onClick={toggleCam} title={camOn ? c.stopCamera : c.startCamera}
                     className={`p-3.5 rounded-full transition-colors ${camOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
