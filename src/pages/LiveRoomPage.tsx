@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   Room, RoomEvent, Track, type RemoteParticipant, type RemoteTrackPublication,
-  type RemoteTrack, ConnectionState, VideoQuality,
+  type RemoteTrack, ConnectionState, VideoQuality, ScreenSharePresets,
 } from "livekit-client";
 import {
   Loader2, Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff, Users, Send, Radio, MessageSquare, X,
@@ -199,7 +199,7 @@ const LiveRoomPage = () => {
         publishDefaults: {
           // Screen share: readable text, low bandwidth, with a lighter layer for weak connections
           screenShareEncoding: { maxBitrate: 1_500_000, maxFramerate: 10 },
-          screenShareSimulcastLayers: [{ width: 1280, height: 720, encoding: { maxBitrate: 600_000, maxFramerate: 5 } } as never],
+          screenShareSimulcastLayers: [ScreenSharePresets.h720fps5],
           videoCodec: "vp8",
         },
         reconnectPolicy: { nextRetryDelayInMs: (ctx) => (ctx.retryCount > 30 ? null : Math.min(1000 * (ctx.retryCount + 1), 5000)) },
