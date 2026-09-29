@@ -94,6 +94,15 @@ const AdminUsers = () => {
     setProfiles((prev) => prev.filter((p) => p.user_id !== userId));
   };
 
+  const handleSetPassword = async (userId: string, name: string) => {
+    const password = window.prompt(`كلمة السر الجديدة لـ ${name} (8 أحرف على الأقل). أرسليها لرقمها المسجّل فقط بعد التحقق من هويتها:`);
+    if (!password) return;
+    if (password.length < 8) { toast.error("كلمة السر لازم تكون 8 أحرف على الأقل"); return; }
+    const { data, error } = await supabase.functions.invoke("admin-set-password", { body: { user_id: userId, password } });
+    if (error || data?.error) { toast.error(data?.error || "تعذر تغيير كلمة السر"); return; }
+    toast.success(`تم تعيين كلمة سر جديدة لـ ${name} وتأكيد بريدها`);
+  };
+
   const load = async () => {
     setLoading(true);
     const [{ data, error }, rolesResult, countsResult] = await Promise.all([
@@ -325,6 +334,9 @@ const AdminUsers = () => {
                     </Button>
                     <Button type="button" variant="outline" size="sm" onClick={() => openHistory(p)}>
                       <History className="h-4 w-4" /> السجل
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => handleSetPassword(p.user_id, p.full_name)}>
+                      كلمة سر جديدة
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
