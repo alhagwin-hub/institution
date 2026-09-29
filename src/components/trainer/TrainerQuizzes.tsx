@@ -738,6 +738,18 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const retakeMut = useMutation({
+    mutationFn: async (userId: string) => {
+      const { error } = await supabase.rpc("reset_quiz_attempt", { _quiz_id: quizId, _user_id: userId });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["quiz-results", quizId] });
+      toast.success("تم فتح الإعادة — يقدر الطالب يؤدي الاختبار من جديد");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const { data, isLoading } = useQuery({
     queryKey: ["quiz-results", quizId],
     queryFn: async () => {
@@ -793,6 +805,15 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
                   className="text-[11px] font-bold border border-border rounded-lg px-2.5 py-1 hover:bg-muted"
                 >
                   {openStudent === r.user_id ? "إخفاء الإجابات" : "عرض الإجابات"}
+                </button>
+              )}
+              {(r.score !== null || r.violations > 0) && (
+                <button
+                  onClick={() => { if (confirm(`إعادة الاختبار لـ ${r.name}؟ سيتم حذف إجاباته ودرجته وتحذيراته السابقة.`)) retakeMut.mutate(r.user_id); }}
+                  disabled={retakeMut.isPending}
+                  className="text-[11px] font-bold border border-primary text-primary rounded-lg px-2.5 py-1 hover:bg-primary/10 disabled:opacity-50"
+                >
+                  إعادة الاختبار
                 </button>
               )}
               {r.score === null ? (
