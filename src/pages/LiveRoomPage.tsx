@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   Room, RoomEvent, Track, type RemoteParticipant, type RemoteTrackPublication,
-  type RemoteTrack, ConnectionState, VideoQuality, ScreenSharePresets, AudioPresets,
+  type RemoteTrack, ConnectionState, VideoQuality, ScreenSharePresets,
 } from "livekit-client";
 import {
   Loader2, Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff, Users, Send, Radio, MessageSquare, X,
@@ -202,7 +202,7 @@ const LiveRoomPage = () => {
           screenShareSimulcastLayers: [ScreenSharePresets.h720fps5],
           videoCodec: "vp8",
           // Clear, resilient voice: higher bitrate + redundancy (survives packet loss), no silence-cutting
-          audioPreset: AudioPresets.speech,
+          audioPreset: { maxBitrate: 32_000 },
           red: true,
           dtx: false,
           stopMicTrackOnMute: false,
