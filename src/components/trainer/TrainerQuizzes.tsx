@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
-  Loader2, Plus, Trash2, ClipboardList, Users, CalendarDays, Eye, EyeOff, BarChart3, X, Pencil,
+  Loader2, Plus, Trash2, ClipboardList, Users, CalendarDays, Eye, EyeOff, BarChart3, X, Pencil, BookmarkPlus, Library,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -279,6 +279,60 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
     onError: (e: Error) => toast.error(e.message),
   });
 
+  // ---- Templates ----
+  const [tplOpen, setTplOpen] = useState(false);
+  const { data: templates } = useQuery({
+    queryKey: ["quiz-templates", userId, kind],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("quiz_templates").select("*").eq("trainer_id", userId).eq("kind", kind)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as { id: string; title: string; description: string | null; duration_minutes: number | null; questions: unknown; created_at: string }[];
+    },
+  });
+
+  const saveTemplateMut = useMutation({
+    mutationFn: async () => {
+      const qs = questions.map(({ id: _id, ...rest }) => rest);
+      const { error } = await supabase.from("quiz_templates").insert({
+        trainer_id: userId, kind, title: title.trim(),
+        description: description.trim() || null,
+        duration_minutes: duration ? Number(duration) : null,
+        questions: qs,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["quiz-templates", userId, kind] });
+      toast.success("تم حفظ النموذج — تقدر تستخدمه لاحقًا من «النماذج المحفوظة»");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const deleteTemplateMut = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("quiz_templates").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["quiz-templates", userId, kind] });
+      toast.success("تم حذف النموذج");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const applyTemplate = (t: { title: string; description: string | null; duration_minutes: number | null; questions: unknown }) => {
+    resetForm();
+    setTitle(t.title);
+    setDescription(t.description || "");
+    setDuration(t.duration_minutes ? String(t.duration_minutes) : "");
+    const qs = (Array.isArray(t.questions) ? t.questions : []) as QuestionDraft[];
+    setQuestions(qs.length ? qs.map((q) => ({ ...emptyQuestion(), ...q, id: undefined })) : [emptyQuestion()]);
+    setTplOpen(false);
+    setOpen(true);
+  };
+
   const validQuestions = useMemo(() => questions.filter(questionIsValid), [questions]);
   const baseValid = title.trim() !== "" && sectionId !== "" && validQuestions.length === questions.length && questions.length > 0;
   const canSave = baseValid && (!publish || selected.length > 0);
@@ -291,12 +345,20 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
         <h2 className="font-bold text-sm inline-flex items-center gap-2">
           <ClipboardList className="w-4 h-4 text-primary" /> {tw(kind, "الاختبارات")}
         </h2>
+        <div className="flex items-center gap-2">
+        <button
+          onClick={() => setTplOpen(true)}
+          className="inline-flex items-center gap-2 border border-border text-xs font-bold px-3 py-2.5 rounded-xl hover:bg-muted"
+        >
+          <Library className="w-4 h-4" /> النماذج المحفوظة{templates?.length ? ` (${templates.length})` : ""}
+        </button>
         <button
           onClick={() => { resetForm(); setOpen(true); }}
           className="inline-flex items-center gap-2 gradient-primary text-white text-xs font-bold px-4 py-2.5 rounded-xl"
         >
           <Plus className="w-4 h-4" /> {tw(kind, "وضع اختبار")}
         </button>
+        </div>
       </div>
 
       {isLoading ? (
@@ -553,6 +615,13 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
           <DialogFooter>
             <button onClick={() => { setOpen(false); resetForm(); }} className="px-4 py-2 rounded-lg border border-border text-sm">إلغاء</button>
             <button
+              onClick={() => saveTemplateMut.mutate()}
+              disabled={!title.trim() || validQuestions.length !== questions.length || questions.length === 0 || saveTemplateMut.isPending || loadingQuiz}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-primary text-primary text-sm font-bold disabled:opacity-50"
+            >
+              <BookmarkPlus className="w-4 h-4" /> {saveTemplateMut.isPending ? "جارٍ الحفظ…" : "حفظ كنموذج"}
+            </button>
+            <button
               onClick={() => saveMut.mutate()}
               disabled={!canSave || saveMut.isPending || loadingQuiz}
               className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
@@ -560,6 +629,36 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
               {saveMut.isPending ? "جارٍ الحفظ…" : editingId ? "حفظ التعديلات" : tw(kind, "حفظ الاختبار")}
             </button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Templates dialog */}
+      <Dialog open={tplOpen} onOpenChange={setTplOpen}>
+        <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto" dir="rtl">
+          <DialogHeader><DialogTitle>{tw(kind, "نماذج الاختبارات المحفوظة")}</DialogTitle></DialogHeader>
+          {!templates?.length ? (
+            <p className="text-sm text-muted-foreground">{tw(kind, "لا توجد نماذج بعد. افتح أي اختبار واضغط «حفظ كنموذج» لحفظه واستخدامه لاحقًا.")}</p>
+          ) : (
+            <ul className="space-y-2">
+              {templates.map((t) => (
+                <li key={t.id} className="border border-border rounded-xl p-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm truncate">{t.title}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {Array.isArray(t.questions) ? t.questions.length : 0} سؤال · {new Date(t.created_at).toLocaleDateString("ar")}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button onClick={() => applyTemplate(t)} className="px-3 py-1.5 rounded-lg gradient-primary text-white text-xs font-bold">استخدام</button>
+                    <button
+                      onClick={() => { if (confirm("حذف هذا النموذج؟")) deleteTemplateMut.mutate(t.id); }}
+                      className="p-1.5 rounded-lg text-destructive hover:bg-destructive/10" title="حذف"
+                    ><Trash2 className="w-4 h-4" /></button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </DialogContent>
       </Dialog>
 
