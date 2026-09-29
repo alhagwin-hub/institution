@@ -201,6 +201,17 @@ const LiveRoomPage = () => {
           screenShareEncoding: { maxBitrate: 1_500_000, maxFramerate: 10 },
           screenShareSimulcastLayers: [ScreenSharePresets.h720fps5],
           videoCodec: "vp8",
+          // Clear, resilient voice: higher bitrate + redundancy (survives packet loss), no silence-cutting
+          audioPreset: { maxBitrate: 32_000 },
+          red: true,
+          dtx: false,
+          stopMicTrackOnMute: false,
+        },
+        audioCaptureDefaults: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
         },
         reconnectPolicy: { nextRetryDelayInMs: (ctx) => (ctx.retryCount > 30 ? null : Math.min(1000 * (ctx.retryCount + 1), 5000)) },
       });
