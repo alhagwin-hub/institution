@@ -605,26 +605,44 @@ const LiveRoomPage = () => {
                 </div>
               )}
 
-              {role === "student" && videoList.length === 0 && (
-                <div className="flex flex-col items-center gap-3 text-white/60">
-                  <Radio className="w-10 h-10 animate-pulse" />
-                  <p className="text-sm text-center">{trainerPresent
-                    ? (lang === "en" ? "Connected — you can hear the trainer. The screen will appear when the trainer shares it." : "أنت متصل بالمحاضرة، ويمكنك سماع المدرب. ستظهر الشاشة عند مشاركتها من قبل المدرب.")
-                    : c.waiting}</p>
+              {role === "student" && (
+                <div className="w-full flex gap-3 items-start" dir="rtl">
+                  {/* Screen on the right */}
+                  <div className="flex-1 min-w-0 flex flex-col items-center justify-center gap-3">
+                    {videoList.length === 0 ? (
+                      <div className="flex flex-col items-center gap-3 text-white/60 py-10">
+                        <Radio className="w-10 h-10 animate-pulse" />
+                        <p className="text-sm text-center">{trainerPresent
+                          ? (lang === "en" ? "Connected — you can hear the trainer. The screen will appear when the trainer shares it." : "أنت متصل بالمحاضرة، ويمكنك سماع المدرب. ستظهر الشاشة عند مشاركتها من قبل المدرب.")
+                          : c.waiting}</p>
+                      </div>
+                    ) : videoList.map(({ id, track }) => (
+                      <video
+                        key={id}
+                        ref={(el) => { if (el) { videoRefs.current.set(id, el); track.attach(el); el.play().catch(() => {}); } }}
+                        autoPlay
+                        muted
+                        playsInline
+                        className="w-full max-w-4xl max-h-[65vh] rounded-2xl bg-black object-contain"
+                      />
+                    ))}
+                  </div>
+                  {/* Attendees on the left (desktop already shows them in the side panel) */}
+                  <div className="w-28 shrink-0 lg:hidden rounded-xl bg-white/5 border border-white/10 p-2 max-h-[65vh] overflow-y-auto">
+                    <p className="text-[11px] font-bold text-white/60 mb-1 inline-flex items-center gap-1">
+                      <Users className="w-3.5 h-3.5" /> {lang === "en" ? "Attendees" : "الحضور"} ({people.length})
+                    </p>
+                    <ul className="space-y-1">
+                      {people.map((p) => (
+                        <li key={p.id} className="text-[11px] leading-tight flex items-start gap-1">
+                          <span className="mt-1 w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-400" />
+                          <span className="break-words">{p.name}{p.me ? (lang === "en" ? " (you)" : " (أنت)") : ""}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               )}
-
-              {role === "student" &&
-                videoList.map(({ id, track }) => (
-                  <video
-                    key={id}
-                    ref={(el) => { if (el) { videoRefs.current.set(id, el); track.attach(el); el.play().catch(() => {}); } }}
-                    autoPlay
-                    muted
-                    playsInline
-                    className="w-full max-w-4xl max-h-[65vh] rounded-2xl bg-black object-contain"
-                  />
-                ))}
             </>
           )}
 
@@ -651,6 +669,13 @@ const LiveRoomPage = () => {
               <button onClick={toggleMic} title={role === "student" && micsLocked ? c.micLocked : micOn ? c.mute : c.unmute}
                 className={`p-3.5 rounded-full transition-colors ${micOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"} ${role === "student" && micsLocked ? "opacity-50" : ""}`}>
                 {micOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5" />}
+              </button>
+              <button onClick={() => setChatOpen(true)} title={c.chat}
+                className="relative inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-bold bg-white/10 hover:bg-white/20 transition-colors lg:hidden">
+                <MessageSquare className="w-5 h-5" /> {c.chat}
+                {unread > 0 && (
+                  <span className="absolute -top-1 -end-1 min-w-5 h-5 px-1 rounded-full bg-red-600 text-[10px] font-bold flex items-center justify-center">{unread}</span>
+                )}
               </button>
               {role === "trainer" && (
                 <>
