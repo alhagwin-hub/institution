@@ -499,8 +499,10 @@ const LiveRoomPage = () => {
 
   const enableAudio = async () => {
     try { await roomRef.current?.startAudio(); } catch { /* ignore */ }
-    document.querySelectorAll("audio").forEach((a) => { void a.play().catch(() => {}); });
-    setAudioBlocked(!(roomRef.current?.canPlaybackAudio ?? true));
+    const results = await Promise.all(
+      Array.from(document.querySelectorAll("audio")).map((a) => a.play().then(() => true).catch(() => false)),
+    );
+    setAudioBlocked(!(roomRef.current?.canPlaybackAudio ?? true) || results.includes(false));
   };
 
   const videoList = remoteTracks.filter((t) => t.track.kind === Track.Kind.Video);
@@ -606,7 +608,9 @@ const LiveRoomPage = () => {
               {role === "student" && videoList.length === 0 && (
                 <div className="flex flex-col items-center gap-3 text-white/60">
                   <Radio className="w-10 h-10 animate-pulse" />
-                  <p className="text-sm">{trainerPresent ? c.waiting : c.waiting}</p>
+                  <p className="text-sm text-center">{trainerPresent
+                    ? (lang === "en" ? "Connected — you can hear the trainer. The screen will appear when the trainer shares it." : "أنت متصل بالمحاضرة، ويمكنك سماع المدرب. ستظهر الشاشة عند مشاركتها من قبل المدرب.")
+                    : c.waiting}</p>
                 </div>
               )}
 
@@ -628,8 +632,16 @@ const LiveRoomPage = () => {
           {audioList.map(({ id, track }) => (
             <audio
               key={id}
-              ref={(el) => { if (el) { videoRefs.current.set(id, el as unknown as HTMLVideoElement); track.attach(el); } }}
+              ref={(el) => {
+                if (el) {
+                  videoRefs.current.set(id, el as unknown as HTMLVideoElement);
+                  track.attach(el);
+                  // iPhone/Safari silently blocks autoplay — show the tap-to-hear button when that happens
+                  el.play().catch(() => setAudioBlocked(true));
+                }
+              }}
               autoPlay
+              playsInline
             />
           ))}
 
