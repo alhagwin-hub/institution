@@ -320,9 +320,21 @@ const LiveRoomPage = () => {
       }
     })();
 
+    // Safety net: every 3s make sure every published track (esp. screen share) is subscribed & shown
+    const watchdog = window.setInterval(() => {
+      const r = roomRef.current;
+      if (!r || r.state !== ConnectionState.Connected) return;
+      let missing = false;
+      r.remoteParticipants.forEach((p) => p.trackPublications.forEach((pub) => {
+        if (!pub.isSubscribed || (!pub.track && !pub.isMuted)) missing = true;
+      }));
+      if (missing) refreshTracks(r);
+    }, 3000);
+
     return () => {
       cancelled = true;
       leavingRef.current = true;
+      window.clearInterval(watchdog);
       if (room) {
         room.disconnect();
       }
