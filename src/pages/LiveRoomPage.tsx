@@ -258,6 +258,7 @@ const LiveRoomPage = () => {
         .on(RoomEvent.TrackPublished, refresh)
         .on(RoomEvent.TrackUnpublished, refresh)
         .on(RoomEvent.TrackMuted, refresh)
+        .on(RoomEvent.LocalTrackPublished, refresh)
         .on(RoomEvent.TrackUnmuted, refresh)
         .on(RoomEvent.ParticipantConnected, (p) => {
           refresh();
@@ -753,7 +754,7 @@ const LiveRoomPage = () => {
                       {people.map((p) => (
                         <li key={p.id} className="text-[11px] leading-tight flex items-start gap-1">
                           <span className="mt-1 w-1.5 h-1.5 shrink-0 rounded-full bg-emerald-400" />
-                          <span className="break-words">{p.name}{p.me ? (lang === "en" ? " (you)" : " (أنت)") : ""}</span>
+                          <span className="break-words">{p.name}{p.me ? (lang === "en" ? " (you)" : " (أنت)") : ""}{p.mic ? <Mic className="inline w-3 h-3 ms-1 text-emerald-400" /> : <MicOff className="inline w-3 h-3 ms-1 text-white/30" />}</span>
                         </li>
                       ))}
                     </ul>
@@ -865,7 +866,7 @@ const LiveRoomPage = () => {
               {people.map((p) => (
                 <li key={p.id} className="text-xs flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  {p.name}{p.me ? (lang === "en" ? " (you)" : " (أنت)") : ""}
+                  {p.name}{p.me ? (lang === "en" ? " (you)" : " (أنت)") : ""}{p.mic ? <Mic className="inline w-3 h-3 ms-1 text-emerald-400" /> : <MicOff className="inline w-3 h-3 ms-1 text-white/30" />}
                 </li>
               ))}
             </ul>
