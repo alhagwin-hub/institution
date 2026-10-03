@@ -121,7 +121,7 @@ const LiveRoomPage = () => {
   const [draft, setDraft] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [trainerPresent, setTrainerPresent] = useState(false);
-  const [people, setPeople] = useState<{ id: string; name: string; me: boolean }[]>([]);
+  const [people, setPeople] = useState<{ id: string; name: string; me: boolean; mic?: boolean }[]>([]);
   const videoRefs = useRef<Map<string, HTMLVideoElement>>(new Map());
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const msgId = useRef(0);
@@ -168,10 +168,10 @@ const LiveRoomPage = () => {
     setRemoteTracks(tracks);
     setTrainerPresent(trainer);
     setCount(room.remoteParticipants.size + 1);
-    const list: { id: string; name: string; me: boolean }[] = [];
+    const list: { id: string; name: string; me: boolean; mic?: boolean }[] = [];
     const lp = room.localParticipant;
-    if (lp) list.push({ id: lp.identity, name: lp.name || lp.identity, me: true });
-    room.remoteParticipants.forEach((p) => list.push({ id: p.identity, name: p.name || p.identity, me: false }));
+    if (lp) list.push({ id: lp.identity, name: lp.name || lp.identity, me: true, mic: lp.isMicrophoneEnabled });
+    room.remoteParticipants.forEach((p) => list.push({ id: p.identity, name: p.name || p.identity, me: false, mic: p.isMicrophoneEnabled }));
     setPeople(list);
   }, []);
 
@@ -637,7 +637,7 @@ const LiveRoomPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col" dir={lang === "en" ? "ltr" : "rtl"}>
+    <div className="h-[100dvh] overflow-hidden bg-black text-white flex flex-col" dir={lang === "en" ? "ltr" : "rtl"}>
       <Seo title="المحاضرة المباشرة | معهد بناء المستقبل المشرق" description="محاضرة بث مباشر." path={`/live/${sectionId}`} />
 
       <header className="flex items-center justify-between px-4 py-3 border-b border-white/10">
@@ -854,7 +854,7 @@ const LiveRoomPage = () => {
         </main>
 
         {/* Chat sidebar */}
-        <aside className={`${chatOpen ? "fixed inset-0 z-50 bg-black" : "hidden"} lg:static lg:flex lg:w-80 border-white/10 lg:border-s flex-col`}>
+        <aside className={`${chatOpen ? "fixed inset-0 z-50 bg-black" : "hidden"} lg:static lg:flex lg:w-80 border-white/10 lg:border-s flex-col min-h-0 ${chatOpen ? "flex" : ""}`}>
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
             <h3 className="font-bold text-sm inline-flex items-center gap-2"><MessageSquare className="w-4 h-4" /> {c.chat}</h3>
             <button onClick={() => setChatOpen(false)} className="lg:hidden p-1"><X className="w-5 h-5" /></button>
@@ -870,7 +870,7 @@ const LiveRoomPage = () => {
               ))}
             </ul>
           </div>
-          <div className="flex-1 overflow-y-auto p-3 space-y-2">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 space-y-2">
             {msgs.map((m) => (
               <div key={m.id} className={`max-w-[85%] rounded-2xl px-3 py-2 text-xs ${m.mine ? "bg-primary text-white ms-auto" : "bg-white/10"}`}>
                 <p className="font-bold text-[10px] opacity-70 mb-0.5 flex justify-between gap-2">
