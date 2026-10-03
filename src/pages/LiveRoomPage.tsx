@@ -105,6 +105,9 @@ const LiveRoomPage = () => {
   const c = copy[(lang === "en" ? "en" : "ar") as "ar" | "en"];
 
   const roomRef = useRef<Room | null>(null);
+  const [guestName, setGuestName] = useState("");
+  const [needName, setNeedName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
   const [state, setState] = useState<ConnectionState>(ConnectionState.Disconnected);
   const [role, setRole] = useState<"trainer" | "student" | null>(null);
   const [hasConnected, setHasConnected] = useState(false);
@@ -182,12 +185,13 @@ const LiveRoomPage = () => {
 
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { navigate("/student/login", { replace: true }); return; }
+      if (!session && !guestName) { setNeedName(true); return; }
+      const tokenBody = session ? { section_id: sectionId } : { section_id: sectionId, guest_name: guestName };
 
-      const { data, error } = await supabase.functions.invoke("livekit-token", { body: { section_id: sectionId } });
+      const { data, error } = await supabase.functions.invoke("livekit-token", { body: tokenBody });
       if (error || !data?.token) {
-        toast.error(c.noAccess);
-        navigate(-1);
+        toast.error(session ? c.noAccess : (lang === "en" ? "The lecture hasn't started yet or the link is invalid" : "المحاضرة ما بدأت للحين أو الرابط غير صحيح"));
+        if (session) navigate(-1); else { setGuestName(""); setNeedName(true); }
         return;
       }
       if (cancelled) return;
@@ -222,7 +226,7 @@ const LiveRoomPage = () => {
         if (cancelled || leavingRef.current || !room) return;
         setState(ConnectionState.Reconnecting);
         try {
-          const { data: fresh } = await supabase.functions.invoke("livekit-token", { body: { section_id: sectionId } });
+          const { data: fresh } = await supabase.functions.invoke("livekit-token", { body: tokenBody });
           await room.connect(fresh?.url || data.url, fresh?.token || data.token);
           refresh();
           // restore what the user had on before the drop
@@ -317,7 +321,7 @@ const LiveRoomPage = () => {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sectionId]);
+  }, [sectionId, guestName]);
 
   // Attach local camera preview
   useEffect(() => {
