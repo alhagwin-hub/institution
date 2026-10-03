@@ -489,6 +489,32 @@ const LiveRoomPage = () => {
   const videoList = remoteTracks.filter((t) => t.track.kind === Track.Kind.Video);
   const audioList = remoteTracks.filter((t) => t.track.kind === Track.Kind.Audio);
 
+  if (needName && !guestName) {
+    const nameOk = nameDraft.trim().split(/\s+/).filter(Boolean).length >= 3 && nameDraft.trim().length <= 80;
+    return (
+      <div className="min-h-screen bg-[#0b1220] text-white flex items-center justify-center p-4" dir={lang === "en" ? "ltr" : "rtl"}>
+        <form
+          className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 p-6"
+          onSubmit={(e) => { e.preventDefault(); if (nameOk) { setNeedName(false); setGuestName(nameDraft.trim().replace(/\s+/g, " ")); } }}
+        >
+          <h1 className="text-xl font-bold">{lang === "en" ? "What's your name?" : "وش اسمك؟"}</h1>
+          <p className="text-sm text-white/70">{lang === "en" ? "Enter your full (three-part) name to join the lecture." : "اكتب اسمك الثلاثي عشان تدخل المحاضرة."}</p>
+          <input
+            autoFocus
+            value={nameDraft}
+            maxLength={80}
+            onChange={(e) => setNameDraft(e.target.value)}
+            placeholder={lang === "en" ? "First Father Family" : "الاسم الأول واسم الأب والعائلة"}
+            className="w-full rounded-lg bg-white/10 px-3 py-2 outline-none"
+          />
+          <button type="submit" disabled={!nameOk} className="w-full rounded-lg bg-emerald-600 py-2 font-bold disabled:opacity-50">
+            {lang === "en" ? "Join" : "دخول المحاضرة"}
+          </button>
+        </form>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#0b1220] text-white flex flex-col" dir={lang === "en" ? "ltr" : "rtl"}>
       <Seo title="المحاضرة المباشرة | معهد بناء المستقبل المشرق" description="محاضرة بث مباشر." path={`/live/${sectionId}`} />
