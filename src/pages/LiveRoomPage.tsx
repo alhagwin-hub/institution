@@ -155,6 +155,7 @@ const LiveRoomPage = () => {
         }
         if (pub.track && (pub.kind === Track.Kind.Video || pub.kind === Track.Kind.Audio)) {
           if (pub.kind === Track.Kind.Video && pub.isMuted) return;
+          if (pub.source === Track.Source.Camera) return; // camera not used
           tracks.push({ id: pub.trackSid + (pub.kind === Track.Kind.Audio ? "-a" : ""), track: pub.track });
         }
       });
