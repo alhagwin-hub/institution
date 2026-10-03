@@ -644,7 +644,8 @@ const LiveRoomPage = () => {
                 <>
                   <button
                     onClick={async () => {
-                      const id = sectionId === "personal" && user ? `trainer-${user.id}` : sectionId;
+                      const uid = (await supabase.auth.getUser()).data.user?.id;
+                      const id = sectionId === "personal" && uid ? `trainer-${uid}` : sectionId;
                       const link = `${window.location.origin}/live/${id}`;
                       try { await navigator.clipboard.writeText(link); toast.success(lang === "en" ? "Session link copied" : "تم نسخ رابط الجلسة"); }
                       catch { window.prompt(lang === "en" ? "Copy the link" : "انسخ الرابط", link); }
