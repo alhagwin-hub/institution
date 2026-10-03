@@ -148,7 +148,11 @@ const LiveRoomPage = () => {
       p.trackPublications.forEach((pub: RemoteTrackPublication) => {
         // Force subscription + highest quality so camera/screen show instantly for everyone
         if (!pub.isSubscribed) { try { pub.setSubscribed(true); } catch { /* ignore */ } }
-        if (pub.kind === Track.Kind.Video) { try { pub.setVideoQuality(VideoQuality.HIGH); } catch { /* ignore */ } }
+        // Screen share always top priority; camera stays light so voice never starves
+        if (pub.kind === Track.Kind.Video) {
+          const q = pub.source === Track.Source.ScreenShare ? VideoQuality.HIGH : VideoQuality.MEDIUM;
+          try { pub.setVideoQuality(q); } catch { /* ignore */ }
+        }
         if (pub.track && (pub.kind === Track.Kind.Video || pub.kind === Track.Kind.Audio)) {
           if (pub.kind === Track.Kind.Video && pub.isMuted) return;
           tracks.push({ id: pub.trackSid + (pub.kind === Track.Kind.Audio ? "-a" : ""), track: pub.track });
@@ -199,14 +203,17 @@ const LiveRoomPage = () => {
 
       room = new Room({
         adaptiveStream: false,
-        dynacast: false,
+        dynacast: true,
         publishDefaults: {
-          // Screen share: readable text, low bandwidth, with a lighter layer for weak connections
-          screenShareEncoding: { maxBitrate: 1_500_000, maxFramerate: 10 },
-          screenShareSimulcastLayers: [ScreenSharePresets.h720fps5],
+          // Screen share: readable text, high priority, lighter layer for weak connections
+          screenShareEncoding: { maxBitrate: 1_200_000, maxFramerate: 8, priority: "high" },
+          screenShareSimulcastLayers: [ScreenSharePresets.h360fps3, ScreenSharePresets.h720fps5],
+          // Camera kept light so it never competes with voice
+          videoEncoding: { maxBitrate: 450_000, maxFramerate: 20, priority: "low" },
+          simulcast: true,
           videoCodec: "vp8",
-          // Clear, resilient voice: higher bitrate + redundancy (survives packet loss), no silence-cutting
-          audioPreset: { maxBitrate: 32_000 },
+          // Zoom-like voice: Opus speech bitrate, top network priority, redundancy against packet loss
+          audioPreset: { maxBitrate: 48_000, priority: "high" },
           red: true,
           dtx: false,
           stopMicTrackOnMute: false,
@@ -313,9 +320,21 @@ const LiveRoomPage = () => {
       }
     })();
 
+    // Safety net: every 3s make sure every published track (esp. screen share) is subscribed & shown
+    const watchdog = window.setInterval(() => {
+      const r = roomRef.current;
+      if (!r || r.state !== ConnectionState.Connected) return;
+      let missing = false;
+      r.remoteParticipants.forEach((p) => p.trackPublications.forEach((pub) => {
+        if (!pub.isSubscribed || (!pub.track && !pub.isMuted)) missing = true;
+      }));
+      if (missing) refreshTracks(r);
+    }, 3000);
+
     return () => {
       cancelled = true;
       leavingRef.current = true;
+      window.clearInterval(watchdog);
       if (room) {
         room.disconnect();
       }
