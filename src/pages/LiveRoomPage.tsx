@@ -680,7 +680,7 @@ const LiveRoomPage = () => {
 
       <div className="flex-1 flex min-h-0">
         {/* Stage */}
-        <main className="flex-1 flex flex-col items-center justify-center p-4 gap-4 min-h-0">
+        <main className="flex-1 flex flex-col items-center justify-center p-4 gap-4 min-h-0 overflow-y-auto">
           {role === null ? (
             <div className="flex flex-col items-center gap-3 text-white/70">
               <Loader2 className="w-8 h-8 animate-spin" />
