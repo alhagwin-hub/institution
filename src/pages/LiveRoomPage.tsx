@@ -195,7 +195,7 @@ const LiveRoomPage = () => {
 
       const { data, error } = await supabase.functions.invoke("livekit-token", { body: tokenBody });
       if (error || !data?.token) {
-        toast.error(session ? c.noAccess : (lang === "en" ? "The lecture hasn't started yet or the link is invalid" : "المحاضرة ما بدأت للحين أو الرابط غير صحيح"));
+        toast.error(session ? c.noAccess : (lang === "en" ? "The lecture hasn't started yet or the link is invalid" : "لم تبدأ المحاضرة بعد، أو أن الرابط غير صحيح"));
         if (session) navigate(-1); else { setGuestName(""); setNeedName(true); }
         return;
       }
@@ -514,14 +514,14 @@ const LiveRoomPage = () => {
           className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 p-6"
           onSubmit={(e) => { e.preventDefault(); if (nameOk) { setNeedName(false); setGuestName(nameDraft.trim().replace(/\s+/g, " ")); } }}
         >
-          <h1 className="text-xl font-bold">{lang === "en" ? "What's your name?" : "وش اسمك؟"}</h1>
-          <p className="text-sm text-white/70">{lang === "en" ? "Enter your full (three-part) name to join the lecture." : "اكتب اسمك الثلاثي عشان تدخل المحاضرة."}</p>
+          <h1 className="text-xl font-bold">{lang === "en" ? "Enter your full name" : "اكتب الاسم الثلاثي"}</h1>
+          <p className="text-sm text-white/70">{lang === "en" ? "Please enter your full three-part name to join the lecture." : "يرجى إدخال الاسم الثلاثي للدخول إلى المحاضرة."}</p>
           <input
             autoFocus
             value={nameDraft}
             maxLength={80}
             onChange={(e) => setNameDraft(e.target.value)}
-            placeholder={lang === "en" ? "First Father Family" : "الاسم الأول واسم الأب والعائلة"}
+            placeholder={lang === "en" ? "Full name" : "الاسم الثلاثي"}
             className="w-full rounded-lg bg-white/10 px-3 py-2 outline-none"
           />
           <button type="submit" disabled={!nameOk} className="w-full rounded-lg bg-emerald-600 py-2 font-bold disabled:opacity-50">
