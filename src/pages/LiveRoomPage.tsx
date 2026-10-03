@@ -6,7 +6,7 @@ import {
 } from "livekit-client";
 import {
   Loader2, Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff, Users, Send, Radio, MessageSquare, X,
-  Circle, Square, Upload, VolumeX, Link2,
+  Circle, Square, Upload, VolumeX, Link2, Maximize,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -617,14 +617,29 @@ const LiveRoomPage = () => {
                           : c.waiting}</p>
                       </div>
                     ) : videoList.map(({ id, track }) => (
-                      <video
-                        key={id}
-                        ref={(el) => { if (el) { videoRefs.current.set(id, el); track.attach(el); el.play().catch(() => {}); } }}
-                        autoPlay
-                        muted
-                        playsInline
-                        className="w-full max-w-4xl max-h-[65vh] rounded-2xl bg-black object-contain"
-                      />
+                      <div key={id} className="relative w-full max-w-4xl">
+                        <video
+                          ref={(el) => { if (el) { videoRefs.current.set(id, el); track.attach(el); el.play().catch(() => {}); } }}
+                          autoPlay
+                          muted
+                          playsInline
+                          className="w-full max-h-[65vh] rounded-2xl bg-black object-contain"
+                        />
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            const wrap = e.currentTarget.parentElement as HTMLElement | null;
+                            const v = wrap?.querySelector("video") as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
+                            if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+                            if (wrap?.requestFullscreen) wrap.requestFullscreen().catch(() => v?.webkitEnterFullscreen?.());
+                            else v?.webkitEnterFullscreen?.();
+                          }}
+                          className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-lg bg-black/60 hover:bg-black/80 px-2.5 py-1.5 text-xs font-bold text-white"
+                          aria-label={lang === "en" ? "Fullscreen" : "ملء الشاشة"}
+                        >
+                          <Maximize className="w-4 h-4" /> {lang === "en" ? "Fullscreen" : "ملء الشاشة"}
+                        </button>
+                      </div>
                     ))}
                   </div>
                   {/* Attendees on the left (desktop already shows them in the side panel) */}
