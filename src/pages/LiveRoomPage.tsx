@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 import Seo from "@/components/Seo";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 
 type ChatMsg = { id: number; from: string; text: string; mine: boolean; ts: number };
 
@@ -126,6 +127,7 @@ const LiveRoomPage = () => {
   const msgId = useRef(0);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const [recording, setRecording] = useState(false);
+  const [confirmRec, setConfirmRec] = useState(false);
   const [savingRec, setSavingRec] = useState(false);
   const [recSeconds, setRecSeconds] = useState(0);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -611,7 +613,7 @@ const LiveRoomPage = () => {
   if (needName && !guestName) {
     const nameOk = nameDraft.trim().split(/\s+/).filter(Boolean).length >= 3 && nameDraft.trim().length <= 80;
     return (
-      <div className="min-h-screen bg-[#0b1220] text-white flex items-center justify-center p-4" dir={lang === "en" ? "ltr" : "rtl"}>
+      <div className="min-h-screen bg-black text-white flex items-center justify-center p-4" dir={lang === "en" ? "ltr" : "rtl"}>
         <form
           className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 p-6"
           onSubmit={(e) => { e.preventDefault(); if (nameOk) { setNeedName(false); setGuestName(nameDraft.trim().replace(/\s+/g, " ")); } }}
@@ -635,7 +637,7 @@ const LiveRoomPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#0b1220] text-white flex flex-col" dir={lang === "en" ? "ltr" : "rtl"}>
+    <div className="min-h-screen bg-black text-white flex flex-col" dir={lang === "en" ? "ltr" : "rtl"}>
       <Seo title="المحاضرة المباشرة | معهد بناء المستقبل المشرق" description="محاضرة بث مباشر." path={`/live/${sectionId}`} />
 
       <header className="flex items-center justify-between px-4 py-3 border-b border-white/10">
@@ -816,7 +818,7 @@ const LiveRoomPage = () => {
                       <MonitorUp className="w-5 h-5" />
                     </button>
                     {shareMenu && !sharing && (
-                      <div className="absolute bottom-full mb-2 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-52 rounded-xl bg-[#1a2335] border border-white/10 shadow-xl p-1 z-20">
+                      <div className="absolute bottom-full mb-2 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-52 rounded-xl bg-neutral-900 border border-white/10 shadow-xl p-1 z-20">
                         <button onClick={() => startShare("monitor")} className="w-full text-start px-3 py-2 rounded-lg text-sm hover:bg-white/10">
                           {lang === "en" ? "Entire screen" : "الشاشة كاملة"}
                         </button>
@@ -827,7 +829,7 @@ const LiveRoomPage = () => {
                     )}
                   </div>
                   <button
-                    onClick={recording ? stopRecording : startRecording}
+                    onClick={recording ? stopRecording : () => setConfirmRec(true)}
                     disabled={savingRec}
                     title={recording ? c.stopRec : c.startRec}
                     className={`inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-bold transition-colors disabled:opacity-60 ${
@@ -852,7 +854,7 @@ const LiveRoomPage = () => {
         </main>
 
         {/* Chat sidebar */}
-        <aside className={`${chatOpen ? "fixed inset-0 z-50 bg-[#0b1220]" : "hidden"} lg:static lg:flex lg:w-80 border-white/10 lg:border-s flex-col`}>
+        <aside className={`${chatOpen ? "fixed inset-0 z-50 bg-black" : "hidden"} lg:static lg:flex lg:w-80 border-white/10 lg:border-s flex-col`}>
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
             <h3 className="font-bold text-sm inline-flex items-center gap-2"><MessageSquare className="w-4 h-4" /> {c.chat}</h3>
             <button onClick={() => setChatOpen(false)} className="lg:hidden p-1"><X className="w-5 h-5" /></button>
@@ -894,6 +896,24 @@ const LiveRoomPage = () => {
           </div>
         </aside>
       </div>
+      <AlertDialog open={confirmRec} onOpenChange={setConfirmRec}>
+        <AlertDialogContent dir={lang === "en" ? "ltr" : "rtl"}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{lang === "en" ? "Start recording?" : "هل أنت متأكد من بدء التسجيل؟"}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {lang === "en"
+                ? "The whole lecture will be recorded: screen share, all voices and chat."
+                : "سيتم تسجيل المحاضرة كاملة: مشاركة الشاشة وأصوات المشاركين والدردشة."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{lang === "en" ? "Cancel" : "إلغاء"}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { setConfirmRec(false); startRecording(); }}>
+              {lang === "en" ? "Yes, start" : "نعم، ابدأ التسجيل"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
