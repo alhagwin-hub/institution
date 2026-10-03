@@ -6,7 +6,7 @@ import {
 } from "livekit-client";
 import {
   Loader2, Mic, MicOff, Video, VideoOff, MonitorUp, PhoneOff, Users, Send, Radio, MessageSquare, X,
-  Circle, Square, Upload, VolumeX,
+  Circle, Square, Upload, VolumeX, Link2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -642,6 +642,17 @@ const LiveRoomPage = () => {
               </button>
               {role === "trainer" && (
                 <>
+                  <button
+                    onClick={async () => {
+                      const id = sectionId === "personal" && user ? `trainer-${user.id}` : sectionId;
+                      const link = `${window.location.origin}/live/${id}`;
+                      try { await navigator.clipboard.writeText(link); toast.success(lang === "en" ? "Session link copied" : "تم نسخ رابط الجلسة"); }
+                      catch { window.prompt(lang === "en" ? "Copy the link" : "انسخ الرابط", link); }
+                    }}
+                    title={lang === "en" ? "Copy session link" : "نسخ رابط الجلسة"}
+                    className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-bold bg-white/10 hover:bg-white/20 transition-colors">
+                    <Link2 className="w-4 h-4" /> {lang === "en" ? "Copy link" : "نسخ رابط الجلسة"}
+                  </button>
                   <button onClick={muteEveryone} title={micsLocked ? c.allowMics : c.muteAll}
                     className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-bold bg-white/10 hover:bg-white/20 transition-colors">
                     {micsLocked ? <><Mic className="w-4 h-4" /> {c.allowMics}</> : <><VolumeX className="w-4 h-4" /> {c.muteAll}</>}
