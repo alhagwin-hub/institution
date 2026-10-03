@@ -24,7 +24,33 @@ Deno.serve(async (req) => {
 
     const { data: { user }, error: authErr } = await supabase.auth.getUser();
     if (authErr || !user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      // Guest join by link: section lecture only, must be live now, triple name required
+      const guestName = typeof body?.guest_name === "string" ? body.guest_name.trim().replace(/\s+/g, " ") : "";
+      const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!guestName || guestName.length > 80 || guestName.split(" ").length < 3 || !UUID.test(section_id)) {
+        console.log("guest rejected", { hasName: !!guestName, parts: guestName.split(" ").length, uuid: UUID.test(section_id) });
+        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const { data: sec } = await admin.from("course_sections").select("id, trainer_id, is_live").eq("id", section_id).maybeSingle();
+      if (!sec || !sec.is_live) {
+        return new Response(JSON.stringify({ error: "Lecture not live" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      }
+      const guestId = crypto.randomUUID();
+      const roomName = `section-${section_id}`;
+      try {
+        await admin.from("live_attendance").insert({
+          room_name: roomName, section_id, host_trainer_id: sec.trainer_id, user_id: guestId,
+          full_name: `${guestName} (ضيف)`, role: "student",
+        });
+      } catch (e) { console.error("guest attendance failed", e); }
+      const lkKey = Deno.env.get("LIVEKIT_API_KEY")!, lkSecret = Deno.env.get("LIVEKIT_API_SECRET")!, lkUrl = Deno.env.get("LIVEKIT_URL")!;
+      const gt = new AccessToken(lkKey, lkSecret, {
+        identity: `guest-${guestId}`, name: guestName, ttl: "4h",
+        metadata: JSON.stringify({ role: "student", guest: true }),
+      });
+      gt.addGrant({ room: roomName, roomJoin: true, canPublish: true, canPublishSources: [TrackSource.MICROPHONE], canSubscribe: true, canPublishData: true });
+      return new Response(JSON.stringify({ token: await gt.toJwt(), url: lkUrl, role: "student", room: roomName, personal: false }), { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);

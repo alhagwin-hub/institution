@@ -105,6 +105,9 @@ const LiveRoomPage = () => {
   const c = copy[(lang === "en" ? "en" : "ar") as "ar" | "en"];
 
   const roomRef = useRef<Room | null>(null);
+  const [guestName, setGuestName] = useState("");
+  const [needName, setNeedName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
   const [state, setState] = useState<ConnectionState>(ConnectionState.Disconnected);
   const [role, setRole] = useState<"trainer" | "student" | null>(null);
   const [hasConnected, setHasConnected] = useState(false);
@@ -182,12 +185,13 @@ const LiveRoomPage = () => {
 
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session) { navigate("/student/login", { replace: true }); return; }
+      if (!session && !guestName) { setNeedName(true); return; }
+      const tokenBody = session ? { section_id: sectionId } : { section_id: sectionId, guest_name: guestName };
 
-      const { data, error } = await supabase.functions.invoke("livekit-token", { body: { section_id: sectionId } });
+      const { data, error } = await supabase.functions.invoke("livekit-token", { body: tokenBody });
       if (error || !data?.token) {
-        toast.error(c.noAccess);
-        navigate(-1);
+        toast.error(session ? c.noAccess : (lang === "en" ? "The lecture hasn't started yet or the link is invalid" : "المحاضرة ما بدأت للحين أو الرابط غير صحيح"));
+        if (session) navigate(-1); else { setGuestName(""); setNeedName(true); }
         return;
       }
       if (cancelled) return;
@@ -222,7 +226,7 @@ const LiveRoomPage = () => {
         if (cancelled || leavingRef.current || !room) return;
         setState(ConnectionState.Reconnecting);
         try {
-          const { data: fresh } = await supabase.functions.invoke("livekit-token", { body: { section_id: sectionId } });
+          const { data: fresh } = await supabase.functions.invoke("livekit-token", { body: tokenBody });
           await room.connect(fresh?.url || data.url, fresh?.token || data.token);
           refresh();
           // restore what the user had on before the drop
@@ -317,7 +321,7 @@ const LiveRoomPage = () => {
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sectionId]);
+  }, [sectionId, guestName]);
 
   // Attach local camera preview
   useEffect(() => {
@@ -484,6 +488,32 @@ const LiveRoomPage = () => {
 
   const videoList = remoteTracks.filter((t) => t.track.kind === Track.Kind.Video);
   const audioList = remoteTracks.filter((t) => t.track.kind === Track.Kind.Audio);
+
+  if (needName && !guestName) {
+    const nameOk = nameDraft.trim().split(/\s+/).filter(Boolean).length >= 3 && nameDraft.trim().length <= 80;
+    return (
+      <div className="min-h-screen bg-[#0b1220] text-white flex items-center justify-center p-4" dir={lang === "en" ? "ltr" : "rtl"}>
+        <form
+          className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 p-6"
+          onSubmit={(e) => { e.preventDefault(); if (nameOk) { setNeedName(false); setGuestName(nameDraft.trim().replace(/\s+/g, " ")); } }}
+        >
+          <h1 className="text-xl font-bold">{lang === "en" ? "What's your name?" : "وش اسمك؟"}</h1>
+          <p className="text-sm text-white/70">{lang === "en" ? "Enter your full (three-part) name to join the lecture." : "اكتب اسمك الثلاثي عشان تدخل المحاضرة."}</p>
+          <input
+            autoFocus
+            value={nameDraft}
+            maxLength={80}
+            onChange={(e) => setNameDraft(e.target.value)}
+            placeholder={lang === "en" ? "First Father Family" : "الاسم الأول واسم الأب والعائلة"}
+            className="w-full rounded-lg bg-white/10 px-3 py-2 outline-none"
+          />
+          <button type="submit" disabled={!nameOk} className="w-full rounded-lg bg-emerald-600 py-2 font-bold disabled:opacity-50">
+            {lang === "en" ? "Join" : "دخول المحاضرة"}
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#0b1220] text-white flex flex-col" dir={lang === "en" ? "ltr" : "rtl"}>
