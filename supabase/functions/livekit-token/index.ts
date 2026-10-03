@@ -28,6 +28,7 @@ Deno.serve(async (req) => {
       const guestName = typeof body?.guest_name === "string" ? body.guest_name.trim().replace(/\s+/g, " ") : "";
       const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       if (!guestName || guestName.length > 80 || guestName.split(" ").length < 3 || !UUID.test(section_id)) {
+        console.log("guest rejected", { hasName: !!guestName, parts: guestName.split(" ").length, uuid: UUID.test(section_id) });
         return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
