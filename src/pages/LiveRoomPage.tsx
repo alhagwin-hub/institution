@@ -896,6 +896,24 @@ const LiveRoomPage = () => {
           </div>
         </aside>
       </div>
+      <AlertDialog open={confirmRec} onOpenChange={setConfirmRec}>
+        <AlertDialogContent dir={lang === "en" ? "ltr" : "rtl"}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{lang === "en" ? "Start recording?" : "هل أنت متأكد من بدء التسجيل؟"}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {lang === "en"
+                ? "The whole lecture will be recorded: screen share, all voices and chat."
+                : "سيتم تسجيل المحاضرة كاملة: مشاركة الشاشة وأصوات المشاركين والدردشة."}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{lang === "en" ? "Cancel" : "إلغاء"}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { setConfirmRec(false); startRecording(); }}>
+              {lang === "en" ? "Yes, start" : "نعم، ابدأ التسجيل"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
