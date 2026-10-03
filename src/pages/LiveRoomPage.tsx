@@ -379,25 +379,125 @@ const LiveRoomPage = () => {
     }
   };
 
+  // Full-session recorder: canvas (shared screen + chat overlay) + mix of all voices.
+  const msgsRef = useRef<ChatMsg[]>([]);
+  useEffect(() => { msgsRef.current = msgs; }, [msgs]);
+  const recCleanupRef = useRef<(() => void) | null>(null);
+
   const startRecording = () => {
     const room = roomRef.current;
     if (!room) return;
     if (typeof MediaRecorder === "undefined") { toast.error(c.recUnsupported); return; }
-    const tracks: MediaStreamTrack[] = [];
-    room.localParticipant.trackPublications.forEach((pub) => {
-      const mt = pub.track?.mediaStreamTrack;
-      if (mt) tracks.push(mt);
-    });
-    if (tracks.length === 0) { toast.error(c.recNoTracks); return; }
-    const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]
+
+    const W = 1280, H = 720;
+    const canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext("2d")!;
+    const vid = document.createElement("video");
+    vid.muted = true; vid.playsInline = true; vid.autoplay = true;
+    let currentVideoTrack: MediaStreamTrack | null = null;
+
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const actx = new AC();
+    void actx.resume();
+    const dest = actx.createMediaStreamDestination();
+    const sources = new Map<string, MediaStreamAudioSourceNode>();
+
+    const findScreenTrack = (): MediaStreamTrack | null => {
+      const lp = room.localParticipant.getTrackPublication(Track.Source.ScreenShare);
+      if (lp?.track && !lp.isMuted) return lp.track.mediaStreamTrack;
+      for (const p of room.remoteParticipants.values()) {
+        const pub = p.getTrackPublication(Track.Source.ScreenShare);
+        if (pub?.track && !pub.isMuted) return pub.track.mediaStreamTrack;
+      }
+      return null;
+    };
+
+    const syncAudio = () => {
+      const live = new Map<string, MediaStreamTrack>();
+      const add = (t?: MediaStreamTrack) => { if (t && t.kind === "audio" && t.readyState === "live") live.set(t.id, t); };
+      room.localParticipant.trackPublications.forEach((pub) => add(pub.track?.mediaStreamTrack));
+      room.remoteParticipants.forEach((p) => p.trackPublications.forEach((pub) => add(pub.track?.mediaStreamTrack)));
+      live.forEach((t, id) => {
+        if (sources.has(id)) return;
+        try {
+          const s = actx.createMediaStreamSource(new MediaStream([t]));
+          s.connect(dest);
+          sources.set(id, s);
+        } catch { /* ignore */ }
+      });
+      sources.forEach((s, id) => { if (!live.has(id)) { s.disconnect(); sources.delete(id); } });
+    };
+
+    const draw = () => {
+      const t = findScreenTrack();
+      if (t !== currentVideoTrack) {
+        currentVideoTrack = t;
+        vid.srcObject = t ? new MediaStream([t]) : null;
+        if (t) void vid.play().catch(() => {});
+      }
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, W, H);
+      if (t && vid.videoWidth > 0) {
+        const r = Math.min(W / vid.videoWidth, H / vid.videoHeight);
+        const w = vid.videoWidth * r, h = vid.videoHeight * r;
+        ctx.drawImage(vid, (W - w) / 2, (H - h) / 2, w, h);
+      } else {
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "bold 32px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(lang === "en" ? "Live lecture — audio" : "المحاضرة المباشرة — صوت", W / 2, H / 2);
+      }
+      // chat overlay: last 4 messages from the last 20s
+      const now = Date.now();
+      const recent = msgsRef.current.filter((m) => now - m.ts < 20000).slice(-4);
+      if (recent.length) {
+        ctx.font = "20px sans-serif";
+        ctx.textAlign = "right";
+        ctx.direction = "rtl";
+        const boxH = recent.length * 32 + 16;
+        ctx.fillStyle = "rgba(0,0,0,0.6)";
+        ctx.fillRect(W - 620, H - boxH - 16, 604, boxH);
+        recent.forEach((m, i) => {
+          ctx.fillStyle = "#fde68a";
+          const line = `${m.from}: ${m.text}`.slice(0, 70);
+          ctx.fillText(line, W - 32, H - boxH + 14 + i * 32);
+        });
+        ctx.direction = "inherit";
+      }
+    };
+
+    syncAudio();
+    draw();
+    const timer = window.setInterval(() => { draw(); }, 1000 / 15);
+    const audioTimer = window.setInterval(syncAudio, 2000);
+
+    const out = new MediaStream([
+      ...canvas.captureStream(15).getVideoTracks(),
+      ...dest.stream.getAudioTracks(),
+    ]);
+    const mime = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"]
       .find((m) => MediaRecorder.isTypeSupported(m));
-    const rec = new MediaRecorder(new MediaStream(tracks), mime ? { mimeType: mime } : undefined);
+    let rec: MediaRecorder;
+    try {
+      rec = new MediaRecorder(out, mime ? { mimeType: mime, videoBitsPerSecond: 2_500_000 } : undefined);
+    } catch {
+      toast.error(c.recUnsupported); return;
+    }
+    recCleanupRef.current = () => {
+      clearInterval(timer); clearInterval(audioTimer);
+      sources.forEach((s) => s.disconnect());
+      out.getTracks().forEach((t) => t.stop());
+      vid.srcObject = null;
+      void actx.close();
+    };
     chunksRef.current = [];
     rec.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
     rec.onstop = () => {
       const seconds = Math.round((Date.now() - recStartRef.current) / 1000);
       const blob = new Blob(chunksRef.current, { type: rec.mimeType || "video/webm" });
       chunksRef.current = [];
+      recCleanupRef.current?.(); recCleanupRef.current = null;
       if (blob.size > 0) void uploadRecording(blob, seconds);
     };
     rec.start(1000);
