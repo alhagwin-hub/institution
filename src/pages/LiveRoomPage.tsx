@@ -308,15 +308,12 @@ const LiveRoomPage = () => {
       const personalRoom = !!data.personal;
       if (data.role === "trainer") {
         if (!personalRoom) await supabase.from("course_sections").update({ is_live: true }).eq("id", sectionId);
-        // Auto-start camera + mic
+        // Auto-start mic only (camera removed — voice + screen share only)
         try {
-          await room.localParticipant.setCameraEnabled(true);
           await room.localParticipant.setMicrophoneEnabled(true);
-          setCamOn(true);
           setMicOn(true);
-          wantCamRef.current = true;
           wantMicRef.current = true;
-        } catch { toast.error(lang === "en" ? "Camera/mic permission denied" : "تم رفض إذن الكاميرا/المايك"); }
+        } catch { toast.error(lang === "en" ? "Microphone permission denied" : "تم رفض إذن المايك"); }
       }
     })();
 
@@ -598,7 +595,8 @@ const LiveRoomPage = () => {
                   />
                   {!camOn && (
                     <div className="w-full h-64 rounded-2xl bg-white/5 flex flex-col items-center justify-center gap-2 text-white/50">
-                      <VideoOff className="w-10 h-10" />
+                      <MonitorUp className="w-10 h-10" />
+                      <p className="text-sm">{lang === "en" ? "Share your screen to show it to everyone" : "شارك شاشتك عشان تظهر للجميع"}</p>
                     </div>
                   )}
                 </div>
@@ -646,10 +644,6 @@ const LiveRoomPage = () => {
                   <button onClick={muteEveryone} title={micsLocked ? c.allowMics : c.muteAll}
                     className="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-bold bg-white/10 hover:bg-white/20 transition-colors">
                     {micsLocked ? <><Mic className="w-4 h-4" /> {c.allowMics}</> : <><VolumeX className="w-4 h-4" /> {c.muteAll}</>}
-                  </button>
-                  <button onClick={toggleCam} title={camOn ? c.stopCamera : c.startCamera}
-                    className={`p-3.5 rounded-full transition-colors ${camOn ? "bg-white/10 hover:bg-white/20" : "bg-red-600 hover:bg-red-500"}`}>
-                    {camOn ? <Video className="w-5 h-5" /> : <VideoOff className="w-5 h-5" />}
                   </button>
                   <div className="relative">
                     <button onClick={toggleShare} title={sharing ? c.stopShare : c.shareScreen}
