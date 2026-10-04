@@ -93,7 +93,7 @@ const AboutPage = () => {
               </motion.div>
             ))}
           </motion.div>
-        </div>
+        </div></div>
 
         <motion.section initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
           className="gradient-hero py-16 relative overflow-hidden">
