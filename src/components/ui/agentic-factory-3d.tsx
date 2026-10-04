@@ -87,17 +87,6 @@ export default function AgenticFactory3D({
       <div className="vignette" />
       <header className="topbar debug-ui">
         <div className="identity">
-          <div className="mark">
-            <svg width="17" height="17" viewBox="0 0 20 20" fill="none">
-              <path
-                d="M3 5l7 11 7-11M7 5l3 5 3-5"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </div>
           <div>
             <strong>معهد بناء المستقبل المشرق</strong>
             <small>نحو مستقبل تقني</small>
