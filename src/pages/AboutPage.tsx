@@ -9,7 +9,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import ShaderHero from "@/components/ui/animated-shader-hero";
-import { VerticalImageStack, type StackImage } from "@/components/ui/vertical-image-stack";
+import AgenticFactory3D from "@/components/ui/agentic-factory-3d";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const AboutPage = () => {
@@ -96,7 +96,7 @@ const AboutPage = () => {
               viewport={{ once: true }}
               className="order-1 lg:order-2"
             >
-              <VerticalImageStack images={stackImages && stackImages.length > 0 ? stackImages : undefined} />
+              <div className="rounded-2xl overflow-hidden"><AgenticFactory3D height={480} embed /></div>
             </motion.div>
           </div>
 
