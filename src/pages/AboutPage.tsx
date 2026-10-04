@@ -6,7 +6,6 @@ import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
-import ShaderHero from "@/components/ui/animated-shader-hero";
 import AgenticFactory3D from "@/components/ui/agentic-factory-3d";
 import { useLanguage } from "@/contexts/LanguageContext";
 
