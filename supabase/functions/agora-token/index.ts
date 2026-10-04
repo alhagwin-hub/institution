@@ -7,8 +7,8 @@ const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
 const makeToken = (channel: string, account: string) => {
-  const appId = Deno.env.get("AGORA_APP_ID")!;
-  const cert = Deno.env.get("AGORA_APP_CERTIFICATE")!;
+  const appId = (Deno.env.get("AGORA_APP_ID") ?? "").trim();
+  const cert = (Deno.env.get("AGORA_APP_CERTIFICATE") ?? "").trim();
   const ttl = 4 * 3600;
   return {
     appId,
