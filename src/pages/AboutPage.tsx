@@ -22,13 +22,6 @@ const AboutPage = () => {
     { icon: Award, title: t("about.feature6.title"), desc: t("about.feature6.desc") },
   ];
 
-  return (data || []).map((it) => ({
-        id: it.id,
-        src: it.image_url,
-        alt: it.alt || "",
-      })) as StackImage[];
-    },
-  });
 
   return (
     <PageTransition>
