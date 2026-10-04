@@ -35,7 +35,7 @@ const AboutPage = () => {
 
         <section className="relative w-full">
           <AgenticFactory3D height="calc(100vh - 100px)" />
-          <div className="pointer-events-none absolute inset-x-0 top-24 md:top-28 z-10 flex justify-center">
+          <div className="pointer-events-none absolute inset-x-0 top-40 z-10 flex justify-center">
             <motion.h1
               initial={{ opacity: 0, y: 30, letterSpacing: "0.3em" }}
               animate={{ opacity: 1, y: 0, letterSpacing: "0em" }}
@@ -45,7 +45,7 @@ const AboutPage = () => {
               {t("about.hero.title")}
             </motion.h1>
           </div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 z-10 bg-gradient-to-b from-transparent to-background" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-10 bg-gradient-to-b from-transparent to-background" />
         </section>
 
         <div className="container py-16 flex-1">
