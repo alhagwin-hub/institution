@@ -29,7 +29,7 @@ const AboutPage = () => {
         description={"تعرف على معهد بناء المستقبل المشرق العالي للتدريب: الرؤية والرسالة والاعتمادات وفريق المدربين وبيئة التدريب."}
         path="/about"
       />
-      <div className="min-h-screen flex flex-col">
+      <div className="about-dark min-h-screen flex flex-col">
         <TopBar />
         <Navbar />
 
