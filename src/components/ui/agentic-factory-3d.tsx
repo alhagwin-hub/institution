@@ -292,7 +292,7 @@ function initMachineScene(
     const TAU = Math.PI * 2
     const embedded = options.embedded
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const palette = { amber: 0xff7a1a, white: 0xf4f1ea, dark: 0x171b21, steel: 0x59616b }
+    const palette = { amber: 0x0891b2, white: 0xf4f1ea, dark: 0x171b21, steel: 0x59616b }
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(33, frameWidth() / frameHeight(), 0.1, 150)
     let renderer: THREE.WebGLRenderer
@@ -360,7 +360,7 @@ function initMachineScene(
     const rim = new THREE.DirectionalLight(0xc4d4ed, 3.1)
     rim.position.set(3, 7, -8)
     scene.add(rim)
-    const warm = new THREE.PointLight(0xffbd42, 28, 20, 2)
+    const warm = new THREE.PointLight(0x67e8f9, 28, 20, 2)
     warm.position.set(-4, 5, 3)
     scene.add(warm)
     const front = new THREE.DirectionalLight(0xffffff, 1)
@@ -382,9 +382,9 @@ function initMachineScene(
       rubber: mat(0x0b1015, 0.1, 0.6),
       amber: mat(palette.amber, 0.52, 0.28),
       ivory: mat(0xe0ded4, 0.48, 0.26),
-      copper: mat(0xc57e45, 0.85, 0.3),
+      copper: mat(0x22d3ee, 0.85, 0.3),
       black: mat(0x050909, 0, 0.6),
-      light: mat(0xff7a1a, 0.2, 0.25, { emissive: 0xff7a1a, emissiveIntensity: 1.5 }),
+      light: mat(0x0891b2, 0.2, 0.25, { emissive: 0x0891b2, emissiveIntensity: 1.5 }),
       whiteLight: mat(0xfff3d7, 0.1, 0.3, { emissive: 0xfff0d0, emissiveIntensity: 1.8 }),
       green: mat(0xc6d9a1, 0.1, 0.3, { emissive: 0x91b364, emissiveIntensity: 0.7 }),
       glass: mat(0x81949e, 0.45, 0.16, { transparent: true, opacity: 0.19, depthWrite: false }),
@@ -568,7 +568,7 @@ function initMachineScene(
       print(c, 'STARTER', 45, 79, 40, '#d9d8cd', 650)
       print(c, '·  site  ·  database  ·  admin in 35 minutes', 285, 79, 34, '#b8bdc1', 450)
       print(c, 'AGENTIC ENGINEERING    /    YOUR FIRST PRODUCT', 47, 133, 19, '#737e88', 500)
-      print(c, 'No. 001', 1360, 130, 23, '#c57e45')
+      print(c, 'No. 001', 1360, 130, 23, '#22d3ee')
     })
     const plate = screen(machine, 7.35, 0.84, -0.4, 0.25, 3.51, engraving)
     plate.rotation.x = -Math.PI / 2
@@ -737,7 +737,7 @@ function initMachineScene(
       const plaque = canvasTexture(512, 116, (c, w, h) => {
         c.fillStyle = '#151a20'
         c.fillRect(0, 0, w, h)
-        print(c, String(i + 1).padStart(2, '0'), 24, 76, 42, '#ff7a1a', 550)
+        print(c, String(i + 1).padStart(2, '0'), 24, 76, 42, '#0891b2', 550)
         print(c, d.name.toUpperCase(), 111, 73, 35, '#d7d9d7', 550)
       })
       screen(group, 1.54, 0.345, 0, 0.27, 0.891, plaque)
@@ -833,9 +833,9 @@ function initMachineScene(
       const c = videoTexture.ctx,
         w = 384,
         h = 640
-      c.fillStyle = '#ff7a1a'
+      c.fillStyle = '#0891b2'
       c.fillRect(0, 0, w, h)
-      c.fillStyle = '#c57e45'
+      c.fillStyle = '#22d3ee'
       c.beginPath()
       c.arc(330, 205, 210, 0, TAU)
       c.fill()
@@ -887,14 +887,14 @@ function initMachineScene(
       c.fillStyle = '#111b20'
       c.fillRect(0, 0, 640, 340)
       print(c, 'VIDEO QUEUE', 25, 45, 21, '#acb9b8', 550)
-      print(c, '03 / 08', 497, 45, 20, '#ff7a1a', 500)
+      print(c, '03 / 08', 497, 45, 20, '#0891b2', 500)
       for (let i = 0; i < 3; i++) {
         const y = 74 + i * 76
         c.fillStyle = '#202c30'
         c.beginPath()
         c.roundRect(21, y, 598, 61, 6)
         c.fill()
-        c.fillStyle = i === 0 ? '#c57e45' : '#626f69'
+        c.fillStyle = i === 0 ? '#22d3ee' : '#626f69'
         c.fillRect(34, y + 10, 27, 41)
         print(
           c,
@@ -904,10 +904,10 @@ function initMachineScene(
           19,
           '#d4d8cc'
         )
-        print(c, i === 0 ? 'RENDERING' : 'QUEUED', 77, y + 49, 11, i === 0 ? '#c57e45' : '#81948f')
+        print(c, i === 0 ? 'RENDERING' : 'QUEUED', 77, y + 49, 11, i === 0 ? '#22d3ee' : '#81948f')
         c.fillStyle = '#334348'
         c.fillRect(377, y + 26, 214, 7)
-        c.fillStyle = i === 0 ? '#ff7a1a' : '#607475'
+        c.fillStyle = i === 0 ? '#0891b2' : '#607475'
         c.fillRect(377, y + 26, i === 0 ? ((t * 0.15) % 1) * 214 : 41 + i * 27, 7)
       }
     }
@@ -947,7 +947,7 @@ function initMachineScene(
       }
       print(c, 'YOUR PRODUCT', 33, 100, 22, '#22282b', 650)
       print(c, 'Home    Catalog    Account', 535, 98, 14, '#6a7271')
-      c.fillStyle = '#ff7a1a'
+      c.fillStyle = '#0891b2'
       c.beginPath()
       c.roundRect(32, 131, 287, 401, 10)
       c.fill()
@@ -986,7 +986,7 @@ function initMachineScene(
     const postTex = canvasTexture(220, 290, (c, w, h) => {
       c.fillStyle = '#f4f1ea'
       c.fillRect(0, 0, w, h)
-      c.fillStyle = '#ff7a1a'
+      c.fillStyle = '#0891b2'
       c.fillRect(15, 16, 190, 168)
       c.fillStyle = '#272e30'
       c.beginPath()
@@ -1016,14 +1016,14 @@ function initMachineScene(
         c.beginPath()
         c.roundRect(22, y, 436, 83, 8)
         c.fill()
-        c.fillStyle = ['#ff7a1a', '#bdbf9c', '#7d938e'][i]
+        c.fillStyle = ['#0891b2', '#bdbf9c', '#7d938e'][i]
         c.beginPath()
         c.arc(58, y + 40, 19, 0, TAU)
         c.fill()
         print(c, n[0], 49, y + 47, 20, '#1b2828', 600)
         print(c, n, 93, y + 33, 23, '#e6e8dc', 550)
         print(c, ['New order', 'In production', 'Video ready'][i], 93, y + 58, 15, '#94a59b')
-        print(c, '↗', 410, y + 49, 25, '#c57e45')
+        print(c, '↗', 410, y + 49, 25, '#22d3ee')
       })
     })
     screen(cabinet, 1.31, 1.255, 0, 1.37, 0.44, orderTex)
@@ -1046,13 +1046,13 @@ function initMachineScene(
     cabinet.add(incoming)
     box(incoming, 0.86, 0.42, 0.043, 0, 0, 0, M.light, 0.035)
     const nameTex = canvasTexture(432, 204, (c, w, h) => {
-      c.fillStyle = '#ff7a1a'
+      c.fillStyle = '#0891b2'
       c.fillRect(0, 0, w, h)
       c.fillStyle = '#2a2e26'
       c.beginPath()
       c.arc(58, 98, 32, 0, TAU)
       c.fill()
-      print(c, 'A', 42, 112, 34, '#ff7a1a', 550)
+      print(c, 'A', 42, 112, 34, '#0891b2', 550)
       print(c, 'Anna', 108, 91, 38, '#222822', 600)
       print(c, 'New order  +', 108, 138, 23, '#5b4c22', 500)
     })
@@ -1228,13 +1228,13 @@ function initMachineScene(
       print(c, 'SCRIPT', 24, 47, 22, '#3b403a', 650)
       print(c, '01 / Opening', 24, 85, 15, '#8b8d80')
       for (let i = 0; i < 9; i++) {
-        c.fillStyle = i === 4 ? '#c57e45' : '#aeb2a5'
+        c.fillStyle = i === 4 ? '#22d3ee' : '#aeb2a5'
         c.fillRect(24, 111 + i * 21, 190 - (i % 3) * 24, 6)
       }
       print(c, 'DONE  ✓', 24, 327, 17, '#786124', 600)
     })
     const orderCardTex = canvasTexture(256, 352, (c, w, h) => {
-      c.fillStyle = '#c57e45'
+      c.fillStyle = '#22d3ee'
       c.fillRect(0, 0, w, h)
       print(c, 'NEW', 21, 48, 24, '#30362d', 650)
       print(c, 'ORDER', 21, 79, 24, '#30362d', 650)
@@ -1266,7 +1266,7 @@ function initMachineScene(
       const halo = new THREE.Mesh(
         new THREE.RingGeometry(0.4, 0.414, 40),
         new THREE.MeshBasicMaterial({
-          color: 0xff7a1a,
+          color: 0x0891b2,
           transparent: true,
           opacity: 0.8,
           side: THREE.DoubleSide,
@@ -1920,7 +1920,7 @@ const STYLES = String.raw`
   color-scheme: dark;
   --bg: #000000;
   --white: #f4f1ea;
-  --amber: #ff7a1a;
+  --amber: #0891b2;
   --muted: #81848b;
   --line: rgba(244, 241, 234, 0.11);
 }
@@ -2035,7 +2035,7 @@ const STYLES = String.raw`
   height: 5px;
   border-radius: 50%;
   background: var(--amber);
-  box-shadow: 0 0 10px #ff7a1a60;
+  box-shadow: 0 0 10px #0891b260;
 }
 .agentic-factory-3d .status.paused i {
   background: #777;
@@ -2133,7 +2133,7 @@ const STYLES = String.raw`
 .agentic-factory-3d .mode-bar button[aria-pressed='true'] {
   background: var(--amber);
   color: #211c0d;
-  box-shadow: 0 2px 12px #ff7a1a12;
+  box-shadow: 0 2px 12px #0891b212;
 }
 .agentic-factory-3d svg {
   flex-shrink: 0;
@@ -2254,13 +2254,13 @@ const STYLES = String.raw`
 .agentic-factory-3d .station-label .stem {
   height: 26px;
   width: 1px;
-  background: linear-gradient(#ff7a1a00, #ff7a1a70);
+  background: linear-gradient(#0891b200, #0891b270);
   margin: 0 0 0 10px;
 }
 .agentic-factory-3d .station-label .label-card {
   background: #14171bee;
   backdrop-filter: blur(10px);
-  border: 1px solid #ff7a1a40;
+  border: 1px solid #0891b240;
   border-radius: 6px;
   padding: 10px 13px;
   box-shadow: 0 4px 20px #0003;
@@ -2338,7 +2338,7 @@ const STYLES = String.raw`
 .agentic-factory-3d .journey-icon {
   width: 28px;
   height: 28px;
-  border: 1px solid #ff7a1a40;
+  border: 1px solid #0891b240;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -2383,7 +2383,7 @@ const STYLES = String.raw`
   height: 18px;
   width: 18px;
   border-radius: 50%;
-  border: 1px solid #ff7a1a22;
+  border: 1px solid #0891b222;
   border-top-color: var(--amber);
   animation: agentic-factory-3d-spin 1s linear infinite;
 }
@@ -2401,7 +2401,7 @@ const STYLES = String.raw`
   left: 27.5%;
   right: 27.5%;
   top: 40%;
-  border: 1px solid #ff7a1a30;
+  border: 1px solid #0891b230;
   background: #191b1f;
   padding: 24px;
   border-radius: 12px;
