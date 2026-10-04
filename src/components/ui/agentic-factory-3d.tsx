@@ -1918,7 +1918,7 @@ const STYLES = String.raw`
 }
 .agentic-factory-3d {
   color-scheme: dark;
-  --bg: #000000;
+  --bg: #111827;
   --white: #f4f1ea;
   --amber: #0891b2;
   --muted: #81848b;
