@@ -79,7 +79,7 @@ const AboutPage = () => {
               viewport={{ once: true }}
               className="order-1 lg:order-2"
             >
-              <div className="rounded-2xl overflow-hidden"><AgenticFactory3D height={480} embed /></div>
+              <div className="rounded-2xl overflow-hidden"><AgenticFactory3D height={640} /></div>
             </motion.div>
           </div>
 
