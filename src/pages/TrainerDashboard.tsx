@@ -12,7 +12,6 @@ import TrainerPoints from "@/components/trainer/TrainerPoints";
 import TrainerGrades from "@/components/trainer/TrainerGrades";
 import TrainerContent from "@/components/trainer/TrainerContent";
 import TrainerRecordings from "@/components/trainer/TrainerRecordings";
-import TrainerLiveAttendance from "@/components/trainer/TrainerLiveAttendance";
 import { NotebookPen, Award, BookMarked } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -78,7 +77,7 @@ const TrainerDashboard = () => {
   const [ready, setReady] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"sections" | "live" | "quizzes" | "assignments" | "grades" | "content" | "notifications">("sections");
+  const [activeTab, setActiveTab] = useState<"sections" | "quizzes" | "assignments" | "grades" | "content" | "notifications">("sections");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Session | null>(null);
   const [form, setForm] = useState({ ...emptySession });
@@ -330,18 +329,6 @@ const TrainerDashboard = () => {
     },
   });
 
-  const endBroadcastMut = useMutation({
-    mutationFn: async (sectionId: string) => {
-      const { error } = await supabase.from("course_sections").update({ is_live: false }).eq("id", sectionId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
-      toast.success("تم إيقاف البث المباشر");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/", { replace: true });
@@ -374,12 +361,6 @@ const TrainerDashboard = () => {
             >
               <ClipboardList className="w-4 h-4" /> <span className="hidden sm:inline">وضع اختبار</span>
             </button>
-            <Link
-              to="/live/personal"
-              className="inline-flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white transition-colors shadow-sm"
-            >
-              <Radio className="w-4 h-4" /> <span className="hidden sm:inline">ابدأ البث المباشر</span>
-            </Link>
             <Link to="/" className="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 transition-colors">
               <Home className="w-4 h-4" /> <span className="hidden sm:inline">الموقع</span>
             </Link>
@@ -408,7 +389,6 @@ const TrainerDashboard = () => {
                 { id: "grades", label: "الدرجات", icon: Award },
                 { id: "content", label: "الخطة والمحتوى", icon: BookMarked },
                 { id: "notifications", label: "الإشعارات", icon: Bell },
-                { id: "live", label: "البث المباشر", icon: Radio },
               ].map((t) => {
                 const Icon = t.icon;
                 const active = activeTab === (t.id as typeof activeTab);
@@ -447,7 +427,6 @@ const TrainerDashboard = () => {
             {activeTab === "content" && userId && (
               <div className="space-y-4">
                 <TrainerContent userId={userId} sections={sections ?? []} />
-                <TrainerLiveAttendance userId={userId} />
                 <TrainerRecordings userId={userId} />
               </div>
             )}
@@ -456,82 +435,6 @@ const TrainerDashboard = () => {
               <NotificationCenter role="trainer" userId={userId} sections={(sections ?? []).map((section) => ({ id: section.id, name: section.name }))} />
             )}
 
-            {activeTab === "live" && (
-              <section className="space-y-4">
-                <h2 className="font-bold text-sm inline-flex items-center gap-2">
-                  <Radio className="w-4 h-4 text-primary" /> إدارة البث المباشر
-                </h2>
-                <div className="p-6 bg-card rounded-3xl border border-border flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
-                  <div>
-                    <p className="font-bold text-sm">بث فوري</p>
-                    <p className="text-xs text-muted-foreground mt-1">ابدأ بثًا مباشرًا فورًا حتى بدون شعبة، وشارك الرابط مع من تريد حضوره.</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Link
-                      to="/live/personal"
-                      className="inline-flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
-                    >
-                      <Radio className="w-3.5 h-3.5" /> ابدأ البث الآن
-                    </Link>
-                    <button
-                      onClick={() => {
-                        if (!userId) return;
-                        navigator.clipboard.writeText(`${window.location.origin}/live/trainer-${userId}`);
-                        toast.success("تم نسخ رابط البث");
-                      }}
-                      className="inline-flex items-center justify-center gap-1.5 border border-border text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-muted transition-colors"
-                    >
-                      نسخ رابط الحضور
-                    </button>
-                  </div>
-                </div>
-                {(!sections || sections.length === 0) && (
-                  <div className="p-10 text-center bg-card rounded-3xl border border-border">
-                    <Radio className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-                    <p className="text-sm text-muted-foreground">لا توجد شعبة مسندة لك حتى الآن. تقدر تستخدم «البث الفوري» بالأعلى، أو اطلب من الإدارة إنشاء شعبة وإسنادها لك.</p>
-                  </div>
-                )}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {(sections ?? []).map((s) => (
-                    <motion.div
-                      key={s.id}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="bg-card rounded-2xl border border-border p-5"
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-[11px] text-muted-foreground truncate">{s.courses?.title}</p>
-                          <h3 className="font-bold text-card-foreground truncate">{s.name}</h3>
-                        </div>
-                        <span className={`shrink-0 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full ${s.is_live ? "bg-red-100 text-red-700" : "bg-muted text-muted-foreground"}`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${s.is_live ? "bg-red-600 animate-pulse" : "bg-muted-foreground"}`} />
-                          {s.is_live ? "مباشر الآن" : "غير مباشر"}
-                        </span>
-                      </div>
-                      <div className="mt-4 flex gap-2">
-                        {!s.is_live ? (
-                          <Link
-                            to={`/live/${s.id}`}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 gradient-primary text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
-                          >
-                            <Radio className="w-3.5 h-3.5" /> ابدأ البث المباشر
-                          </Link>
-                        ) : (
-                          <button
-                            onClick={() => endBroadcastMut.mutate(s.id)}
-                            disabled={endBroadcastMut.isPending}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
-                          >
-                            <Radio className="w-3.5 h-3.5" /> إيقاف البث
-                          </button>
-                        )}
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </section>
-            )}
 
             {activeTab === "sections" && (
               <>
@@ -608,13 +511,6 @@ const TrainerDashboard = () => {
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
-                        <Link
-                          to={`/live/${s.id}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-red-600 text-white hover:bg-red-500 transition-colors"
-                        >
-                          <Radio className="w-3.5 h-3.5" /> ابدأ البث المباشر
-                        </Link>
                         <div className="flex flex-wrap gap-3 mt-2 text-[11px] text-muted-foreground">
                           {s.start_date && (
                             <span className="inline-flex items-center gap-1">

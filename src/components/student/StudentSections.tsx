@@ -170,15 +170,6 @@ const StudentSections = ({ userId }: { userId: string }) => {
                     <GraduationCap className="w-3.5 h-3.5" /> {c.trainer}: {trainerName(current.trainer_id)}
                   </p>
                 )}
-                {current.is_live && (
-                  <Link
-                    to={`/live/${current.id}`}
-                    className="mt-3 inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors"
-                  >
-                    <Radio className="w-4 h-4 animate-pulse" /> {c.joinLive}
-                    <span className="bg-white/20 text-[10px] px-2 py-0.5 rounded-full">{c.liveNow}</span>
-                  </Link>
-                )}
                 <div className="flex flex-wrap gap-4 mt-2 text-[11px] text-white/80">
                   {current.start_date && (
                     <span className="inline-flex items-center gap-1">
