@@ -743,6 +743,27 @@ export type Database = {
           },
         ]
       }
+      live_rooms: {
+        Row: {
+          host_id: string
+          is_live: boolean
+          room_name: string
+          updated_at: string
+        }
+        Insert: {
+          host_id: string
+          is_live?: boolean
+          room_name: string
+          updated_at?: string
+        }
+        Update: {
+          host_id?: string
+          is_live?: boolean
+          room_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       login_events: {
         Row: {
           created_at: string
