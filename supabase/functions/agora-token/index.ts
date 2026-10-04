@@ -6,13 +6,14 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const json = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
-const makeToken = (channel: string, account: string) => {
+const makeToken = (channel: string, account: string, publisher = true) => {
   const appId = (Deno.env.get("AGORA_APP_ID") ?? "").trim();
   const cert = (Deno.env.get("AGORA_APP_CERTIFICATE") ?? "").trim();
-  const ttl = 4 * 3600;
+  const ttl = publisher ? 4 * 3600 : 3 * 3600;
+  const role = publisher ? RtcRole.PUBLISHER : RtcRole.SUBSCRIBER;
   return {
     appId,
-    token: RtcTokenBuilder.buildTokenWithUserAccount(appId, cert, channel, account, RtcRole.PUBLISHER, ttl, ttl),
+    token: RtcTokenBuilder.buildTokenWithUserAccount(appId, cert, channel, account, role, ttl, ttl),
   };
 };
 

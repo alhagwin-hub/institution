@@ -15,10 +15,11 @@ Deno.serve(async (req) => {
     if (!auth.user) return new Response(JSON.stringify({ error: "login_required" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     const body = await req.json();
     const lang = body?.lang === "en" ? "en" : "ar";
+    // Only caller-authored "user" turns are forwarded; client-supplied assistant turns are untrusted.
     const messages = (Array.isArray(body?.messages) ? body.messages : [])
-      .filter((m: any) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
-      .slice(-20)
-      .map((m: any) => ({ role: m.role, content: m.content.slice(0, 2000) }));
+      .filter((m: any) => m && m.role === "user" && typeof m.content === "string")
+      .slice(-10)
+      .map((m: any) => ({ role: "user", content: m.content.slice(0, 2000) }));
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
