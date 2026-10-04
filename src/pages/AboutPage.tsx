@@ -2,14 +2,12 @@ import Seo from "@/components/Seo";
 import { ShieldCheck, Users, Lightbulb, BookOpen, HeadphonesIcon, Award } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
 import ShaderHero from "@/components/ui/animated-shader-hero";
-import { VerticalImageStack, type StackImage } from "@/components/ui/vertical-image-stack";
+import AgenticFactory3D from "@/components/ui/agentic-factory-3d";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const AboutPage = () => {
@@ -24,21 +22,6 @@ const AboutPage = () => {
     { icon: Award, title: t("about.feature6.title"), desc: t("about.feature6.desc") },
   ];
 
-  const { data: stackImages } = useQuery({
-    queryKey: ["about_stack_images"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("about_stack_images")
-        .select("*")
-        .order("sort_order", { ascending: true });
-      if (error) throw error;
-      return (data || []).map((it) => ({
-        id: it.id,
-        src: it.image_url,
-        alt: it.alt || "",
-      })) as StackImage[];
-    },
-  });
 
   return (
     <PageTransition>
@@ -96,7 +79,7 @@ const AboutPage = () => {
               viewport={{ once: true }}
               className="order-1 lg:order-2"
             >
-              <VerticalImageStack images={stackImages && stackImages.length > 0 ? stackImages : undefined} />
+              <div className="rounded-2xl overflow-hidden"><AgenticFactory3D height={480} embed /></div>
             </motion.div>
           </div>
 
