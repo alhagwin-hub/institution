@@ -77,7 +77,7 @@ const TrainerDashboard = () => {
   const [ready, setReady] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"sections" | "live" | "quizzes" | "assignments" | "grades" | "content" | "notifications">("sections");
+  const [activeTab, setActiveTab] = useState<"sections" | "quizzes" | "assignments" | "grades" | "content" | "notifications">("sections");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Session | null>(null);
   const [form, setForm] = useState({ ...emptySession });
@@ -329,18 +329,6 @@ const TrainerDashboard = () => {
     },
   });
 
-  const endBroadcastMut = useMutation({
-    mutationFn: async (sectionId: string) => {
-      const { error } = await supabase.from("course_sections").update({ is_live: false }).eq("id", sectionId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
-      toast.success("تم إيقاف البث المباشر");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/", { replace: true });
@@ -401,7 +389,6 @@ const TrainerDashboard = () => {
                 { id: "grades", label: "الدرجات", icon: Award },
                 { id: "content", label: "الخطة والمحتوى", icon: BookMarked },
                 { id: "notifications", label: "الإشعارات", icon: Bell },
-                { id: "live", label: "البث المباشر", icon: Radio },
               ].map((t) => {
                 const Icon = t.icon;
                 const active = activeTab === (t.id as typeof activeTab);
