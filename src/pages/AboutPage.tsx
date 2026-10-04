@@ -34,23 +34,17 @@ const AboutPage = () => {
         <TopBar />
         <Navbar />
 
-        <ShaderHero minHeightClass="min-h-[280px] md:min-h-[320px]" contentPaddingClass="py-12 md:py-16">
-          <div className="text-center">
-            <motion.h1 initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-              className="text-3xl md:text-5xl font-black text-white mb-3">{t("about.hero.title")}</motion.h1>
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}
-              className="text-white/70 text-sm">{t("about.hero.subtitle")}</motion.p>
-          </div>
-        </ShaderHero>
+        <section className="w-full">
+          <AgenticFactory3D height={640} />
+        </section>
 
         <div className="container py-16 flex-1">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center mb-16">
-            {/* Left: text + stats */}
+          <div className="max-w-3xl mx-auto mb-16">
             <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="order-2 lg:order-1 text-center lg:text-right"
+              className="text-center"
             >
               <h2 className="text-2xl md:text-3xl font-black text-foreground mb-5">{t("about.institute.title")}</h2>
               <p className="text-muted-foreground leading-relaxed mb-4 text-sm">
@@ -59,7 +53,7 @@ const AboutPage = () => {
               <p className="text-muted-foreground leading-relaxed text-sm mb-8">
                 {t("about.institute.desc2")}
               </p>
-              <div className="flex items-center justify-center lg:justify-start gap-12">
+              <div className="flex items-center justify-center gap-12">
                 {[
                   { value: "+1000", label: t("about.stat.trainee") },
                   { value: "+30", label: t("about.stat.course") },
@@ -70,16 +64,6 @@ const AboutPage = () => {
                   </div>
                 ))}
               </div>
-            </motion.div>
-
-            {/* Right: vertical image stack */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="order-1 lg:order-2"
-            >
-              <div className="rounded-2xl overflow-hidden"><AgenticFactory3D height={640} /></div>
             </motion.div>
           </div>
 
