@@ -41,7 +41,7 @@ const AboutPage = () => {
         <div className="about-dark flex justify-center pt-6">
           <motion.h1
             initial={{ opacity: 0, y: 30, letterSpacing: "0.3em" }}
-            whileInView={{ opacity: 1, y: 0, letterSpacing: "0em" }}
+            animate={{ opacity: 1, y: 0, letterSpacing: "0em" }}
             viewport={{ once: true }}
             transition={{ duration: 1.2, ease: "easeOut" }}
             className="text-4xl md:text-6xl font-black text-foreground"
