@@ -120,7 +120,7 @@ export default function AgenticFactory3D({
           </svg>
         </div>
         <div>
-          <strong id="journey-title">New order</strong>
+          <strong id="journey-title">تسجيل جديد</strong>
           <small id="journey-detail">المتدرب · تسجيل جديد</small>
         </div>
         <div className="track">
@@ -1010,7 +1010,7 @@ function initMachineScene(
       c.fillRect(0, 0, w, h)
       print(c, 'YOUR ORDERS', 30, 51, 27, '#e8e8d8', 550)
       print(c, 'Today · 3 new', 30, 81, 16, '#869991')
-      ;['Anna', 'Michael', 'Maria'].forEach((n, i) => {
+      ;['سارة', 'محمد', 'ريم'].forEach((n, i) => {
         const y = 110 + i * 100
         c.fillStyle = '#283839'
         c.beginPath()
@@ -1022,7 +1022,7 @@ function initMachineScene(
         c.fill()
         print(c, n[0], 49, y + 47, 20, '#1b2828', 600)
         print(c, n, 93, y + 33, 23, '#e6e8dc', 550)
-        print(c, ['New order', 'In production', 'Video ready'][i], 93, y + 58, 15, '#94a59b')
+        print(c, ['تسجيل جديد', 'قيد التدريب', 'متخرّج'][i], 93, y + 58, 15, '#94a59b')
         print(c, '↗', 410, y + 49, 25, '#22d3ee')
       })
     })
@@ -1053,8 +1053,8 @@ function initMachineScene(
       c.arc(58, 98, 32, 0, TAU)
       c.fill()
       print(c, 'A', 42, 112, 34, '#0891b2', 550)
-      print(c, 'Anna', 108, 91, 38, '#222822', 600)
-      print(c, 'New order  +', 108, 138, 23, '#5b4c22', 500)
+      print(c, 'سارة', 108, 91, 38, '#222822', 600)
+      print(c, 'تسجيل جديد +', 108, 138, 23, '#5b4c22', 500)
     })
     screen(incoming, 0.82, 0.39, 0, 0, 0.026, nameTex)
 
@@ -1241,7 +1241,7 @@ function initMachineScene(
       c.strokeStyle = '#716431'
       c.lineWidth = 2
       c.strokeRect(23, 112, 210, 139)
-      print(c, 'Anna', 42, 190, 37, '#30362d', 550)
+      print(c, 'سارة', 42, 190, 37, '#30362d', 550)
       print(c, 'VIDEO / 01', 23, 320, 17, '#635728')
     })
     const packetTextures = [orderCardTex, scriptTex, videoTexture, postTex, receiptTex]
