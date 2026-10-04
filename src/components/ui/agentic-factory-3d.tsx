@@ -82,7 +82,7 @@ export default function AgenticFactory3D({
       <div
         id="scene"
         role="img"
-        aria-label="Interactive 3D machine with five stations: Engine, Admin, Storefront, Cabinet and Checkout. Drag to rotate, scroll or pinch to zoom. Hover or tap a station to take a closer look."
+        aria-label="Interactive 3D machine with five learning stations. Drag to rotate, scroll or pinch to zoom. Hover or tap a station to take a closer look."
       />
       <div className="vignette" />
       <header className="topbar debug-ui">
@@ -99,20 +99,20 @@ export default function AgenticFactory3D({
             </svg>
           </div>
           <div>
-            <strong>Agentic Factory</strong>
-            <small>Interactive workshop</small>
+            <strong>معهد بناء المستقبل المشرق</strong>
+            <small>نحو مستقبل تقني</small>
           </div>
         </div>
         <div className="status" id="status">
           <i />
-          <span id="status-text">Machine running</span>
-          <span>SERIES 001</span>
+          <span id="status-text">التدريب مستمر</span>
+          <span>منذ التأسيس</span>
         </div>
       </header>
       <div className="scene-heading debug-ui">
-        The machine you will build <span className="index">5 MODULES / 1 SYSTEM</span>
+        رحلتك التقنية معنا <span className="index">5 محطات / منظومة واحدة</span>
       </div>
-      <div className="coordinates debug-ui">PROTOTYPE 01 — FROM IDEA TO PAYMENT</div>
+      <div className="coordinates debug-ui">من التسجيل إلى الشهادة</div>
       <div id="journey" className="debug-ui">
         <div className="journey-icon">
           <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
@@ -120,8 +120,8 @@ export default function AgenticFactory3D({
           </svg>
         </div>
         <div>
-          <strong id="journey-title">New order</strong>
-          <small id="journey-detail">Cabinet · an order from Anna</small>
+          <strong id="journey-title">تسجيل جديد</strong>
+          <small id="journey-detail">المتدرب · تسجيل جديد</small>
         </div>
         <div className="track">
           <i id="journey-progress" />
@@ -199,7 +199,7 @@ export default function AgenticFactory3D({
         </nav>
       </div>
       <footer className="footer">
-        <span className="footer-center debug-ui">DESIGNED BY YOU</span>
+        <span className="footer-center debug-ui">معهد معتمد · رؤية تقنية</span>
         <span className="hint debug-ui">
           <svg width="13" height="16" viewBox="0 0 13 16" fill="none">
             <rect x="2" y="1" width="9" height="14" rx="4.5" stroke="currentColor" />
@@ -565,9 +565,9 @@ function initMachineScene(
       c.strokeStyle = '#4d545c'
       c.lineWidth = 2
       c.strokeRect(2, 2, w - 4, h - 4)
-      print(c, 'STARTER', 45, 79, 40, '#d9d8cd', 650)
-      print(c, '·  site  ·  database  ·  admin in 35 minutes', 285, 79, 34, '#b8bdc1', 450)
-      print(c, 'AGENTIC ENGINEERING    /    YOUR FIRST PRODUCT', 47, 133, 19, '#737e88', 500)
+      print(c, 'BBF', 45, 79, 40, '#d9d8cd', 650)
+      print(c, '·  AI  ·  CYBERSECURITY  ·  DIGITAL LEARNING', 285, 79, 34, '#b8bdc1', 450)
+      print(c, 'BUILDING A BRIGHT FUTURE    /    TECH-DRIVEN TRAINING', 47, 133, 19, '#737e88', 500)
       print(c, 'No. 001', 1360, 130, 23, '#22d3ee')
     })
     const plate = screen(machine, 7.35, 0.84, -0.4, 0.25, 3.51, engraving)
@@ -626,43 +626,43 @@ function initMachineScene(
     const definitions: StationDef[] = [
       {
         id: 'engine',
-        name: 'Engine',
+        name: 'الذكاء الاصطناعي',
         step: 2,
-        output: 'script',
+        output: 'تقنية',
         pos: [-4.15, 0.29, -0.65],
-        desc: 'Script, voice, subtitles, and a finished video.',
+        desc: 'برامج تدريبية متقدمة في الذكاء الاصطناعي وتطبيقاته العملية.',
       },
       {
         id: 'admin',
-        name: 'Admin',
+        name: 'الأمن السيبراني',
         step: 3,
-        output: 'video',
+        output: 'حماية',
         pos: [-1.65, 0.29, -2.03],
-        desc: 'The video queue and control over the whole system.',
+        desc: 'نؤهل كوادر وطنية لحماية الأنظمة والبيانات بمعايير عالمية.',
       },
       {
         id: 'storefront',
-        name: 'Storefront',
+        name: 'التعلم الرقمي',
         step: 4,
-        output: 'post',
+        output: 'منصة',
         pos: [1.5, 0.29, -2.08],
-        desc: 'The finished video becomes part of the product.',
+        desc: 'محاضرات مباشرة وتسجيلات واختبارات إلكترونية في منصة واحدة.',
       },
       {
         id: 'cabinet',
-        name: 'Cabinet',
+        name: 'المتدرب',
         step: 1,
-        output: 'order',
+        output: 'بداية',
         pos: [4.03, 0.29, 0.12],
-        desc: 'Customers, new orders and the work history.',
+        desc: 'رحلة المتدرب تبدأ هنا: تسجيل سهل ومتابعة شخصية من أول يوم.',
       },
       {
         id: 'cashdesk',
-        name: 'Checkout',
+        name: 'الشهادة المعتمدة',
         step: 5,
-        output: 'payment',
+        output: 'اعتماد',
         pos: [0.93, 0.29, 1.85],
-        desc: 'Payment received. Receipt printed. The machine runs.',
+        desc: 'شهادات معتمدة من المؤسسة العامة للتدريب التقني والمهني.',
       },
     ]
     const stations: Station[] = [],
@@ -738,12 +738,12 @@ function initMachineScene(
         c.fillStyle = '#151a20'
         c.fillRect(0, 0, w, h)
         print(c, String(i + 1).padStart(2, '0'), 24, 76, 42, '#0891b2', 550)
-        print(c, d.name.toUpperCase(), 111, 73, 35, '#d7d9d7', 550)
+        print(c, d.name, 111, 73, 35, '#d7d9d7', 550)
       })
       screen(group, 1.54, 0.345, 0, 0.27, 0.891, plaque)
       const label = document.createElement('div')
       label.className = 'station-label'
-      label.innerHTML = `<div class="stem"></div><div class="label-card"><div class="label-title"><span>${String(i + 1).padStart(2, '0')}</span>${d.name}</div><div class="label-meta">Step ${d.step} · ${d.output}</div></div>`
+      label.innerHTML = `<div class="stem"></div><div class="label-card"><div class="label-title"><span>${String(i + 1).padStart(2, '0')}</span>${d.name}</div><div class="label-meta">الخطوة ${d.step} · ${d.output}</div></div>`
       $('labels').appendChild(label)
       cleanups.push(() => label.remove())
 
@@ -1010,7 +1010,7 @@ function initMachineScene(
       c.fillRect(0, 0, w, h)
       print(c, 'YOUR ORDERS', 30, 51, 27, '#e8e8d8', 550)
       print(c, 'Today · 3 new', 30, 81, 16, '#869991')
-      ;['Anna', 'Michael', 'Maria'].forEach((n, i) => {
+      ;['سارة', 'محمد', 'ريم'].forEach((n, i) => {
         const y = 110 + i * 100
         c.fillStyle = '#283839'
         c.beginPath()
@@ -1022,7 +1022,7 @@ function initMachineScene(
         c.fill()
         print(c, n[0], 49, y + 47, 20, '#1b2828', 600)
         print(c, n, 93, y + 33, 23, '#e6e8dc', 550)
-        print(c, ['New order', 'In production', 'Video ready'][i], 93, y + 58, 15, '#94a59b')
+        print(c, ['تسجيل جديد', 'قيد التدريب', 'متخرّج'][i], 93, y + 58, 15, '#94a59b')
         print(c, '↗', 410, y + 49, 25, '#22d3ee')
       })
     })
@@ -1053,8 +1053,8 @@ function initMachineScene(
       c.arc(58, 98, 32, 0, TAU)
       c.fill()
       print(c, 'A', 42, 112, 34, '#0891b2', 550)
-      print(c, 'Anna', 108, 91, 38, '#222822', 600)
-      print(c, 'New order  +', 108, 138, 23, '#5b4c22', 500)
+      print(c, 'سارة', 108, 91, 38, '#222822', 600)
+      print(c, 'تسجيل جديد +', 108, 138, 23, '#5b4c22', 500)
     })
     screen(incoming, 0.82, 0.39, 0, 0, 0.026, nameTex)
 
@@ -1241,7 +1241,7 @@ function initMachineScene(
       c.strokeStyle = '#716431'
       c.lineWidth = 2
       c.strokeRect(23, 112, 210, 139)
-      print(c, 'Anna', 42, 190, 37, '#30362d', 550)
+      print(c, 'سارة', 42, 190, 37, '#30362d', 550)
       print(c, 'VIDEO / 01', 23, 320, 17, '#635728')
     })
     const packetTextures = [orderCardTex, scriptTex, videoTexture, postTex, receiptTex]
@@ -1512,7 +1512,7 @@ function initMachineScene(
         ? '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1" width="2.5" height="10" rx=".5"/><rect x="7.5" y="1" width="2.5" height="10" rx=".5"/></svg>'
         : '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 1l8 5-8 5z"/></svg>'
       $('status').classList.toggle('paused', !playing)
-      $('status-text').textContent = playing ? 'Machine running' : 'Machine paused'
+      $('status-text').textContent = playing ? 'التدريب مستمر' : 'متوقف مؤقتًا'
     }
     function play() {
       playing = true
@@ -1628,11 +1628,11 @@ function initMachineScene(
     const scratch = new THREE.Vector3(),
       anchor = new THREE.Vector3()
     const journeySteps = [
-      ['New order', 'Cabinet · an order from Anna'],
-      ['Writing the script', 'Engine · the idea becomes a story'],
-      ['Assembling the video', 'Admin · voice, video and subtitles'],
-      ['Publishing the product', 'Storefront · the video on your page'],
-      ['Payment received', 'Checkout · receipt printed, coin in'],
+      ['تسجيل جديد', 'المتدرب · تسجيل جديد'],
+      ['تعلّم الذكاء الاصطناعي', 'الذكاء الاصطناعي · مهارات المستقبل'],
+      ['حماية الأنظمة', 'الأمن السيبراني · خبرة عملية'],
+      ['التعلّم عن بُعد', 'التعلم الرقمي · محاضرات وتسجيلات'],
+      ['التخرّج', 'الشهادة المعتمدة · إنجاز يُفخر به'],
     ]
     let prevJourney = -1,
       lastFrame = performance.now(),
