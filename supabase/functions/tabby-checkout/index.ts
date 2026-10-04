@@ -98,8 +98,19 @@ Deno.serve(async (req) => {
       );
     }
 
-    const origin = req.headers.get("origin") || req.headers.get("referer") || "";
-    const returnBase = `${origin}/payment/result?payment=tabby&course=${enrollment.course_id}`;
+    const ALLOWED_ORIGINS = [
+      "https://bbf.edu.sa",
+      "https://www.bbf.edu.sa",
+      "https://bbf-inspired-hub.lovable.app",
+      "https://id-preview--e9abca94-10d8-455c-8522-2e35cfc41645.lovable.app",
+    ];
+    let origin = "https://bbf.edu.sa";
+    try {
+      const raw = req.headers.get("origin") || req.headers.get("referer") || "";
+      const candidate = raw ? new URL(raw).origin : "";
+      if (ALLOWED_ORIGINS.includes(candidate)) origin = candidate;
+    } catch { /* fall back to default */ }
+    const returnBase = `${origin}/payment/result?payment=tabby&course=${encodeURIComponent(String(enrollment.course_id))}`;
 
     // ---- Business (shipping) address -------------------------------------
     const { data: settingsRows } = await supabase

@@ -27,36 +27,37 @@ Deno.serve(async (req) => {
       return json({ error: "payment_id is required" }, 400);
     }
 
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+
+    // Enforce ownership/admin access BEFORE contacting Tabby.
+    const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: auth.user.id, _role: "admin" });
+    const { data: owned } = await supabase
+      .from("enrollment_forms")
+      .select("id, user_id")
+      .eq("tabby_payment_id", paymentId)
+      .maybeSingle();
+    if (!isAdmin && (!owned || owned.user_id !== auth.user.id)) {
+      return json({ error: "forbidden" }, 403);
+    }
+
     const res = await fetch(`${TABBY_PAYMENTS_API}/${encodeURIComponent(paymentId)}`, {
       headers: { Authorization: `Bearer ${SECRET_KEY}` },
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       console.error("Tabby retrieve payment failed", res.status, JSON.stringify(data));
-      return json({ error: "Unable to verify payment", details: data }, 502);
+      return json({ error: "Unable to verify payment" }, 502);
     }
 
     let status: string = String(data?.status ?? "UNKNOWN").toUpperCase();
     const enrollmentId: string | undefined = data?.order?.reference_id;
     const paidAmount: string | null = data?.amount ? String(data.amount) : null;
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
-
-    // Resolve the enrollment tied to this payment and enforce ownership/admin access.
-    {
-      const { data: enrollment } = enrollmentId
-        ? await supabase.from("enrollment_forms").select("id, user_id").eq("id", enrollmentId).maybeSingle()
-        : { data: null };
-
-      if (!enrollment?.user_id || enrollment.user_id !== auth.user.id) {
-        const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: auth.user.id, _role: "admin" });
-        if (!isAdmin) {
-          return json({ error: "forbidden" }, 403);
-        }
-      }
+    if (!isAdmin && enrollmentId !== owned!.id) {
+      return json({ error: "forbidden" }, 403);
     }
 
     // Tabby only settles money after an explicit capture of an AUTHORIZED payment.
