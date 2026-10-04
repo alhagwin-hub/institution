@@ -62,7 +62,7 @@ Deno.serve(async (req) => {
         full_name: `${guestName} (ضيف)`, role: "student",
       }).then(() => {}, () => {});
       const account = `guest-${guestId}`;
-      return json({ ...makeToken(roomName, account), uid: account, name: guestName, role: "student", room: roomName, personal: isTrainerRoom });
+      return json({ ...makeToken(roomName, account, false), uid: account, name: guestName, role: "student", room: roomName, personal: isTrainerRoom });
     }
 
     const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", userId);
