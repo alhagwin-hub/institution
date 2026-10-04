@@ -52,6 +52,7 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         clientsClaim: true,
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         skipWaiting: true,
         cleanupOutdatedCaches: true,
         // Never serve HTML from the precache — always try network first so a new
