@@ -33,7 +33,7 @@ const AboutPage = () => {
         <TopBar />
         <Navbar />
 
-        <section className="relative w-full">
+        <section className="about-dark relative w-full">
           <AgenticFactory3D height="calc(100vh - 100px)" />
           <div className="pointer-events-none absolute inset-x-0 top-40 z-10 flex justify-center">
             <motion.h1
@@ -48,7 +48,7 @@ const AboutPage = () => {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-10 bg-gradient-to-b from-transparent to-background" />
         </section>
 
-        <div className="container py-16 flex-1">
+        <div className="about-dark flex-1"><div className="container py-16">
           <div className="max-w-3xl mx-auto mb-16">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -93,7 +93,7 @@ const AboutPage = () => {
               </motion.div>
             ))}
           </motion.div>
-        </div>
+        </div></div>
 
         <motion.section initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
           className="gradient-hero py-16 relative overflow-hidden">

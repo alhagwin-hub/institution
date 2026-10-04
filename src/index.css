@@ -144,3 +144,16 @@
   .theme-swatch-violet { background: hsl(var(--theme-preset-violet)); }
   .theme-swatch-gold { background: hsl(var(--theme-preset-gold)); }
 }
+
+/* About page: dark navy surface matching the 3D model */
+.about-dark {
+  --background: 221 39% 11%;
+  --foreground: 210 40% 96%;
+  --card: 220 33% 15%;
+  --card-foreground: 210 40% 96%;
+  --muted: 220 30% 18%;
+  --muted-foreground: 215 20% 70%;
+  --border: 220 25% 22%;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
