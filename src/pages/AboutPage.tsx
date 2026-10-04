@@ -2,8 +2,6 @@ import Seo from "@/components/Seo";
 import { ShieldCheck, Users, Lightbulb, BookOpen, HeadphonesIcon, Award } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -24,15 +22,7 @@ const AboutPage = () => {
     { icon: Award, title: t("about.feature6.title"), desc: t("about.feature6.desc") },
   ];
 
-  const { data: stackImages } = useQuery({
-    queryKey: ["about_stack_images"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("about_stack_images")
-        .select("*")
-        .order("sort_order", { ascending: true });
-      if (error) throw error;
-      return (data || []).map((it) => ({
+  return (data || []).map((it) => ({
         id: it.id,
         src: it.image_url,
         alt: it.alt || "",
