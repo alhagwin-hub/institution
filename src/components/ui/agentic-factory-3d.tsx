@@ -199,9 +199,6 @@ export default function AgenticFactory3D({
         </nav>
       </div>
       <footer className="footer">
-        <a className="wordmark" href="https://vibecoding.tech" target="_blank" rel="noopener">
-          made with AI agents · <span>vibecoding.tech</span>
-        </a>
         <span className="footer-center debug-ui">DESIGNED BY YOU</span>
         <span className="hint debug-ui">
           <svg width="13" height="16" viewBox="0 0 13 16" fill="none">
