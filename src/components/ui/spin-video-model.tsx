@@ -10,6 +10,27 @@ export default function SpinVideoModel({ src, webmSrc, className }: { src: strin
   const drag = useRef<{ x: number; t: number } | null>(null);
   const idleUntil = useRef(0);
   const [dragging, setDragging] = useState(false);
+  const [blobUrl, setBlobUrl] = useState<string | null>(null);
+
+  // Load the whole clip into memory so every frame is instantly seekable.
+  useEffect(() => {
+    let url: string | null = null;
+    let cancelled = false;
+    const probe = document.createElement("video");
+    const pick = probe.canPlayType("video/mp4; codecs=avc1.42E01E") ? src : webmSrc ?? src;
+    fetch(pick)
+      .then((r) => (r.ok ? r.blob() : Promise.reject()))
+      .then((b) => {
+        if (cancelled) return;
+        url = URL.createObjectURL(b);
+        setBlobUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [src, webmSrc]);
 
   useEffect(() => {
     const v = videoRef.current;
@@ -64,10 +85,8 @@ export default function SpinVideoModel({ src, webmSrc, className }: { src: strin
         playsInline
         preload="auto"
         className="w-full h-full object-contain pointer-events-none"
-      >
-        <source src={src} type="video/mp4" />
-        {webmSrc && <source src={webmSrc} type="video/webm" />}
-      </video>
+        src={blobUrl ?? undefined}
+      />
     </div>
   );
 }
