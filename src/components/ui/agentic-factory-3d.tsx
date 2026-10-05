@@ -1495,7 +1495,7 @@ function initMachineScene(
     }
     function syncPlayback() {
       const b = $('play')
-      b.setAttribute('aria-label', playing ? 'Pause the animation' : 'Resume the animation')
+      b.setAttribute('aria-label', playing ? 'إيقاف الحركة' : 'تشغيل الحركة')
       b.setAttribute('aria-pressed', String(!playing))
       b.innerHTML = playing
         ? '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2" y="1" width="2.5" height="10" rx=".5"/><rect x="7.5" y="1" width="2.5" height="10" rx=".5"/></svg>'
