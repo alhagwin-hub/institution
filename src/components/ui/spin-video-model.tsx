@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
  * Turntable video that behaves like a 3D model: auto-rotates, and the user
  * can drag (mouse/touch) to spin it either direction.
  */
-export default function SpinVideoModel({ src, className }: { src: string; className?: string }) {
+export default function SpinVideoModel({ src, webmSrc, className }: { src: string; webmSrc?: string; className?: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const drag = useRef<{ x: number; t: number } | null>(null);
   const idleUntil = useRef(0);
@@ -60,12 +60,14 @@ export default function SpinVideoModel({ src, className }: { src: string; classN
     >
       <video
         ref={videoRef}
-        src={src}
         muted
         playsInline
         preload="auto"
         className="w-full h-full object-contain pointer-events-none"
-      />
+      >
+        <source src={src} type="video/mp4" />
+        {webmSrc && <source src={webmSrc} type="video/webm" />}
+      </video>
     </div>
   );
 }

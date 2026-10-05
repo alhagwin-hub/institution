@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import SpinVideoModel from "@/components/ui/spin-video-model";
 import heroModel from "@/assets/hero-model.mp4.asset.json";
+import heroModelWebm from "@/assets/hero-model.webm.asset.json";
 
 interface FinancialHeroProps {
   title: React.ReactNode;
@@ -131,7 +132,7 @@ export const FinancialHero = ({
             className="relative order-1 lg:order-2 mx-auto lg:mx-0 w-full"
           >
             <div className="relative rounded-3xl overflow-hidden shadow-2xl ring-1 ring-border bg-[hsl(220_10%_9%)]">
-              <SpinVideoModel src={heroModel.url} className="aspect-[27/20] w-full" />
+              <SpinVideoModel src={heroModel.url} webmSrc={heroModelWebm.url} className="aspect-[27/20] w-full" />
               <p className="pointer-events-none absolute bottom-3 inset-x-0 text-center text-xs text-muted-foreground/80">
                 اسحب لتدوير المجسم
               </p>
