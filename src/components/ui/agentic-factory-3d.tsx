@@ -298,7 +298,7 @@ function initMachineScene(
       throw e
     }
     renderer.setClearColor(0x000000, 0)
-    renderer.setPixelRatio(Math.min(devicePixelRatio, frameWidth() < 900 ? 1.5 : 1.75))
+    renderer.setPixelRatio(Math.min(Math.max(devicePixelRatio, 2), 3))
     renderer.setSize(frameWidth(), frameHeight())
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
@@ -333,7 +333,7 @@ function initMachineScene(
     const key = new THREE.DirectionalLight(0xfff1d8, 4.2)
     key.position.set(-4, 12, 7)
     key.castShadow = true
-    key.shadow.mapSize.set(2048, 2048)
+    key.shadow.mapSize.set(4096, 4096)
     Object.assign(key.shadow.camera, {
       left: -10,
       right: 10,
@@ -469,7 +469,7 @@ function initMachineScene(
       draw(ctx, w, h)
       const t = new THREE.CanvasTexture(c)
       t.colorSpace = THREE.SRGBColorSpace
-      t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
+      t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy())
       return { texture: t, canvas: c, ctx }
     }
     function print(
@@ -1819,8 +1819,8 @@ function initMachineScene(
         frameCount++
         measureTime += dt
         if (measureTime > 4) {
-          if (frameCount / measureTime < 43 && pixelRatio > 1) {
-            pixelRatio = Math.max(1, pixelRatio - 0.25)
+          if (frameCount / measureTime < 43 && pixelRatio > 1.5) {
+            pixelRatio = Math.max(1.5, pixelRatio - 0.25)
             renderer.setPixelRatio(pixelRatio)
           }
           frameCount = 0
