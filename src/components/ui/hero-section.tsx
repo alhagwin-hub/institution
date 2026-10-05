@@ -136,8 +136,6 @@ export const FinancialHero = ({
                 اسحب لتدوير المجسم
               </p>
             </div>
-            {/* keep props referenced */}
-            <span className="hidden">{imageUrl1}{imageUrl2}</span>
           </motion.div>
         </motion.div>
       </div>
