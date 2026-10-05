@@ -131,7 +131,7 @@ export default function AgenticFactory3D({
                 strokeLinejoin="round"
               />
             </svg>
-            Assembled
+            مجمّع
           </button>
           <button data-mode="cutaway" aria-pressed="false">
             <svg viewBox="0 0 16 16" fill="none">
@@ -141,7 +141,7 @@ export default function AgenticFactory3D({
                 strokeLinejoin="round"
               />
             </svg>
-            Cutaway
+            مقطع داخلي
           </button>
           <button data-mode="stations" aria-pressed="false">
             <svg viewBox="0 0 16 16" fill="none">
@@ -152,34 +152,34 @@ export default function AgenticFactory3D({
                 strokeLinejoin="round"
               />
             </svg>
-            Stations
+            المحطات
           </button>
           <button data-mode="order" aria-pressed="false">
             <svg viewBox="0 0 16 16" fill="none">
               <path d="M5 2.5l8 5.5-8 5.5v-11z" stroke="currentColor" strokeLinejoin="round" />
             </svg>
-            One order
+            رحلة المتدرب
           </button>
         </nav>
         <nav className="camera-row" aria-label="Camera">
-          <span className="caption">VIEW</span>
+          <span className="caption">العرض</span>
           <button data-camera="overview" aria-pressed="true">
-            Overview
+            نظرة عامة
           </button>
           <button data-camera="side" aria-pressed="false">
-            Side
+            جانبي
           </button>
           <button data-camera="top" aria-pressed="false">
-            Top
+            علوي
           </button>
           <button data-camera="station" aria-pressed="false">
-            Station
+            محطة
           </button>
           <button data-camera="flight" aria-pressed="false">
-            Flight
+            جولة
           </button>
           <span className="divider" />
-          <button id="play" aria-label="Pause the animation" aria-pressed="false">
+          <button id="play" aria-label="إيقاف الحركة" aria-pressed="false">
             <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
               <rect x="2" y="1" width="2.5" height="10" rx=".5" />
               <rect x="7.5" y="1" width="2.5" height="10" rx=".5" />
@@ -194,17 +194,17 @@ export default function AgenticFactory3D({
             <rect x="2" y="1" width="9" height="14" rx="4.5" stroke="currentColor" />
             <path d="M6.5 4v3" stroke="currentColor" strokeLinecap="round" />
           </svg>
-          Rotate. Zoom. Explore.
+          دوّر · كبّر · استكشف
         </span>
       </footer>
       <div id="loading">
         <i />
-        <span>Assembling your machine</span>
+        <span>جارٍ التحميل</span>
       </div>
       <div id="error" role="alert">
-        <strong>Could not start the 3D scene</strong>
-        <p>Check that WebGL is turned on in your browser.</p>
-        <button onClick={() => location.reload()}>Try again</button>
+        <strong>تعذّر تشغيل المجسم</strong>
+        <p>تأكد من تفعيل WebGL في المتصفح.</p>
+        <button onClick={() => location.reload()}>إعادة المحاولة</button>
       </div>
     </div>
   )
