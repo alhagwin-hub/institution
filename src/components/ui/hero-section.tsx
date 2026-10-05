@@ -3,9 +3,6 @@ import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import SpinVideoModel from "@/components/ui/spin-video-model";
-import heroModel from "@/assets/hero-model.mp4.asset.json";
-import heroModelWebm from "@/assets/hero-model.webm.asset.json";
 
 interface FinancialHeroProps {
   title: React.ReactNode;
@@ -124,19 +121,46 @@ export const FinancialHero = ({
             </motion.div>
           </div>
 
-          {/* Left (RTL): rotatable institute model */}
+          {/* Left (RTL): Stacked card images */}
           <motion.div
             variants={cardsVariants}
             initial="hidden"
             animate="visible"
-            className="relative order-1 lg:order-2 mx-auto lg:mx-0 w-full"
+            className="relative order-1 lg:order-2 mx-auto lg:mx-0 w-full max-w-md lg:max-w-none h-[380px] sm:h-[440px] lg:h-[520px]"
           >
-            <div className="relative rounded-3xl overflow-hidden shadow-2xl ring-1 ring-border bg-[hsl(220_10%_9%)]">
-              <SpinVideoModel src={heroModel.url} webmSrc={heroModelWebm.url} className="aspect-[27/20] w-full" />
-              <p className="pointer-events-none absolute bottom-3 inset-x-0 text-center text-xs text-muted-foreground/80">
-                اسحب لتدوير المجسم
-              </p>
-            </div>
+            {/* Back card */}
+            <motion.div
+              variants={cardItemVariants}
+              whileHover={{ rotate: -8, y: -6 }}
+              transition={{ type: "spring", stiffness: 200, damping: 18 }}
+              className="absolute top-6 right-4 lg:right-12 w-[68%] h-[78%] rounded-3xl overflow-hidden shadow-2xl ring-1 ring-border rotate-[-6deg] origin-bottom-right"
+            >
+              <img
+                src={imageUrl1}
+                alt="قاعة تدريب في معهد بناء المستقبل المشرق العالي للتدريب"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-tr from-primary/30 via-transparent to-transparent" />
+            </motion.div>
+
+            {/* Front card */}
+            <motion.div
+              variants={cardItemVariants}
+              whileHover={{ rotate: 4, y: -10 }}
+              transition={{ type: "spring", stiffness: 200, damping: 18 }}
+              className="absolute bottom-0 left-0 lg:left-4 w-[72%] h-[82%] rounded-3xl overflow-hidden shadow-2xl ring-1 ring-border rotate-[3deg] origin-bottom-left bg-card"
+            >
+              <img
+                src={imageUrl2}
+                alt="متدربون خلال دورة معتمدة في معهد بناء المستقبل المشرق"
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-bl from-primary/20 via-transparent to-transparent" />
+            </motion.div>
+
+            {/* Decorative dots */}
+            <div className="absolute top-2 left-2 w-3 h-3 rounded-full bg-primary/60" />
+            <div className="absolute bottom-4 right-2 w-2 h-2 rounded-full bg-primary-light" />
           </motion.div>
         </motion.div>
       </div>
