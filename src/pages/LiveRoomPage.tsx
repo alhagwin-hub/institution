@@ -64,6 +64,31 @@ const LiveRoomPage = () => {
   const [shareMenu, setShareMenu] = useState(false);
 
   useEffect(() => { chatOpenRef.current = chatOpen; if (chatOpen) setUnread(0); }, [chatOpen]);
+
+  // Restart every incoming voice without leaving the lecture.
+  // resubscribe=true also re-fetches the audio streams (manual "fix sound").
+  async function fixAudio(resubscribe: boolean) {
+    const client = clientRef.current;
+    if (!client) return;
+    for (const u of client.remoteUsers) {
+      try {
+        if (resubscribe && u.hasAudio) {
+          try { u.audioTrack?.stop(); } catch { /* */ }
+          await client.unsubscribe(u, "audio").catch(() => {});
+          await client.subscribe(u, "audio");
+        }
+        u.audioTrack?.play();
+      } catch { /* */ }
+    }
+  }
+
+  // Phones (especially iPhone) pause sound when the screen locks or the app is switched
+  useEffect(() => {
+    const onVis = () => { if (document.visibilityState === "visible") void fixAudio(false); };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("online", onVis);
+    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("online", onVis); };
+  }, []);
   useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
 
   const syncUsers = useCallback(() => {
@@ -144,10 +169,15 @@ const LiveRoomPage = () => {
       client.on("user-unpublished", syncUsers);
       client.on("user-joined", syncUsers);
       client.on("user-left", syncUsers);
-      client.on("connection-state-change", (cur) => {
+      client.on("connection-state-change", (cur, prev) => {
         setConnected(cur === "CONNECTED");
         if (cur === "CONNECTED") setHasConnected(true);
+        // After an automatic reconnect, restart all incoming sound
+        if (cur === "CONNECTED" && prev === "RECONNECTING") void fixAudio(false);
       });
+      // Headphones/speaker changed → replay sound on the new device
+      AgoraRTC.onPlaybackDeviceChanged = () => { void fixAudio(false); };
+      AgoraRTC.onAudioAutoplayFailed = () => setAudioBlocked(true);
       client.on("token-privilege-will-expire", async () => {
         const { data: fresh } = await supabase.functions.invoke("agora-token", { body });
         if (fresh?.token) await client.renewToken(fresh.token);
@@ -376,10 +406,7 @@ const LiveRoomPage = () => {
     setDraft("");
   };
 
-  const enableAudio = () => {
-    clientRef.current?.remoteUsers.forEach((u) => { try { u.audioTrack?.play(); } catch { /* */ } });
-    setAudioBlocked(false);
-  };
+  const enableAudio = () => { void fixAudio(false); setAudioBlocked(false); };
 
   const screenUsers = remoteUsers.filter((u) => u.hasVideo && u.videoTrack);
   const trainerPresent = people.some((p) => p.role === "trainer" && !p.me);
@@ -442,9 +469,13 @@ const LiveRoomPage = () => {
           <Loader2 className="w-4 h-4 animate-spin" /> {t("انقطع الاتصال — جارٍ إعادة الاتصال تلقائيًا...", "Reconnecting...")}
         </div>
       )}
-      {audioBlocked && (
+      {audioBlocked ? (
         <button onClick={enableAudio} className="w-full bg-sky-600 hover:bg-sky-500 text-sm font-bold py-2.5">
           {t("🔊 اضغط هنا لسماع أصوات المشاركين", "🔊 Tap here to hear participants")}
+        </button>
+      ) : hasConnected && (
+        <button onClick={() => void fixAudio(true)} className="w-full bg-white/5 hover:bg-white/10 text-white/80 text-xs font-semibold py-1.5">
+          {t("🔊 الصوت لا يصل؟ اضغط هنا لإصلاحه بدون الخروج من المحاضرة", "🔊 No sound? Tap to fix without leaving")}
         </button>
       )}
 
