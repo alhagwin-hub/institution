@@ -56,11 +56,16 @@ Deno.serve(async (req) => {
         if (!sec?.is_live) return json({ error: "Lecture not live" }, 403);
         hostId = sec.trainer_id; secId = section_id; roomName = `section-${section_id}`;
       }
-      const guestId = crypto.randomUUID();
-      await admin.from("live_attendance").insert({
-        room_name: roomName, section_id: secId, host_trainer_id: hostId, user_id: guestId,
-        full_name: `${guestName} (ضيف)`, role: "student",
-      }).then(() => {}, () => {});
+      // Reconnecting guests keep their identity (no duplicate attendance, no new seat)
+      const prevGuest = typeof body?.guest_uid === "string" ? body.guest_uid : "";
+      const reuse = prevGuest.startsWith("guest-") && UUID.test(prevGuest.slice(6));
+      const guestId = reuse ? prevGuest.slice(6) : crypto.randomUUID();
+      if (!reuse) {
+        await admin.from("live_attendance").insert({
+          room_name: roomName, section_id: secId, host_trainer_id: hostId, user_id: guestId,
+          full_name: `${guestName} (ضيف)`, role: "student",
+        }).then(() => {}, () => {});
+      }
       const account = `guest-${guestId}`;
       return json({ ...makeToken(roomName, account), uid: account, name: guestName, role: "student", room: roomName, personal: isTrainerRoom });
     }
