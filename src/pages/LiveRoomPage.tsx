@@ -217,7 +217,7 @@ const LiveRoomPage = () => {
       if (channelRef.current) { void supabase.removeChannel(channelRef.current); channelRef.current = null; }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sectionId, guestName]);
+  }, [sectionId, guestName, tapped]);
 
   const isRealSection = !!sectionId && sectionId !== "personal" && !sectionId.startsWith("trainer-");
 
