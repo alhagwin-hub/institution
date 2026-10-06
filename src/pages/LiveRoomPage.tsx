@@ -17,6 +17,9 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 
 AgoraRTC.setLogLevel(3);
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const MIC_CFG = { encoderConfig: "speech_standard" as const, AEC: true, ANS: true, AGC: true };
+
 type ChatMsg = { id: number; from: string; text: string; mine: boolean; ts: number };
 type Person = { id: string; name: string; me: boolean; mic: boolean; role: string };
 
@@ -83,12 +86,45 @@ const LiveRoomPage = () => {
     }
   }
 
-  // Phones (especially iPhone) pause sound when the screen locks or the app is switched
+  // Recreate my microphone if the device/OS killed it (phone call, app switch, unplugged headset)
+  const healMicRef = useRef<() => Promise<void>>(async () => {});
+  healMicRef.current = async () => {
+    const client = clientRef.current; const old = micRef.current;
+    if (!client || !old) return;
+    const dead = old.getMediaStreamTrack().readyState === "ended";
+    if (!dead && client.connectionState === "CONNECTED") return;
+    const wasOn = old.enabled;
+    try {
+      const mic = await AgoraRTC.createMicrophoneAudioTrack(MIC_CFG);
+      mic.on("track-ended", () => { void healMicRef.current(); });
+      await client.unpublish(old).catch(() => {});
+      old.close();
+      micRef.current = mic;
+      if (!wasOn) await mic.setEnabled(false);
+      if (client.connectionState === "CONNECTED") await client.publish(mic);
+    } catch { /* permission lost — user can tap the mic button again */ }
+  };
+
+  const rejoinRef = useRef<() => void>(() => {});
+  const [connFailed, setConnFailed] = useState(false);
+
+  // Phones (especially iPhone) pause sound/mic when the screen locks or the app is switched
   useEffect(() => {
-    const onVis = () => { if (document.visibilityState === "visible") void fixAudio(false); };
+    const onVis = () => {
+      if (document.visibilityState !== "visible") return;
+      void fixAudio(false);
+      const m = micRef.current;
+      if (m && m.getMediaStreamTrack().readyState === "ended") void healMicRef.current();
+      if (clientRef.current?.connectionState === "DISCONNECTED") rejoinRef.current();
+    };
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("online", onVis);
-    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("online", onVis); };
+    // Periodic health check for the trainer's microphone
+    const i = setInterval(() => {
+      const m = micRef.current;
+      if (m && m.getMediaStreamTrack().readyState === "ended") void healMicRef.current();
+    }, 5000);
+    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("online", onVis); clearInterval(i); };
   }, []);
   useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
 
