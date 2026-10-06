@@ -130,6 +130,7 @@ const LiveRoomPage = () => {
         .subscribe((status) => { if (status === "SUBSCRIBED") trackPresence(false); });
 
       // Media over Agora
+      AgoraRTC.setParameter?.("EXPERIMENTS", { netqStatsEnable: false });
       const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
       clientRef.current = client;
       AgoraRTC.onAutoplayFailed = () => setAudioBlocked(true);
@@ -144,10 +145,15 @@ const LiveRoomPage = () => {
       client.on("user-unpublished", syncUsers);
       client.on("user-joined", syncUsers);
       client.on("user-left", syncUsers);
-      client.on("connection-state-change", (cur) => {
+      client.on("connection-state-change", (cur, prev) => {
         setConnected(cur === "CONNECTED");
         if (cur === "CONNECTED") setHasConnected(true);
+        // After an automatic reconnect, restart all incoming sound
+        if (cur === "CONNECTED" && prev === "RECONNECTING") void fixAudio(false);
       });
+      // Headphones/speaker changed → replay sound on the new device
+      AgoraRTC.onPlaybackDeviceChanged = () => { void fixAudio(false); };
+      AgoraRTC.onAudioAutoplayFailed = () => setAudioBlocked(true);
       client.on("token-privilege-will-expire", async () => {
         const { data: fresh } = await supabase.functions.invoke("agora-token", { body });
         if (fresh?.token) await client.renewToken(fresh.token);
@@ -376,10 +382,7 @@ const LiveRoomPage = () => {
     setDraft("");
   };
 
-  const enableAudio = () => {
-    clientRef.current?.remoteUsers.forEach((u) => { try { u.audioTrack?.play(); } catch { /* */ } });
-    setAudioBlocked(false);
-  };
+  const enableAudio = () => { void fixAudio(false); setAudioBlocked(false); };
 
   const screenUsers = remoteUsers.filter((u) => u.hasVideo && u.videoTrack);
   const trainerPresent = people.some((p) => p.role === "trainer" && !p.me);
@@ -442,9 +445,13 @@ const LiveRoomPage = () => {
           <Loader2 className="w-4 h-4 animate-spin" /> {t("انقطع الاتصال — جارٍ إعادة الاتصال تلقائيًا...", "Reconnecting...")}
         </div>
       )}
-      {audioBlocked && (
+      {audioBlocked ? (
         <button onClick={enableAudio} className="w-full bg-sky-600 hover:bg-sky-500 text-sm font-bold py-2.5">
           {t("🔊 اضغط هنا لسماع أصوات المشاركين", "🔊 Tap here to hear participants")}
+        </button>
+      ) : hasConnected && (
+        <button onClick={() => void fixAudio(true)} className="w-full bg-white/5 hover:bg-white/10 text-white/80 text-xs font-semibold py-1.5">
+          {t("🔊 الصوت لا يصل؟ اضغط هنا لإصلاحه بدون الخروج من المحاضرة", "🔊 No sound? Tap to fix without leaving")}
         </button>
       )}
 
