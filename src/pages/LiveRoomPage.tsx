@@ -35,6 +35,7 @@ const LiveRoomPage = () => {
 
   const [guestName, setGuestName] = useState("");
   const [needName, setNeedName] = useState(false);
+  const [tapped, setTapped] = useState(false);
   const [nameDraft, setNameDraft] = useState("");
   const [role, setRole] = useState<"trainer" | "student" | null>(null);
   const [connected, setConnected] = useState(false);
@@ -102,6 +103,7 @@ const LiveRoomPage = () => {
   }, []);
 
   useEffect(() => {
+    if (!tapped) return;
     let cancelled = false;
     leavingRef.current = false;
 
@@ -159,11 +161,15 @@ const LiveRoomPage = () => {
       clientRef.current = client;
       AgoraRTC.onAutoplayFailed = () => setAudioBlocked(true);
       client.on("user-published", async (user, mediaType) => {
-        try {
-          await client.subscribe(user, mediaType);
-          if (mediaType === "audio") user.audioTrack?.play();
-          if (mediaType === "video") client.setRemoteVideoStreamType(user.uid, 0).catch(() => {});
-        } catch { /* ignore */ }
+        // Retry a few times — a failed subscribe used to leave the student silent
+        for (let i = 0; i < 4; i++) {
+          try {
+            await client.subscribe(user, mediaType);
+            if (mediaType === "audio") user.audioTrack?.play();
+            if (mediaType === "video") client.setRemoteVideoStreamType(user.uid, 0).catch(() => {});
+            break;
+          } catch { await new Promise((r) => setTimeout(r, 1000 * (i + 1))); }
+        }
         syncUsers();
       });
       client.on("user-unpublished", syncUsers);
@@ -177,7 +183,6 @@ const LiveRoomPage = () => {
       });
       // Headphones/speaker changed → replay sound on the new device
       AgoraRTC.onPlaybackDeviceChanged = () => { void fixAudio(false); };
-      AgoraRTC.onAudioAutoplayFailed = () => setAudioBlocked(true);
       client.on("token-privilege-will-expire", async () => {
         const { data: fresh } = await supabase.functions.invoke("agora-token", { body });
         if (fresh?.token) await client.renewToken(fresh.token);
@@ -212,7 +217,7 @@ const LiveRoomPage = () => {
       if (channelRef.current) { void supabase.removeChannel(channelRef.current); channelRef.current = null; }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sectionId, guestName]);
+  }, [sectionId, guestName, tapped]);
 
   const isRealSection = !!sectionId && sectionId !== "personal" && !sectionId.startsWith("trainer-");
 
@@ -408,8 +413,35 @@ const LiveRoomPage = () => {
 
   const enableAudio = () => { void fixAudio(false); setAudioBlocked(false); };
 
+  // A real tap before connecting lets phones/browsers play sound immediately
+  // (otherwise autoplay rules keep students silent until they rejoin).
+  const unlockAndJoin = () => {
+    try {
+      const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const ac = new AC();
+      const src = ac.createBufferSource();
+      src.buffer = ac.createBuffer(1, 1, 22050);
+      src.connect(ac.destination); src.start(0);
+      void ac.resume().finally(() => setTimeout(() => void ac.close(), 500));
+    } catch { /* */ }
+    setTapped(true);
+  };
+
   const screenUsers = remoteUsers.filter((u) => u.hasVideo && u.videoTrack);
   const trainerPresent = people.some((p) => p.role === "trainer" && !p.me);
+
+  if (!tapped) {
+    return (
+      <div className="min-h-screen bg-black text-white flex items-center justify-center p-4" dir={en ? "ltr" : "rtl"}>
+        <div className="w-full max-w-sm space-y-5 rounded-2xl border border-white/10 p-6 text-center">
+          <div className="text-5xl">🎧</div>
+          <h1 className="text-xl font-bold">{t("المحاضرة المباشرة", "Live lecture")}</h1>
+          <p className="text-sm text-white/70">{t("اضغط على الزر للدخول وتشغيل الصوت.", "Tap the button to join and turn on sound.")}</p>
+          <button onClick={unlockAndJoin} className="w-full rounded-lg bg-primary py-3 font-bold text-lg">{t("دخول المحاضرة", "Join lecture")}</button>
+        </div>
+      </div>
+    );
+  }
 
   if (needName && !guestName) {
     const nameOk = nameDraft.trim().split(/\s+/).filter(Boolean).length >= 3 && nameDraft.trim().length <= 80;
