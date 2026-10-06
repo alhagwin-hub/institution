@@ -468,7 +468,8 @@ const LiveRoomPage = () => {
     if (next && role !== "trainer" && micsLockedRef.current) { toast.info(t("المايك مقفل من المدرب حاليًا", "Microphones are locked by the trainer")); return; }
     try {
       if (!micRef.current) {
-        const mic = await AgoraRTC.createMicrophoneAudioTrack({ encoderConfig: "speech_standard", AEC: true, ANS: true, AGC: true });
+        const mic = await AgoraRTC.createMicrophoneAudioTrack(MIC_CFG);
+        mic.on("track-ended", () => { void healMicRef.current(); });
         micRef.current = mic;
         await client.publish(mic);
       } else {
@@ -607,11 +608,15 @@ const LiveRoomPage = () => {
         </button>
       </header>
 
-      {hasConnected && !connected && (
+      {hasConnected && !connected && (connFailed ? (
+        <button onClick={() => rejoinRef.current()} className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-sm font-bold py-2.5 px-4">
+          {t("⚠️ انقطع الاتصال — اضغط هنا لإعادة الاتصال (بدون الخروج من الصفحة)", "⚠️ Disconnected — tap to reconnect")}
+        </button>
+      ) : (
         <div className="flex items-center justify-center gap-2 bg-amber-500/90 text-black text-sm font-semibold py-2 px-4">
-          <Loader2 className="w-4 h-4 animate-spin" /> {t("انقطع الاتصال — جارٍ إعادة الاتصال تلقائيًا...", "Reconnecting...")}
+          <Loader2 className="w-4 h-4 animate-spin" /> {t("ضعف في الإنترنت — جارٍ إعادة الاتصال تلقائيًا، لا تخرج من الصفحة...", "Reconnecting, please stay on this page...")}
         </div>
-      )}
+      ))}
       {audioBlocked ? (
         <button onClick={enableAudio} className="w-full bg-sky-600 hover:bg-sky-500 text-sm font-bold py-2.5">
           {t("🔊 اضغط هنا لسماع أصوات المشاركين", "🔊 Tap here to hear participants")}
