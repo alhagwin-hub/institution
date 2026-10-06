@@ -64,6 +64,31 @@ const LiveRoomPage = () => {
   const [shareMenu, setShareMenu] = useState(false);
 
   useEffect(() => { chatOpenRef.current = chatOpen; if (chatOpen) setUnread(0); }, [chatOpen]);
+
+  // Restart every incoming voice without leaving the lecture.
+  // resubscribe=true also re-fetches the audio streams (manual "fix sound").
+  async function fixAudio(resubscribe: boolean) {
+    const client = clientRef.current;
+    if (!client) return;
+    for (const u of client.remoteUsers) {
+      try {
+        if (resubscribe && u.hasAudio) {
+          try { u.audioTrack?.stop(); } catch { /* */ }
+          await client.unsubscribe(u, "audio").catch(() => {});
+          await client.subscribe(u, "audio");
+        }
+        u.audioTrack?.play();
+      } catch { /* */ }
+    }
+  }
+
+  // Phones (especially iPhone) pause sound when the screen locks or the app is switched
+  useEffect(() => {
+    const onVis = () => { if (document.visibilityState === "visible") void fixAudio(false); };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("online", onVis);
+    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("online", onVis); };
+  }, []);
   useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
 
   const syncUsers = useCallback(() => {
@@ -130,7 +155,6 @@ const LiveRoomPage = () => {
         .subscribe((status) => { if (status === "SUBSCRIBED") trackPresence(false); });
 
       // Media over Agora
-      AgoraRTC.setParameter?.("EXPERIMENTS", { netqStatsEnable: false });
       const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
       clientRef.current = client;
       AgoraRTC.onAutoplayFailed = () => setAudioBlocked(true);
