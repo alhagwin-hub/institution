@@ -17,6 +17,9 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 
 AgoraRTC.setLogLevel(3);
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const MIC_CFG = { encoderConfig: "speech_standard" as const, AEC: true, ANS: true, AGC: true };
+
 type ChatMsg = { id: number; from: string; text: string; mine: boolean; ts: number };
 type Person = { id: string; name: string; me: boolean; mic: boolean; role: string };
 
@@ -83,12 +86,45 @@ const LiveRoomPage = () => {
     }
   }
 
-  // Phones (especially iPhone) pause sound when the screen locks or the app is switched
+  // Recreate my microphone if the device/OS killed it (phone call, app switch, unplugged headset)
+  const healMicRef = useRef<() => Promise<void>>(async () => {});
+  healMicRef.current = async () => {
+    const client = clientRef.current; const old = micRef.current;
+    if (!client || !old) return;
+    const dead = old.getMediaStreamTrack().readyState === "ended";
+    if (!dead && client.connectionState === "CONNECTED") return;
+    const wasOn = old.enabled;
+    try {
+      const mic = await AgoraRTC.createMicrophoneAudioTrack(MIC_CFG);
+      mic.on("track-ended", () => { void healMicRef.current(); });
+      await client.unpublish(old).catch(() => {});
+      old.close();
+      micRef.current = mic;
+      if (!wasOn) await mic.setEnabled(false);
+      if (client.connectionState === "CONNECTED") await client.publish(mic);
+    } catch { /* permission lost — user can tap the mic button again */ }
+  };
+
+  const rejoinRef = useRef<() => void>(() => {});
+  const [connFailed, setConnFailed] = useState(false);
+
+  // Phones (especially iPhone) pause sound/mic when the screen locks or the app is switched
   useEffect(() => {
-    const onVis = () => { if (document.visibilityState === "visible") void fixAudio(false); };
+    const onVis = () => {
+      if (document.visibilityState !== "visible") return;
+      void fixAudio(false);
+      const m = micRef.current;
+      if (m && m.getMediaStreamTrack().readyState === "ended") void healMicRef.current();
+      if (clientRef.current?.connectionState === "DISCONNECTED") rejoinRef.current();
+    };
     document.addEventListener("visibilitychange", onVis);
     window.addEventListener("online", onVis);
-    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("online", onVis); };
+    // Periodic health check for the trainer's microphone
+    const i = setInterval(() => {
+      const m = micRef.current;
+      if (m && m.getMediaStreamTrack().readyState === "ended") void healMicRef.current();
+    }, 5000);
+    return () => { document.removeEventListener("visibilitychange", onVis); window.removeEventListener("online", onVis); clearInterval(i); };
   }, []);
   useEffect(() => { chatEndRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
 
@@ -159,6 +195,7 @@ const LiveRoomPage = () => {
       // Media over Agora
       const client = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
       clientRef.current = client;
+      let tok = data;
       AgoraRTC.onAutoplayFailed = () => setAudioBlocked(true);
       client.on("user-published", async (user, mediaType) => {
         // Retry a few times — a failed subscribe used to leave the student silent
@@ -166,42 +203,116 @@ const LiveRoomPage = () => {
           try {
             await client.subscribe(user, mediaType);
             if (mediaType === "audio") user.audioTrack?.play();
-            if (mediaType === "video") client.setRemoteVideoStreamType(user.uid, 0).catch(() => {});
+            if (mediaType === "video") {
+              client.setRemoteVideoStreamType(user.uid, 0).catch(() => {});
+              // On a weak connection drop the screen video first so the voice keeps flowing
+              client.setStreamFallbackOption(user.uid, 2).catch(() => {});
+            }
             break;
-          } catch { await new Promise((r) => setTimeout(r, 1000 * (i + 1))); }
+          } catch { await sleep(1000 * (i + 1)); }
         }
         syncUsers();
       });
       client.on("user-unpublished", syncUsers);
       client.on("user-joined", syncUsers);
       client.on("user-left", syncUsers);
-      client.on("connection-state-change", (cur, prev) => {
+
+      // Fresh token (same identity for guests so they aren't counted twice)
+      const fetchToken = async () => {
+        const b = tok.uid?.startsWith("guest-") ? { ...body, guest_uid: tok.uid } : body;
+        for (let i = 0; i < 3; i++) {
+          const { data: d } = await supabase.functions.invoke("agora-token", { body: b });
+          if (d?.token) return d;
+          await sleep(1500 * (i + 1));
+        }
+        return null;
+      };
+
+      // Re-send my mic / screen after a rejoin
+      const republish = async () => {
+        if (micRef.current && micRef.current.getMediaStreamTrack().readyState === "ended") await healMicRef.current();
+        const tracks = [micRef.current, screenRef.current?.video, screenRef.current?.audio].filter(Boolean) as (ILocalAudioTrack | ILocalVideoTrack)[];
+        if (tracks.length) await client.publish(tracks).catch(() => {});
+        if (meRef.current.role === "trainer") client.enableDualStream().catch(() => {});
+      };
+
+      // Full rejoin when the media service gives up reconnecting by itself
+      let rejoining = false;
+      let rejoinCount = 0; let rejoinWindow = Date.now();
+      const rejoin = async () => {
+        if (rejoining || cancelled || leavingRef.current) return;
+        if (Date.now() - rejoinWindow > 120000) { rejoinWindow = Date.now(); rejoinCount = 0; }
+        if (++rejoinCount > 6) { setConnFailed(true); return; }
+        rejoining = true; setConnFailed(false); setConnected(false);
+        let ok = false;
+        for (let i = 0; i < 5 && !cancelled && !leavingRef.current; i++) {
+          if (!navigator.onLine) { await sleep(2000); i--; continue; }
+          const fresh = await fetchToken();
+          if (fresh) {
+            tok = fresh;
+            try {
+              await client.leave().catch(() => {});
+              await client.join(tok.appId, tok.room, tok.token, tok.uid);
+              await republish();
+              ok = true; break;
+            } catch { /* retry */ }
+          }
+          await sleep(2000 * (i + 1));
+        }
+        rejoining = false;
+        if (ok) { setConnected(true); void fixAudio(false); trackPresence(!!micRef.current?.enabled); }
+        else if (!cancelled) setConnFailed(true);
+      };
+      rejoinRef.current = () => { rejoinCount = 0; void rejoin(); };
+
+      client.on("connection-state-change", (cur, prev, reason) => {
         setConnected(cur === "CONNECTED");
-        if (cur === "CONNECTED") setHasConnected(true);
+        if (cur === "CONNECTED") { setHasConnected(true); setConnFailed(false); }
         // After an automatic reconnect, restart all incoming sound
         if (cur === "CONNECTED" && prev === "RECONNECTING") void fixAudio(false);
+        if (cur === "DISCONNECTED" && reason !== "LEAVE" && !leavingRef.current && !rejoining) {
+          if (reason === "UID_BANNED") {
+            toast.error(t("تم فتح المحاضرة بنفس الحساب من نافذة أو جهاز آخر", "This account joined from another window or device"));
+            setConnFailed(true);
+            return;
+          }
+          void rejoin();
+        }
       });
       // Headphones/speaker changed → replay sound on the new device
       AgoraRTC.onPlaybackDeviceChanged = () => { void fixAudio(false); };
+      // Microphone unplugged/changed → move to the new one
+      AgoraRTC.onMicrophoneChanged = () => { void healMicRef.current(); };
       client.on("token-privilege-will-expire", async () => {
-        const { data: fresh } = await supabase.functions.invoke("agora-token", { body });
-        if (fresh?.token) await client.renewToken(fresh.token);
+        const fresh = await fetchToken();
+        if (fresh?.token) { tok = fresh; await client.renewToken(fresh.token).catch(() => {}); }
       });
+      client.on("token-privilege-did-expire", () => { void rejoin(); });
 
-      try {
-        await client.join(data.appId, data.room, data.token, data.uid);
-      } catch {
-        toast.error(t("تعذر الاتصال بالمحاضرة، حاول مرة أخرى", "Could not connect, try again"));
-        return;
+      // Join with retries instead of failing on the first hiccup
+      let joined = false;
+      for (let i = 0; i < 4 && !cancelled; i++) {
+        try { await client.join(tok.appId, tok.room, tok.token, tok.uid); joined = true; break; }
+        catch {
+          await sleep(1500 * (i + 1));
+          const fresh = await fetchToken(); if (fresh) tok = fresh;
+        }
       }
       if (cancelled) { void client.leave(); return; }
+      if (!joined) {
+        toast.error(t("تعذر الاتصال بالمحاضرة — تأكد من الإنترنت ثم اضغط «إعادة الاتصال»", "Could not connect — check your internet and tap Reconnect"));
+        setHasConnected(true); setConnFailed(true);
+        return;
+      }
       setHasConnected(true); setConnected(true);
 
       if (data.role === "trainer") {
         if (!data.personal) await supabase.from("course_sections").update({ is_live: true }).eq("id", sectionId!);
+        client.enableDualStream().catch(() => {});
         try {
-          const mic = await AgoraRTC.createMicrophoneAudioTrack({ encoderConfig: "speech_standard", AEC: true, ANS: true, AGC: true });
+          const mic = await AgoraRTC.createMicrophoneAudioTrack(MIC_CFG);
           micRef.current = mic;
+          mic.on("track-ended", () => { void healMicRef.current(); });
           await client.publish(mic);
           setMicOn(true); trackPresence(true);
         } catch { toast.error(t("تم رفض إذن المايك", "Microphone permission denied")); }
@@ -357,7 +468,8 @@ const LiveRoomPage = () => {
     if (next && role !== "trainer" && micsLockedRef.current) { toast.info(t("المايك مقفل من المدرب حاليًا", "Microphones are locked by the trainer")); return; }
     try {
       if (!micRef.current) {
-        const mic = await AgoraRTC.createMicrophoneAudioTrack({ encoderConfig: "speech_standard", AEC: true, ANS: true, AGC: true });
+        const mic = await AgoraRTC.createMicrophoneAudioTrack(MIC_CFG);
+        mic.on("track-ended", () => { void healMicRef.current(); });
         micRef.current = mic;
         await client.publish(mic);
       } else {
@@ -496,11 +608,15 @@ const LiveRoomPage = () => {
         </button>
       </header>
 
-      {hasConnected && !connected && (
+      {hasConnected && !connected && (connFailed ? (
+        <button onClick={() => rejoinRef.current()} className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-500 text-sm font-bold py-2.5 px-4">
+          {t("⚠️ انقطع الاتصال — اضغط هنا لإعادة الاتصال (بدون الخروج من الصفحة)", "⚠️ Disconnected — tap to reconnect")}
+        </button>
+      ) : (
         <div className="flex items-center justify-center gap-2 bg-amber-500/90 text-black text-sm font-semibold py-2 px-4">
-          <Loader2 className="w-4 h-4 animate-spin" /> {t("انقطع الاتصال — جارٍ إعادة الاتصال تلقائيًا...", "Reconnecting...")}
+          <Loader2 className="w-4 h-4 animate-spin" /> {t("ضعف في الإنترنت — جارٍ إعادة الاتصال تلقائيًا، لا تخرج من الصفحة...", "Reconnecting, please stay on this page...")}
         </div>
-      )}
+      ))}
       {audioBlocked ? (
         <button onClick={enableAudio} className="w-full bg-sky-600 hover:bg-sky-500 text-sm font-bold py-2.5">
           {t("🔊 اضغط هنا لسماع أصوات المشاركين", "🔊 Tap here to hear participants")}
