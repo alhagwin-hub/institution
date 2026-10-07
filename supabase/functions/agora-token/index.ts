@@ -85,10 +85,8 @@ Deno.serve(async (req) => {
       if (!UUID.test(ownerId)) return json({ error: "Invalid room" }, 400);
       if (ownerId === userId) {
         if (!isTrainerRole && !isAdmin) return json({ error: "Not a trainer" }, 403);
-      } else if (!isAdmin) {
-        const { data: allowed } = await admin.rpc("is_trainer_of_student", { _student_id: userId, _trainer_id: ownerId });
-        if (allowed !== true) return json({ error: "Not allowed to join this room" }, 403);
       }
+      // Any signed-in account with the link may join as a student.
       roomName = `trainer-${ownerId}`;
       isTrainer = ownerId === userId || isAdmin;
       hostId = ownerId;
@@ -101,10 +99,7 @@ Deno.serve(async (req) => {
       if (!section) return json({ error: "Section not found" }, 404);
       isTrainer = section.trainer_id === userId || isAdmin;
       hostId = section.trainer_id;
-      if (!isTrainer) {
-        const { data: m } = await admin.from("section_students").select("user_id").eq("section_id", section_id).eq("user_id", userId).maybeSingle();
-        if (!m) return json({ error: "Not enrolled in this section" }, 403);
-      }
+      // Any signed-in account with the link may join as a student (no enrollment check).
     }
 
     const { data: profile } = await admin.from("profiles").select("full_name").eq("user_id", userId).maybeSingle();
