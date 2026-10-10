@@ -147,12 +147,7 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
       const { error } = await supabase.rpc("bump_quiz_violation", { _quiz_id: active.id });
       if (error) console.error("violation log failed", error);
       setViolations(next);
-      if (next >= MAX_VIOLATIONS) {
-        toast.error(tw(kind, "تم رصد خروج متكرر من الاختبار، سيتم تسليم إجاباتك تلقائيًا"));
-        submitMut.mutate();
-      } else {
-        toast.error(tw(kind, `تحذير ${next}/${MAX_VIOLATIONS}: لا يمكنك مغادرة صفحة الاختبار`));
-      }
+      toast.error(tw(kind, `تحذير ${next}: تم تسجيل خروجك من صفحة الاختبار`));
     };
 
     const onVisibility = () => { if (document.hidden) registerViolation(); };
@@ -264,13 +259,13 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
           <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-800">
             <Lock className="w-4 h-4 shrink-0 mt-0.5" />
             <span>
-              وضع الاختبار المؤمّن: النسخ واللصق والخروج من الشاشة أو فتح صفحة أخرى ممنوع. بعد {MAX_VIOLATIONS} محاولات
-              يتم تسليم الاختبار تلقائيًا. يُفتح الجهاز بعد الضغط على «تسليم الاختبار».
+              وضع الاختبار المؤمّن: النسخ واللصق والخروج من الشاشة أو فتح صفحة أخرى ممنوع، وكل خروج يُسجَّل
+              ويظهر للمدرب. يُفتح الجهاز بعد الضغط على «تسليم الاختبار».
             </span>
           </div>
           {violations > 0 && (
             <div className="flex items-center gap-2 text-[11px] font-bold text-destructive">
-              <ShieldAlert className="w-4 h-4" /> تحذيرات: {violations} / {MAX_VIOLATIONS}
+              <ShieldAlert className="w-4 h-4" /> تحذيرات: {violations}
             </div>
           )}
 
