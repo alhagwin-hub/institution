@@ -163,23 +163,7 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
       const { error } = await supabase.rpc("bump_assignment_violation", { _assignment_id: active.id });
       if (error) console.error("violation log failed", error);
       setViolations(next);
-      if (next >= MAX_VIOLATIONS) {
-        const hasAnswer = !!(contentRef.current.trim() || fileRef.current.trim() || audioRef.current);
-        if (!hasAnswer) {
-          // لا نسلّم إجابة فارغة — نغلق الجلسة ويمكن للطالب المحاولة مجددًا
-          toast.error("تم إغلاق الواجب بسبب الخروج المتكرر. لم يتم تسليم أي إجابة، يمكنك البدء من جديد.");
-          submittedRef.current = true;
-          await exitLock();
-          setActive(null);
-          setContent(""); setFileUrl(""); setViolations(0);
-          setAudioPath(null); setNote(""); noteRef.current = "";
-          return;
-        }
-        toast.error("تم رصد خروج متكرر، سيتم تسليم الواجب تلقائيًا");
-        submitMut.mutate();
-      } else {
-        toast.error(`تحذير ${next}/${MAX_VIOLATIONS}: لا يمكنك مغادرة صفحة الواجب`);
-      }
+      toast.error(`تحذير ${next}: تم تسجيل خروجك من صفحة الواجب`);
     };
 
     const onVisibility = () => { if (document.hidden) registerViolation(); };
@@ -289,13 +273,13 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
           <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-800">
             <Lock className="w-4 h-4 shrink-0 mt-0.5" />
             <span>
-              وضع الواجب المؤمّن: النسخ واللصق والخروج من الشاشة أو فتح صفحة أخرى ممنوع. بعد {MAX_VIOLATIONS} محاولات
-              يتم تسليم الواجب تلقائيًا. يُفتح الجهاز بعد الضغط على «تسليم الواجب».
+              وضع الواجب المؤمّن: النسخ واللصق والخروج من الشاشة أو فتح صفحة أخرى ممنوع، وكل خروج يُسجَّل
+              ويظهر للمدرب. يُفتح الجهاز بعد الضغط على «تسليم الواجب».
             </span>
           </div>
           {violations > 0 && (
             <div className="flex items-center gap-2 text-[11px] font-bold text-destructive">
-              <ShieldAlert className="w-4 h-4" /> تحذيرات: {violations} / {MAX_VIOLATIONS}
+              <ShieldAlert className="w-4 h-4" /> تحذيرات: {violations}
             </div>
           )}
 
