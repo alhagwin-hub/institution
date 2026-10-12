@@ -346,6 +346,7 @@ export type Database = {
           end_date: string | null
           id: string
           is_live: boolean
+          meet_url: string | null
           name: string
           notes: string | null
           start_date: string | null
@@ -359,6 +360,7 @@ export type Database = {
           end_date?: string | null
           id?: string
           is_live?: boolean
+          meet_url?: string | null
           name: string
           notes?: string | null
           start_date?: string | null
@@ -372,6 +374,7 @@ export type Database = {
           end_date?: string | null
           id?: string
           is_live?: boolean
+          meet_url?: string | null
           name?: string
           notes?: string | null
           start_date?: string | null
@@ -1772,6 +1775,7 @@ export type Database = {
         Args: { _student_id: string; _trainer_id: string }
         Returns: boolean
       }
+      join_meet: { Args: { _section_id: string }; Returns: string }
       reset_quiz_attempt: {
         Args: { _quiz_id: string; _user_id: string }
         Returns: undefined
