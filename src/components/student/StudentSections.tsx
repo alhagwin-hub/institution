@@ -67,7 +67,7 @@ const StudentSections = ({ userId }: { userId: string }) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("section_students")
-        .select("section_id, course_sections(id,name,trainer_id,start_date,end_date,notes,is_live,courses(title,image_url))")
+        .select("section_id, course_sections(id,name,trainer_id,start_date,end_date,notes,is_live,meet_url,courses(title,image_url))")
         .eq("user_id", userId);
       if (error) throw error;
       return data as unknown as SectionRow[];
