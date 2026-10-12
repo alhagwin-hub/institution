@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import MeetLinkEditor from "@/components/trainer/MeetLinkEditor";
 import { useNavigate, Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
