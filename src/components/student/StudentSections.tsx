@@ -16,6 +16,7 @@ type SectionRow = {
     end_date: string | null;
     notes: string | null;
     is_live: boolean;
+    meet_url: string | null;
     courses: { title: string; image_url: string | null } | null;
   } | null;
 };
