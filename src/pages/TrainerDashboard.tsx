@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import MeetLinkEditor from "@/components/trainer/MeetLinkEditor";
 import { useNavigate, Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -42,6 +43,7 @@ type Section = {
   end_date: string | null;
   notes: string | null;
   is_live: boolean;
+  meet_url: string | null;
   courses: { title: string } | null;
 };
 type Session = {
@@ -114,7 +116,7 @@ const TrainerDashboard = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("course_sections")
-        .select("id,name,course_id,capacity,start_date,end_date,notes,is_live,courses(title)")
+        .select("id,name,course_id,capacity,start_date,end_date,notes,is_live,meet_url,courses(title)")
         .eq("trainer_id", userId!)
         .order("created_at");
       if (error) throw error;
@@ -509,24 +511,7 @@ const TrainerDashboard = () => {
                           {s.is_live ? "مباشر الآن" : "غير مباشر"}
                         </span>
                       </div>
-                      <div className="mt-4 flex gap-2">
-                        {!s.is_live ? (
-                          <Link
-                            to={`/live/${s.id}`}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 gradient-primary text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
-                          >
-                            <Radio className="w-3.5 h-3.5" /> ابدأ البث المباشر
-                          </Link>
-                        ) : (
-                          <button
-                            onClick={() => endBroadcastMut.mutate(s.id)}
-                            disabled={endBroadcastMut.isPending}
-                            className="flex-1 inline-flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-colors"
-                          >
-                            <Radio className="w-3.5 h-3.5" /> إيقاف البث
-                          </button>
-                        )}
-                      </div>
+                      <MeetLinkEditor sectionId={s.id} initial={s.meet_url} onSaved={() => qc.invalidateQueries({ queryKey: ["trainer-sections", userId] })} />
                     </motion.div>
                   ))}
                 </div>

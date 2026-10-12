@@ -1,0 +1,55 @@
+import { useState } from "react";
+import { toast } from "sonner";
+import { Video, ExternalLink } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+
+const MeetLinkEditor = ({ sectionId, initial, onSaved }: { sectionId: string; initial: string | null; onSaved: () => void }) => {
+  const [url, setUrl] = useState(initial || "");
+  const [busy, setBusy] = useState(false);
+
+  const save = async (value: string | null) => {
+    if (value && !/^https:\/\/(meet\.google\.com|.*zoom\.us|teams\.microsoft\.com|teams\.live\.com)\//i.test(value)) {
+      toast.error("ألصقي رابط اجتماع صحيح يبدأ بـ https://meet.google.com/");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.from("course_sections").update({ meet_url: value } as never).eq("id", sectionId);
+    setBusy(false);
+    if (error) return toast.error(error.message);
+    if (!value) setUrl("");
+    toast.success(value ? "تم حفظ رابط المحاضرة — يظهر للطلاب الآن" : "تم إخفاء رابط المحاضرة");
+    onSaved();
+  };
+
+  return (
+    <div className="mt-4 space-y-2">
+      <label className="text-[11px] font-bold text-muted-foreground inline-flex items-center gap-1">
+        <Video className="w-3.5 h-3.5" /> رابط Google Meet للمحاضرة
+      </label>
+      <input
+        dir="ltr"
+        value={url}
+        onChange={(e) => setUrl(e.target.value.trim())}
+        placeholder="https://meet.google.com/abc-defg-hij"
+        className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs"
+      />
+      <div className="flex gap-2">
+        <button disabled={busy || !url} onClick={() => save(url)} className="flex-1 gradient-primary text-primary-foreground text-xs font-bold px-4 py-2.5 rounded-xl disabled:opacity-50">
+          حفظ وإظهار للطلاب
+        </button>
+        {initial && (
+          <>
+            <a href={initial} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 border border-border text-xs font-bold px-3 py-2.5 rounded-xl">
+              <ExternalLink className="w-3.5 h-3.5" /> فتح
+            </a>
+            <button disabled={busy} onClick={() => save(null)} className="border border-destructive text-destructive text-xs font-bold px-3 py-2.5 rounded-xl">
+              إخفاء
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default MeetLinkEditor;

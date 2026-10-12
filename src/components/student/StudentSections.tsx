@@ -16,6 +16,7 @@ type SectionRow = {
     end_date: string | null;
     notes: string | null;
     is_live: boolean;
+    meet_url: string | null;
     courses: { title: string; image_url: string | null } | null;
   } | null;
 };
@@ -66,7 +67,7 @@ const StudentSections = ({ userId }: { userId: string }) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("section_students")
-        .select("section_id, course_sections(id,name,trainer_id,start_date,end_date,notes,is_live,courses(title,image_url))")
+        .select("section_id, course_sections(id,name,trainer_id,start_date,end_date,notes,is_live,meet_url,courses(title,image_url))")
         .eq("user_id", userId);
       if (error) throw error;
       return data as unknown as SectionRow[];
@@ -170,14 +171,18 @@ const StudentSections = ({ userId }: { userId: string }) => {
                     <GraduationCap className="w-3.5 h-3.5" /> {c.trainer}: {trainerName(current.trainer_id)}
                   </p>
                 )}
-                {current.is_live && (
-                  <Link
-                    to={`/live/${current.id}`}
+                {current.meet_url && (
+                  <button
+                    onClick={async () => {
+                      const w = window.open("", "_blank");
+                      const { data, error } = await (supabase as any).rpc("join_meet", { _section_id: current.id });
+                      if (error || !data) { w?.close(); alert(lang === "en" ? "Could not open the lecture" : "تعذر فتح المحاضرة، حاول مرة أخرى"); return; }
+                      if (w) w.location.href = data as string; else window.location.href = data as string;
+                    }}
                     className="mt-3 inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors"
                   >
                     <Radio className="w-4 h-4 animate-pulse" /> {c.joinLive}
-                    <span className="bg-white/20 text-[10px] px-2 py-0.5 rounded-full">{c.liveNow}</span>
-                  </Link>
+                  </button>
                 )}
                 <div className="flex flex-wrap gap-4 mt-2 text-[11px] text-white/80">
                   {current.start_date && (
