@@ -39,7 +39,7 @@ const copy = {
     done: "انتهت",
     attendance: "حضوري",
     present: "حاضر", late: "متأخر", absent: "غائب", excused: "معذور",
-    joinLive: "انضم للمحاضرة المباشرة",
+    joinLive: "انضم الآن",
     liveNow: "مباشر الآن",
     trainer: "المدرب",
   },
@@ -51,7 +51,7 @@ const copy = {
     done: "Done",
     attendance: "My attendance",
     present: "Present", late: "Late", absent: "Absent", excused: "Excused",
-    joinLive: "Join live lecture",
+    joinLive: "Join now",
     liveNow: "Live now",
     trainer: "Trainer",
   },
@@ -174,10 +174,9 @@ const StudentSections = ({ userId }: { userId: string }) => {
                 {current.meet_url && (
                   <button
                     onClick={async () => {
-                      const w = window.open("", "_blank");
                       const { data, error } = await (supabase as any).rpc("join_meet", { _section_id: current.id });
-                      if (error || !data) { w?.close(); alert(lang === "en" ? "Could not open the lecture" : "تعذر فتح المحاضرة، حاول مرة أخرى"); return; }
-                      if (w) w.location.href = data as string; else window.location.href = data as string;
+                      if (error || !data) { alert(lang === "en" ? "Could not open the lecture" : "تعذر فتح المحاضرة، حاول مرة أخرى"); return; }
+                      window.location.href = data as string;
                     }}
                     className="mt-3 inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors"
                   >
