@@ -180,6 +180,11 @@ const StudentDashboard = () => {
                       {profile.user_type === "student" ? translate("student.dashboard.studentType") : translate("student.dashboard.visitorType")}
                     </span>
                   )}
+                  {profile?.enrolled_course_title && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-primary/10 text-primary">
+                      البرنامج: {profile.enrolled_course_title}
+                    </span>
+                  )}
                   {profile?.phone && (
                     <p className="text-xs text-muted-foreground">{profile.phone}</p>
                   )}
