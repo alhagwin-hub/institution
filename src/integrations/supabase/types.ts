@@ -1823,6 +1823,10 @@ export type Database = {
           total: number
         }[]
       }
+      trainer_set_student_course: {
+        Args: { _course_id: string; _student_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user" | "trainer"
