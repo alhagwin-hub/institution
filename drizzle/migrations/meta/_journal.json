@@ -43,6 +43,13 @@
       "when": 1792002554254,
       "tag": "0005_news_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1792002564723,
+      "tag": "0006_news_images_policy",
+      "breakpoints": true
     }
   ]
 }
