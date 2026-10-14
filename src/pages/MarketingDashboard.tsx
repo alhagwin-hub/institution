@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
-import { csrItems } from "@/pages/NewsPage";
+import { useNewsCategories } from "@/lib/news";
+import NewsContent from "@/components/news/NewsContent";
+import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,7 +16,7 @@ type Post = {
   id: string; category: string; title: string; body: string; image_url: string | null;
   event_date: string | null; is_published: boolean; created_at: string;
 };
-const empty = { id: "", category: csrItems[0].id, title: "", body: "", image_url: null as string | null, event_date: "", is_published: true };
+const empty = { id: "", category: "", title: "", body: "", image_url: null as string | null, event_date: "", is_published: true };
 
 const MarketingDashboard = () => {
   const navigate = useNavigate();
@@ -23,10 +25,14 @@ const MarketingDashboard = () => {
   const [filter, setFilter] = useState("all");
   const [form, setForm] = useState<typeof empty | null>(null);
   const [saving, setSaving] = useState(false);
+  const [tab, setTab] = useState<"preview" | "list">("preview");
+  const { data: csrItems = [] } = useNewsCategories();
+  const qc = useQueryClient();
 
   const load = async () => {
     const { data } = await supabase.from("news_posts").select("*").order("created_at", { ascending: false });
     setPosts((data as Post[]) ?? []);
+    qc.invalidateQueries({ queryKey: ["news_posts"] });
   };
 
   useEffect(() => {
@@ -47,6 +53,7 @@ const MarketingDashboard = () => {
 
   const save = async () => {
     if (!form || !form.title.trim()) return toast.error("اكتب عنوان الخبر");
+    if (!form.category) return toast.error("اختر القسم");
     setSaving(true);
     const { data: { user } } = await supabase.auth.getUser();
     const row = { category: form.category, title: form.title.trim(), body: form.body, image_url: form.image_url,
@@ -67,32 +74,7 @@ const MarketingDashboard = () => {
     await supabase.from("news_posts").update({ is_published: !p.is_published }).eq("id", p.id); load();
   };
 
-  if (!ready) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin" /></div>;
-  const shown = filter === "all" ? posts : posts.filter((p) => p.category === filter);
-  const label = (c: string) => csrItems.find((i) => i.id === c)?.title ?? c;
-
-  return (
-    <div dir="rtl" className="min-h-screen bg-background">
-      <header className="border-b bg-card">
-        <div className="container flex items-center justify-between py-4">
-          <div className="flex items-center gap-2"><Newspaper className="text-primary" /><h1 className="font-black text-lg">لوحة التسويق والمبيعات</h1></div>
-          <Button variant="outline" size="sm" onClick={async () => { await supabase.auth.signOut(); navigate("/admin-login"); }}>
-            <LogOut className="w-4 h-4 ms-1" /> خروج
-          </Button>
-        </div>
-      </header>
-      <main className="container py-8 space-y-6">
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-          <Stat label="كل الأخبار" n={posts.length} />
-          {csrItems.map((c) => <Stat key={c.id} label={c.title} n={posts.filter((p) => p.category === c.id).length} />)}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant={filter === "all" ? "default" : "outline"} onClick={() => setFilter("all")}>الكل</Button>
-          {csrItems.map((c) => <Button key={c.id} size="sm" variant={filter === c.id ? "default" : "outline"} onClick={() => setFilter(c.id)}>{c.title}</Button>)}
-          <Button className="ms-auto" onClick={() => setForm({ ...empty, category: filter === "all" ? empty.category : filter })}><Plus className="w-4 h-4 ms-1" /> خبر جديد</Button>
-        </div>
-
-        {form && (
+  const postForm = form && (
           <div className="card-modern p-6 space-y-3">
             <h2 className="font-bold">{form.id ? "تعديل الخبر" : "خبر جديد"}</h2>
             <select className="w-full border rounded-md p-2 bg-background" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
@@ -111,7 +93,50 @@ const MarketingDashboard = () => {
               <Button variant="outline" onClick={() => setForm(null)}>إلغاء</Button>
             </div>
           </div>
-        )}
+  );
+
+  if (!ready) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin" /></div>;
+  const shown = filter === "all" ? posts : posts.filter((p) => p.category === filter);
+  const label = (c: string) => csrItems.find((i) => i.id === c)?.title ?? c;
+
+  return (
+    <div dir="rtl" className="min-h-screen bg-background">
+      <header className="border-b bg-card">
+        <div className="container flex items-center justify-between py-4">
+          <div className="flex items-center gap-2"><Newspaper className="text-primary" /><h1 className="font-black text-lg">لوحة التسويق والمبيعات</h1></div>
+          <Button variant="outline" size="sm" onClick={async () => { await supabase.auth.signOut(); navigate("/admin-login"); }}>
+            <LogOut className="w-4 h-4 ms-1" /> خروج
+          </Button>
+        </div>
+      </header>
+      <div className="container pt-6 flex gap-2">
+        <Button variant={tab === "preview" ? "default" : "outline"} onClick={() => setTab("preview")}>معاينة الصفحة وتعديلها</Button>
+        <Button variant={tab === "list" ? "default" : "outline"} onClick={() => setTab("list")}>قائمة الأخبار</Button>
+      </div>
+      {form && <div className="container pt-6">{postForm}</div>}
+      {tab === "preview" && (
+        <div className="container py-6">
+          <p className="text-sm text-muted-foreground mb-3">هذي نفس صفحة الأخبار كما يراها الزوار. اضغط ✏️ للتعديل أو ✕ للحذف.</p>
+          <div className="rounded-2xl border overflow-hidden">
+            <NewsContent
+              editable
+              onEditPost={(p) => { setForm({ ...p, event_date: p.event_date ?? "" }); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+              onAddPost={(cat) => { setForm({ ...empty, category: cat }); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            />
+          </div>
+        </div>
+      )}
+      {tab === "list" && <main className="container py-8 space-y-6">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
+          <Stat label="كل الأخبار" n={posts.length} />
+          {csrItems.map((c) => <Stat key={c.id} label={c.title} n={posts.filter((p) => p.category === c.id).length} />)}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant={filter === "all" ? "default" : "outline"} onClick={() => setFilter("all")}>الكل</Button>
+          {csrItems.map((c) => <Button key={c.id} size="sm" variant={filter === c.id ? "default" : "outline"} onClick={() => setFilter(c.id)}>{c.title}</Button>)}
+          <Button className="ms-auto" onClick={() => setForm({ ...empty, category: filter === "all" ? empty.category : filter })}><Plus className="w-4 h-4 ms-1" /> خبر جديد</Button>
+        </div>
+
 
         <div className="grid md:grid-cols-2 gap-4">
           {shown.length === 0 && <p className="text-muted-foreground text-sm">لا توجد أخبار.</p>}
@@ -131,7 +156,7 @@ const MarketingDashboard = () => {
             </div>
           ))}
         </div>
-      </main>
+      </main>}
     </div>
   );
 };

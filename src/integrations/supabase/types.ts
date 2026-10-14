@@ -803,6 +803,60 @@ export type Database = {
         }
         Relationships: []
       }
+      news_categories: {
+        Row: {
+          created_at: string
+          description: string
+          icon: string
+          id: string
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          icon?: string
+          id?: string
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          icon?: string
+          id?: string
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      news_page_settings: {
+        Row: {
+          hero_subtitle: string
+          hero_title: string
+          id: number
+          section_title: string
+          updated_at: string
+        }
+        Insert: {
+          hero_subtitle?: string
+          hero_title?: string
+          id?: number
+          section_title?: string
+          updated_at?: string
+        }
+        Update: {
+          hero_subtitle?: string
+          hero_title?: string
+          id?: number
+          section_title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       news_posts: {
         Row: {
           body: string
