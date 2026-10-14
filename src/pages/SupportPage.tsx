@@ -43,9 +43,6 @@ const SupportPage = () => {
                 </a>
               </Button>
             </div>
-            <p className="text-xs text-muted-foreground mt-6">
-              {en ? "Never share your password with anyone." : "لا ترسل كلمة المرور لأي أحد."}
-            </p>
           </section>
         </main>
         <Footer />
