@@ -15,10 +15,11 @@ import {
   Bot,
 } from "lucide-react";
 import { ChevronDown } from "lucide-react";
-import { csrItems } from "@/pages/NewsPage";
+import { useNewsCategories, iconFor } from "@/lib/news";
 
 const NewsCsrMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
   const [open, setOpen] = useState(true);
+  const { data: csrItems = [] } = useNewsCategories();
   return (
     <div>
       <button type="button" onClick={() => setOpen((o) => !o)}
@@ -32,7 +33,7 @@ const NewsCsrMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
             <li key={c.id}>
               <Link to={`/news#${c.id}`} onClick={onNavigate}
                 className="flex items-center gap-2 rounded-md p-2 text-sm hover:bg-muted transition-colors">
-                <c.icon className="w-4 h-4 text-primary shrink-0" />
+                {(() => { const I = iconFor(c.icon); return <I className="w-4 h-4 text-primary shrink-0" />; })()}
                 <span className="text-foreground">{c.title}</span>
               </Link>
             </li>
