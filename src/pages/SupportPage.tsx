@@ -1,5 +1,4 @@
 import { Headset, MessageCircle, Phone } from "lucide-react";
-import MetroHero from "@/components/ui/scroll-locked-video-hero";
 import Seo from "@/components/Seo";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
@@ -21,11 +20,6 @@ const SupportPage = () => {
       <div className="min-h-screen flex flex-col" dir={dir}>
         <TopBar />
         <Navbar />
-        <MetroHero
-          title={en ? "TECHNICAL SUPPORT" : "الدعم الفني"}
-          scrollHint={en ? "SCROLL" : "مرّر للأسفل"}
-          tagline={en ? "We are here to help you" : "نحن هنا لمساعدتك"}
-        />
         <main className="container flex-1 py-12">
           <section className="card-modern max-w-2xl mx-auto p-8 text-center">
             <div className="w-16 h-16 rounded-2xl gradient-primary flex items-center justify-center mx-auto mb-4">
