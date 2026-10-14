@@ -29,6 +29,13 @@
       "when": 1792001002423,
       "tag": "0003_trainer_set_student_program_text",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1792002539815,
+      "tag": "0004_add_marketing_role",
+      "breakpoints": true
     }
   ]
 }
