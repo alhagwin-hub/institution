@@ -1,6 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 
-export type AppRole = "admin" | "user" | "trainer";
+export type AppRole = "admin" | "user" | "trainer" | "marketing";
 
 /** Returns the roles of the currently signed-in user (server-checked). */
 export const getCurrentUserRoles = async (): Promise<AppRole[]> => {

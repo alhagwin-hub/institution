@@ -1,4 +1,6 @@
 import Seo from "@/components/Seo";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { HeartHandshake, GraduationCap, Handshake, Megaphone, Trophy, Newspaper } from "lucide-react";
 import { motion } from "framer-motion";
 import TopBar from "@/components/TopBar";
@@ -15,7 +17,12 @@ export const csrItems = [
   { id: "competitions", icon: Trophy, title: "مسابقات تشجيعية", desc: "مسابقات تحفّز المتدربين وتكرّم المتميزين منهم." },
 ];
 
-const NewsPage = () => (
+const NewsPage = () => {
+  const { data: posts = [] } = useQuery({
+    queryKey: ["news_posts"],
+    queryFn: async () => (await supabase.from("news_posts").select("*").eq("is_published", true).order("event_date", { ascending: false, nullsFirst: false })).data ?? [],
+  });
+  return (
   <PageTransition>
     <Seo title="الأخبار والمسؤولية المجتمعية | معهد بناء المستقبل المشرق" description="أخبار المعهد ومبادرات المسؤولية المجتمعية: خدمة مجتمعية، دورات مجانية، شراكات، فعاليات توعوية ومسابقات." path="/news" />
     <div className="min-h-screen flex flex-col">
@@ -42,8 +49,18 @@ const NewsPage = () => (
                 <div>
                   <h3 className="text-lg font-bold text-card-foreground">{s.title}</h3>
                   <p className="text-muted-foreground text-xs mt-1">{s.desc}</p>
-                  <p className="text-muted-foreground text-xs mt-3">لا توجد أخبار منشورة بعد.</p>
                 </div>
+              </div>
+              <div className="mt-4 space-y-4">
+                {posts.filter((p) => p.category === s.id).length === 0 && <p className="text-muted-foreground text-xs">لا توجد أخبار منشورة بعد.</p>}
+                {posts.filter((p) => p.category === s.id).map((p) => (
+                  <article key={p.id} className="border-t pt-4">
+                    {p.image_url && <img src={p.image_url} alt={p.title} className="w-full h-44 object-cover rounded-lg mb-3" loading="lazy" />}
+                    {p.event_date && <div className="text-xs text-primary">{p.event_date}</div>}
+                    <h4 className="font-bold text-card-foreground">{p.title}</h4>
+                    <p className="text-sm text-muted-foreground whitespace-pre-line mt-1">{p.body}</p>
+                  </article>
+                ))}
               </div>
             </motion.div>
           ))}
@@ -52,6 +69,7 @@ const NewsPage = () => (
       <Footer />
     </div>
   </PageTransition>
-);
+  );
+};
 
 export default NewsPage;
