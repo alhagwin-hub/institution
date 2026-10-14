@@ -146,7 +146,27 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://bbf.edu.sa/courses/843f1f01-fa71-4adb-85a8-fdc9db42e90d</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bbf.edu.sa/courses/2320bdae-51af-431c-94c0-80931b456016</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bbf.edu.sa/courses/5aed795c-7874-4073-803b-64d290dd46b2</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://bbf.edu.sa/courses/5bc1ddb3-6dfa-4837-83d7-2abda30eeb66</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bbf.edu.sa/courses/5efa3234-9be2-47b4-8b45-b213d7d37a06</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -157,6 +177,11 @@
   </url>
   <url>
     <loc>https://bbf.edu.sa/courses/138c164b-b24c-4b11-a053-05d5776f4794</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bbf.edu.sa/courses/c16ab112-fc6b-46f3-9e35-0dc65d1c73b1</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
