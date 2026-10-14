@@ -1827,6 +1827,10 @@ export type Database = {
         Args: { _course_id: string; _student_id: string }
         Returns: undefined
       }
+      trainer_set_student_program: {
+        Args: { _student_id: string; _title: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user" | "trainer"
