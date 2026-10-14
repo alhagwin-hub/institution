@@ -700,7 +700,7 @@ const correctText = (q: QRow) => {
 
 const QuizResults = ({ quizId }: { quizId: string }) => {
   const qc = useQueryClient();
-  const [grades, setGrades] = useState<Record<string, string>>({});
+  const [marks, setMarks] = useState<Record<string, Record<string, boolean>>>({});
   const [openStudent, setOpenStudent] = useState<string | null>(null);
 
   const { data: allQuestions } = useQuery({
@@ -724,10 +724,10 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
   });
 
   const gradeMut = useMutation({
-    mutationFn: async ({ userId, score }: { userId: string; score: number }) => {
+    mutationFn: async ({ userId, score, m }: { userId: string; score: number; m: Record<string, boolean> }) => {
       const { error } = await supabase
         .from("quiz_submissions")
-        .update({ score, needs_review: false })
+        .update({ score, needs_review: false, marks: m })
         .eq("quiz_id", quizId).eq("user_id", userId);
       if (error) throw error;
     },
@@ -754,7 +754,7 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
     queryKey: ["quiz-results", quizId],
     queryFn: async () => {
       const [{ data: subs, error }, { data: assigns, error: e2 }, { data: violations, error: e3 }] = await Promise.all([
-        supabase.from("quiz_submissions").select("user_id, score, total, submitted_at, needs_review, answers").eq("quiz_id", quizId),
+        supabase.from("quiz_submissions").select("user_id, score, total, submitted_at, needs_review, answers, marks").eq("quiz_id", quizId),
         supabase.from("quiz_assignments").select("user_id").eq("quiz_id", quizId),
         supabase.from("quiz_violations").select("user_id, count").eq("quiz_id", quizId),
       ]);
@@ -779,6 +779,7 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
           violations: violMap.get(a.user_id as string) || 0,
           needs_review: !!sub?.needs_review,
           answers: (sub?.answers || {}) as Record<string, unknown>,
+          marks: ((sub as { marks?: unknown } | undefined)?.marks || {}) as Record<string, boolean>,
         };
       });
     },
@@ -820,7 +821,7 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
                 <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-muted text-muted-foreground">لم يؤدِّ الاختبار</span>
               ) : (
                 <span className={`text-[11px] font-bold px-2 py-1 rounded-full ${r.needs_review ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"}`}>
-                  {r.needs_review ? "بانتظار التصحيح — " : ""}{r.score} / {r.total}
+                  {r.needs_review ? "بانتظار التصحيح" : `${r.score} / ${r.total}`}
                 </span>
               )}
             </div>
@@ -831,43 +832,49 @@ const QuizResults = ({ quizId }: { quizId: string }) => {
               {(allQuestions || []).map((q, idx) => {
                 const a = answerText(r.answers[q.id], q);
                 const expected = correctText(q);
-                const isAuto = q.question_type !== "essay";
-                const isCorrect = isAuto && expected !== "" &&
-                  a.text.trim().toLowerCase() === expected.trim().toLowerCase();
+                const cur = (marks[r.user_id] ?? r.marks)[q.id];
+                const setMark = (v: boolean) => setMarks({ ...marks, [r.user_id]: { ...(marks[r.user_id] ?? r.marks), [q.id]: v } });
                 return (
                   <div key={q.id} className="space-y-1.5 border-b border-border/60 last:border-0 pb-2 last:pb-0">
                     <p className="text-[11px] font-bold">
                       {idx + 1}. {q.question} <span className="text-muted-foreground">({q.points} درجة)</span>
                     </p>
                     <p className="text-[11px]">
-                      <span className="text-muted-foreground">الإجابة: </span>
-                      <span className={isAuto && expected !== "" ? (isCorrect ? "text-green-700 font-semibold" : "text-destructive font-semibold") : ""}>
-                        {a.text || "لا توجد إجابة"}
-                      </span>
+                      <span className="text-muted-foreground">إجابة الطالب: </span>
+                      <span className="font-semibold">{a.text || "لا توجد إجابة"}</span>
                     </p>
-                    {isAuto && expected !== "" && !isCorrect && (
-                      <p className="text-[11px] text-muted-foreground">الإجابة الصحيحة: {expected}</p>
+                    {expected !== "" && (
+                      <p className="text-[11px] text-muted-foreground">الإجابة النموذجية: {expected}</p>
                     )}
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => setMark(true)}
+                        className={`text-[11px] font-bold px-3 py-1 rounded-lg border ${cur === true ? "bg-green-600 text-white border-green-600" : "border-border hover:bg-muted"}`}>صح ✓</button>
+                      <button type="button" onClick={() => setMark(false)}
+                        className={`text-[11px] font-bold px-3 py-1 rounded-lg border ${cur === false ? "bg-destructive text-destructive-foreground border-destructive" : "border-border hover:bg-muted"}`}>خطأ ✗</button>
+                    </div>
                     {a.media_url && <TaskMediaViewer path={a.media_url} kind={a.media_kind} />}
                   </div>
                 );
               })}
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] text-muted-foreground">الدرجة النهائية</span>
-                <input
-                  type="number" min={0} max={r.total ?? undefined}
-                  value={grades[r.user_id] ?? String(r.score)}
-                  onChange={(e) => setGrades({ ...grades, [r.user_id]: e.target.value })}
-                  className="input-base w-24"
-                />
-                <button
-                  onClick={() => gradeMut.mutate({ userId: r.user_id, score: Number(grades[r.user_id] ?? r.score) })}
-                  disabled={gradeMut.isPending}
-                  className="gradient-primary text-white text-[11px] font-bold px-3 py-1.5 rounded-lg disabled:opacity-50"
-                >
-                  حفظ الدرجة
-                </button>
-              </div>
+              {(() => {
+                const m = marks[r.user_id] ?? r.marks;
+                const qs = allQuestions || [];
+                const done = qs.every((q) => typeof m[q.id] === "boolean");
+                const score = qs.reduce((t, q) => t + (m[q.id] ? q.points : 0), 0);
+                return (
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-bold">الدرجة: {score} / {r.total}</span>
+                    <button
+                      onClick={() => gradeMut.mutate({ userId: r.user_id, score, m })}
+                      disabled={gradeMut.isPending || !done}
+                      className="gradient-primary text-white text-[11px] font-bold px-3 py-1.5 rounded-lg disabled:opacity-50"
+                    >
+                      حفظ التصحيح
+                    </button>
+                    {!done && <span className="text-[10px] text-muted-foreground">صحّح كل الأسئلة أولًا</span>}
+                  </div>
+                );
+              })()}
             </div>
           )}
         </div>

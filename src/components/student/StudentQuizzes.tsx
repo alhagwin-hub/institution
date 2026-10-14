@@ -52,9 +52,9 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
     queryKey: ["student-quiz-submissions", userId],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from("quiz_submissions").select("quiz_id, score, total").eq("user_id", userId);
+        .from("quiz_submissions").select("quiz_id, score, total, needs_review").eq("user_id", userId);
       if (error) throw error;
-      return data as { quiz_id: string; score: number; total: number }[];
+      return data as { quiz_id: string; score: number; total: number; needs_review: boolean }[];
     },
   });
 
@@ -97,7 +97,7 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
       submittedRef.current = true;
       violationsRef.current = 0;
       qc.invalidateQueries({ queryKey: ["student-quiz-submissions", userId] });
-      toast.success(res ? `تم التسليم — درجتك ${res.score} من ${res.total}` : tw(kind, "تم تسليم الاختبار"));
+      void res; toast.success(tw(kind, "تم تسليم الاختبار — بانتظار تصحيح المدرب"));
       await exitLock();
       setActive(null);
       setAnswers({});
@@ -231,7 +231,7 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
               </div>
               {sub ? (
                 <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-green-100 text-green-700">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> {sub.score} / {sub.total}
+                  <CheckCircle2 className="w-3.5 h-3.5" /> {sub.needs_review ? "بانتظار التصحيح" : `${sub.score} / ${sub.total}`}
                 </span>
               ) : (
                 <button

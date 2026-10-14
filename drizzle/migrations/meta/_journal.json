@@ -8,6 +8,13 @@
       "when": 1791829968386,
       "tag": "0000_meet_link_attendance",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791981080699,
+      "tag": "0001_manual_quiz_grading",
+      "breakpoints": true
     }
   ]
 }

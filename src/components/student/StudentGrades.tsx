@@ -19,13 +19,13 @@ const StudentGrades = ({ userId }: { userId: string }) => {
     queryFn: async () => {
       const [{ data: manual }, { data: quizSubs }, { data: assignSubs }] = await Promise.all([
         supabase.from("grade_entries").select("title, kind, score, max_score, graded_at").eq("user_id", userId).order("graded_at", { ascending: false }),
-        supabase.from("quiz_submissions").select("quiz_id, score, total, quizzes(title)").eq("user_id", userId),
+        supabase.from("quiz_submissions").select("quiz_id, score, total, needs_review, quizzes(title)").eq("user_id", userId),
         supabase.from("assignment_submissions").select("assignment_id, grade, assignments(title, max_points)").eq("user_id", userId),
       ]);
 
       const items: Item[] = [];
       (manual || []).forEach((m: any) => items.push({ title: m.title, kind: KIND_LABEL[m.kind] || m.kind, score: Number(m.score), max: Number(m.max_score) }));
-      (quizSubs || []).forEach((q: any) => items.push({ title: q.quizzes?.title || "اختبار", kind: "اختبار إلكتروني", score: Number(q.score), max: Number(q.total) }));
+      (quizSubs || []).filter((q: any) => !q.needs_review).forEach((q: any) => items.push({ title: q.quizzes?.title || "اختبار", kind: "اختبار إلكتروني", score: Number(q.score), max: Number(q.total) }));
       (assignSubs || []).forEach((a: any) => {
         if (a.grade !== null) items.push({ title: a.assignments?.title || "واجب", kind: "واجب", score: Number(a.grade), max: Number(a.assignments?.max_points || 10) });
       });

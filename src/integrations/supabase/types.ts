@@ -1070,6 +1070,7 @@ export type Database = {
           answers: Json
           created_at: string
           id: string
+          marks: Json
           needs_review: boolean
           quiz_id: string
           score: number
@@ -1082,6 +1083,7 @@ export type Database = {
           answers?: Json
           created_at?: string
           id?: string
+          marks?: Json
           needs_review?: boolean
           quiz_id: string
           score?: number
@@ -1094,6 +1096,7 @@ export type Database = {
           answers?: Json
           created_at?: string
           id?: string
+          marks?: Json
           needs_review?: boolean
           quiz_id?: string
           score?: number
