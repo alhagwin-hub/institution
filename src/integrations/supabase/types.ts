@@ -803,6 +803,45 @@ export type Database = {
         }
         Relationships: []
       }
+      news_posts: {
+        Row: {
+          body: string
+          category: string
+          created_at: string
+          created_by: string | null
+          event_date: string | null
+          id: string
+          image_url: string | null
+          is_published: boolean
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          body?: string
+          category: string
+          created_at?: string
+          created_by?: string | null
+          event_date?: string | null
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          event_date?: string | null
+          id?: string
+          image_url?: string | null
+          is_published?: boolean
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       notification_recipients: {
         Row: {
           created_at: string
@@ -1833,7 +1872,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "user" | "trainer"
+      app_role: "admin" | "user" | "trainer" | "marketing"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1961,7 +2000,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user", "trainer"],
+      app_role: ["admin", "user", "trainer", "marketing"],
     },
   },
 } as const

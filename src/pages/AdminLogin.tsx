@@ -69,6 +69,12 @@ const AdminLogin = () => {
     const isAdmin = await isCurrentUserAdmin();
     if (!isAdmin) {
       const roles = await getCurrentUserRoles();
+      if (roles.includes("marketing")) {
+        toast.success("تم تسجيل الدخول بنجاح");
+        navigate("/marketing");
+        setIsLoading(false);
+        return;
+      }
       if (roles.includes("trainer")) {
         toast.success("تم تسجيل الدخول بنجاح");
         navigate("/trainer");

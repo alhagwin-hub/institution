@@ -11,6 +11,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import Index from "./pages/Index.tsx";
 import CoursesPage from "./pages/CoursesPage.tsx";
 import NewsPage from "./pages/NewsPage.tsx";
+import MarketingDashboard from "./pages/MarketingDashboard.tsx";
 import AboutPage from "./pages/AboutPage.tsx";
 import ContactPage from "./pages/ContactPage.tsx";
 import CourseDetailPage from "./pages/CourseDetailPage.tsx";
@@ -65,6 +66,7 @@ const AnimatedRoutes = () => {
         <Route path="/typing" element={<TypingPracticePage />} />
         <Route path="/admin-login" element={withSeo(<AdminLogin />, "دخول لوحة الإدارة", "تسجيل دخول إدارة معهد بناء المستقبل المشرق العالي للتدريب.", "/admin-login")} />
         <Route path="/admin" element={withSeo(<AdminDashboard />, "لوحة تحكم الإدارة", "لوحة إدارة الدورات والطلبات والمدفوعات في معهد بناء المستقبل المشرق.", "/admin")} />
+        <Route path="/marketing" element={withSeo(<MarketingDashboard />, "لوحة التسويق والمبيعات", "إدارة أخبار المعهد والمسؤولية المجتمعية.", "/marketing")} />
         <Route path="/trainer" element={<TrainerDashboard />} />
         <Route path="/live/:sectionId" element={<LiveRoomPage />} />
         <Route path="/student/login" element={withSeo(<StudentLogin />, "تسجيل دخول الطالب", "سجّل دخولك لحسابك في معهد بناء المستقبل المشرق لمتابعة دوراتك المدفوعة.", "/student/login")} />
