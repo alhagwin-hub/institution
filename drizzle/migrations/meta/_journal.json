@@ -15,6 +15,13 @@
       "when": 1791981080699,
       "tag": "0001_manual_quiz_grading",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792000873995,
+      "tag": "0002_trainer_set_student_course",
+      "breakpoints": true
     }
   ]
 }
