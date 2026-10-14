@@ -8,6 +8,8 @@ import {
   GraduationCap, ChevronDown, Phone, Radio, ClipboardList, Search,
 } from "lucide-react";
 import TrainerQuizzes from "@/components/trainer/TrainerQuizzes";
+import TrainerSubmissions from "@/components/trainer/TrainerSubmissions";
+import { Inbox } from "lucide-react";
 import TrainerAssignments from "@/components/trainer/TrainerAssignments";
 import TrainerPoints from "@/components/trainer/TrainerPoints";
 import TrainerGrades from "@/components/trainer/TrainerGrades";
@@ -80,7 +82,7 @@ const TrainerDashboard = () => {
   const [ready, setReady] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<"sections" | "live" | "quizzes" | "assignments" | "grades" | "content" | "notifications">("sections");
+  const [activeTab, setActiveTab] = useState<"sections" | "live" | "submissions" | "quizzes" | "assignments" | "grades" | "content" | "notifications">("sections");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Session | null>(null);
   const [form, setForm] = useState({ ...emptySession });
@@ -405,6 +407,7 @@ const TrainerDashboard = () => {
             <div className="flex gap-2 border-b border-border pb-0 overflow-x-auto">
               {[
                 { id: "sections", label: "الشُعب والجلسات", icon: Users },
+                { id: "submissions", label: "التسليمات", icon: Inbox },
                 { id: "quizzes", label: "الاختبارات", icon: ClipboardList },
                 { id: "assignments", label: "الواجبات", icon: NotebookPen },
                 { id: "grades", label: "الدرجات", icon: Award },
@@ -427,6 +430,8 @@ const TrainerDashboard = () => {
                 );
               })}
             </div>
+
+            {activeTab === "submissions" && userId && <TrainerSubmissions userId={userId} />}
 
             {activeTab === "quizzes" && userId && (
               <TrainerQuizzes userId={userId} sections={sections ?? []} />

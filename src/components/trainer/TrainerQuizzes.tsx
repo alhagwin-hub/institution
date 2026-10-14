@@ -698,7 +698,7 @@ const correctText = (q: QRow) => {
   return q.options[q.correct_index] ?? "";
 };
 
-const QuizResults = ({ quizId }: { quizId: string }) => {
+export const QuizResults = ({ quizId }: { quizId: string }) => {
   const qc = useQueryClient();
   const [marks, setMarks] = useState<Record<string, Record<string, boolean>>>({});
   const [openStudent, setOpenStudent] = useState<string | null>(null);
