@@ -33,6 +33,7 @@ import StudentResetPassword from "./pages/StudentResetPassword.tsx";
 import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
 import Terms from "./pages/Terms.tsx";
 import WhatsAppButton from "./components/WhatsAppButton.tsx";
+import SupportFloatingButton from "./components/SupportFloatingButton";
 import InstallAppBanner from "./components/InstallAppBanner.tsx";
 import GeometricBackground from "./components/ui/geometric-background.tsx";
 import Seo from "./components/Seo.tsx";
@@ -97,6 +98,7 @@ const App = () => (
           <StudentAuthProvider>
             <GeometricBackground />
             <AnimatedRoutes />
+            <SupportFloatingButton />
             <WhatsAppButton />
             <InstallAppBanner />
           </StudentAuthProvider>
