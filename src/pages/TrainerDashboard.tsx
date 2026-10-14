@@ -57,7 +57,33 @@ type Session = {
   location: string | null;
   sort_order: number;
 };
-type Student = { user_id: string; full_name: string; full_name_ar?: string | null; full_name_en?: string | null; phone: string | null; enrolled_course_id?: string | null };
+type Student = { user_id: string; full_name: string; full_name_ar?: string | null; full_name_en?: string | null; phone: string | null; enrolled_course_title?: string | null };
+
+const ProgramEditor = ({ initial, pending, onSave }: { initial: string; pending: boolean; onSave: (t: string) => void }) => {
+  const [val, setVal] = useState(initial);
+  useEffect(() => setVal(initial), [initial]);
+  const changed = val.trim() && val.trim() !== initial;
+  return (
+    <div className="mt-1 flex gap-1">
+      <input
+        value={val}
+        onChange={(e) => setVal(e.target.value)}
+        placeholder="اكتب برنامج الطالب"
+        maxLength={200}
+        className="flex-1 min-w-0 text-[11px] rounded-md border border-border bg-background px-1.5 py-1"
+      />
+      {changed && (
+        <button
+          onClick={() => onSave(val.trim())}
+          disabled={pending}
+          className="text-[11px] font-bold px-2 rounded-md bg-primary text-primary-foreground disabled:opacity-50"
+        >
+          حفظ
+        </button>
+      )}
+    </div>
+  );
+};
 
 const STATUS = [
   { value: "present", label: "حاضر", cls: "bg-green-100 text-green-700" },
@@ -149,7 +175,7 @@ const TrainerDashboard = () => {
       const ids = (data || []).map((r) => r.user_id as string);
       if (ids.length === 0) return [] as Student[];
       const { data: profs, error: e2 } = await supabase
-        .from("profiles").select("user_id, full_name, full_name_ar, full_name_en, phone, enrolled_course_id").in("user_id", ids);
+        .from("profiles").select("user_id, full_name, full_name_ar, full_name_en, phone, enrolled_course_title").in("user_id", ids);
       if (e2) throw e2;
       return profs as Student[];
     },
@@ -201,8 +227,8 @@ const TrainerDashboard = () => {
 
 
   const setCourseMut = useMutation({
-    mutationFn: async ({ studentId, courseId }: { studentId: string; courseId: string }) => {
-      const { error } = await supabase.rpc("trainer_set_student_course", { _student_id: studentId, _course_id: courseId });
+    mutationFn: async ({ studentId, title }: { studentId: string; title: string }) => {
+      const { error } = await supabase.rpc("trainer_set_student_program", { _student_id: studentId, _title: title });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -684,18 +710,11 @@ const TrainerDashboard = () => {
                             <div key={st.user_id} className="py-2.5 flex items-center gap-2">
                               <div className="flex-1 min-w-0">
                                 <p className="text-xs font-bold text-card-foreground">{st.full_name || "متدرب"}</p>
-                                <select
-                                  value={st.enrolled_course_id || ""}
-                                  onChange={(e) => e.target.value && setCourseMut.mutate({ studentId: st.user_id, courseId: e.target.value })}
-                                  disabled={setCourseMut.isPending}
-                                  title="برنامج الطالب"
-                                  className="mt-1 w-full text-[11px] rounded-md border border-border bg-background px-1.5 py-1"
-                                >
-                                  <option value="">— اختر برنامج الطالب —</option>
-                                  {allCourses?.map((c) => (
-                                    <option key={c.id} value={c.id}>{c.title}</option>
-                                  ))}
-                                </select>
+                                <ProgramEditor
+                                  initial={st.enrolled_course_title || ""}
+                                  pending={setCourseMut.isPending}
+                                  onSave={(title) => setCourseMut.mutate({ studentId: st.user_id, title })}
+                                />
                                 {st.phone && (
                                   <p className="text-[11px] text-muted-foreground inline-flex items-center gap-1 mt-0.5" dir="ltr">
                                     <Phone className="w-3 h-3" /> {st.phone}
