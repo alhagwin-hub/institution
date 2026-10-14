@@ -233,17 +233,27 @@ const Navbar = () => {
                 </ul>
               </NavigationMenuContent>
             </NavigationMenuItem>
+            <NavigationMenuItem>
+              <NavigationMenuLink asChild>
+                <Link
+                  to="/support"
+                  className={cn(
+                    "inline-flex h-9 items-center px-4 rounded-lg text-sm font-medium transition-colors",
+                    isActive("/support")
+                      ? "text-primary bg-primary-light"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  )}
+                >
+                  {lang === "en" ? "Technical Support" : "الدعم الفني"}
+                </Link>
+              </NavigationMenuLink>
+            </NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>
 
         {/* أزرار جانب اليسار */}
         <div className="hidden md:flex items-center gap-2 shrink-0">
           <LanguageToggle />
-          <Button asChild variant="ghost" size="sm">
-            <a href="https://wa.me/966578979670" target="_blank" rel="noopener noreferrer">
-              {lang === "en" ? "Support" : "الدعم الفني"}
-            </a>
-          </Button>
           <Button asChild variant="outline" size="sm">
             <Link to={studentLink.href} className="gap-1.5">
               <studentLink.icon className="w-3.5 h-3.5" />
@@ -301,15 +311,9 @@ const Navbar = () => {
               <MobileLink to="/contact" onClose={() => setMobileOpen(false)}>
                 {t("contact")}
               </MobileLink>
-              <a
-                href="https://wa.me/966578979670"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setMobileOpen(false)}
-                className="px-3 py-2.5 rounded-lg text-sm font-medium text-foreground hover:bg-muted"
-              >
+              <MobileLink to="/support" onClose={() => setMobileOpen(false)}>
                 {lang === "en" ? "Technical Support" : "الدعم الفني"}
-              </a>
+              </MobileLink>
 
               <div className="h-px bg-border my-1" />
 
