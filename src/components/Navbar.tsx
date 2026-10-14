@@ -69,7 +69,7 @@ const Navbar = () => {
   const location = useLocation();
   const { user } = useStudentAuth();
   const { data: categories = [] } = useCategories();
-  const { t, dir } = useLanguage();
+  const { t, dir, lang } = useLanguage();
   const info = useInstituteInfo();
 
   useEffect(() => {
@@ -239,6 +239,11 @@ const Navbar = () => {
         {/* أزرار جانب اليسار */}
         <div className="hidden md:flex items-center gap-2 shrink-0">
           <LanguageToggle />
+          <Button asChild variant="ghost" size="sm">
+            <a href="https://wa.me/966578979670" target="_blank" rel="noopener noreferrer">
+              {lang === "en" ? "Support" : "الدعم الفني"}
+            </a>
+          </Button>
           <Button asChild variant="outline" size="sm">
             <Link to={studentLink.href} className="gap-1.5">
               <studentLink.icon className="w-3.5 h-3.5" />
@@ -296,6 +301,15 @@ const Navbar = () => {
               <MobileLink to="/contact" onClose={() => setMobileOpen(false)}>
                 {t("contact")}
               </MobileLink>
+              <a
+                href="https://wa.me/966578979670"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="px-3 py-2.5 rounded-lg text-sm font-medium text-foreground hover:bg-muted"
+              >
+                {lang === "en" ? "Technical Support" : "الدعم الفني"}
+              </a>
 
               <div className="h-px bg-border my-1" />
 
