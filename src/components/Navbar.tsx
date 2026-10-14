@@ -12,7 +12,6 @@ import {
   Info,
   Sparkles,
   Briefcase,
-  Bot,
 } from "lucide-react";
 import { ChevronDown } from "lucide-react";
 import { useNewsCategories, iconFor } from "@/lib/news";

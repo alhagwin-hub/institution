@@ -26,11 +26,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://bbf.edu.sa/assistant</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://bbf.edu.sa/privacy-policy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
