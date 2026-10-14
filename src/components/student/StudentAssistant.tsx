@@ -131,3 +131,16 @@ const StudentAssistant = () => {
 };
 
 export default StudentAssistant;
+
+export const StudentSupportCard = () => (
+  <section className="mb-8 card-modern p-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 className="text-lg font-bold text-foreground">الدعم الفني</h2>
+      <p className="text-sm text-muted-foreground">تواجه مشكلة في الموقع؟ تواصل معنا وبنساعدك.</p>
+    </div>
+    <div className="flex gap-2">
+      <Button asChild><a href="https://wa.me/966578979670" target="_blank" rel="noopener noreferrer">واتساب الدعم</a></Button>
+      <Button asChild variant="outline"><a href="tel:0578979670" dir="ltr">0578979670</a></Button>
+    </div>
+  </section>
+);
