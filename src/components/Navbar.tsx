@@ -14,6 +14,34 @@ import {
   Briefcase,
   Bot,
 } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { csrItems } from "@/pages/NewsPage";
+
+const NewsCsrMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
+  const [open, setOpen] = useState(true);
+  return (
+    <div>
+      <button type="button" onClick={() => setOpen((o) => !o)}
+        className="w-full flex items-center justify-between rounded-md p-2.5 text-sm font-semibold hover:bg-muted transition-colors">
+        <span>المسؤولية المجتمعية</span>
+        <ChevronDown className={`w-4 h-4 text-primary transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <ul className="ps-3 mt-1 space-y-0.5">
+          {csrItems.map((c) => (
+            <li key={c.id}>
+              <Link to={`/news#${c.id}`} onClick={onNavigate}
+                className="flex items-center gap-2 rounded-md p-2 text-sm hover:bg-muted transition-colors">
+                <c.icon className="w-4 h-4 text-primary shrink-0" />
+                <span className="text-foreground">{c.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
 import { useInstituteInfo } from "@/hooks/useInstituteInfo";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import { useCategories } from "@/hooks/useCoursesData";
@@ -159,67 +187,17 @@ const Navbar = () => {
               </NavigationMenuContent>
             </NavigationMenuItem>
 
-            {/* خدماتنا - قائمة منسدلة بوصف */}
+            {/* الأخبار */}
             <NavigationMenuItem>
               <NavigationMenuTrigger
-                className={cn(
-                  "h-9 px-4 text-sm",
-                  isActive("/services") && "text-primary bg-primary-light"
-                )}
+                className={cn("h-9 px-4 text-sm", isActive("/news") && "text-primary bg-primary-light")}
               >
-                {t("services")}
+                الأخبار
               </NavigationMenuTrigger>
               <NavigationMenuContent>
-                <ul className="grid w-[380px] gap-1 p-3">
-                  <li>
-                    <NavigationMenuLink asChild>
-                      <Link
-                        to="/services"
-                        className="flex items-start gap-3 rounded-md p-3 hover:bg-muted transition-colors"
-                      >
-                        <Award className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                        <div>
-                          <div className="text-sm font-semibold">{t("allServices")}</div>
-                          <div className="text-xs text-muted-foreground mt-0.5">
-                            {t("allServicesDesc")}
-                          </div>
-                        </div>
-                      </Link>
-                    </NavigationMenuLink>
-                  </li>
-                  <li>
-                    <NavigationMenuLink asChild>
-                      <Link
-                        to="/courses"
-                        className="flex items-start gap-3 rounded-md p-3 hover:bg-muted transition-colors"
-                      >
-                        <Briefcase className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                        <div>
-                          <div className="text-sm font-semibold">{t("programs")}</div>
-                          <div className="text-xs text-muted-foreground mt-0.5">
-                            {t("programsDesc")}
-                          </div>
-                        </div>
-                      </Link>
-                    </NavigationMenuLink>
-                  </li>
-                  <li>
-                    <NavigationMenuLink asChild>
-                      <Link
-                        to="/contact"
-                        className="flex items-start gap-3 rounded-md p-3 hover:bg-muted transition-colors"
-                      >
-                        <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-                        <div>
-                          <div className="text-sm font-semibold">{t("consult")}</div>
-                          <div className="text-xs text-muted-foreground mt-0.5">
-                            {t("consultDesc")}
-                          </div>
-                        </div>
-                      </Link>
-                    </NavigationMenuLink>
-                  </li>
-                </ul>
+                <div className="w-[300px] p-3">
+                  <NewsCsrMenu />
+                </div>
               </NavigationMenuContent>
             </NavigationMenuItem>
 
@@ -327,9 +305,8 @@ const Navbar = () => {
 
               <div className="h-px bg-border my-1" />
 
-              <MobileLink to="/services" onClose={() => setMobileOpen(false)}>
-                {t("services")}
-              </MobileLink>
+              <div className="px-3 py-2 text-xs font-bold text-muted-foreground">الأخبار</div>
+              <div className="px-1"><NewsCsrMenu onNavigate={() => setMobileOpen(false)} /></div>
               <MobileLink to="/about" onClose={() => setMobileOpen(false)}>
                 {t("about")}
               </MobileLink>

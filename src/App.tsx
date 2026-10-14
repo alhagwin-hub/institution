@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import PaymentResultPage from "./pages/PaymentResultPage";
 import { HelmetProvider } from "react-helmet-async";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -10,7 +10,7 @@ import { StudentAuthProvider } from "@/contexts/StudentAuthContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import Index from "./pages/Index.tsx";
 import CoursesPage from "./pages/CoursesPage.tsx";
-import ServicesPage from "./pages/ServicesPage.tsx";
+import NewsPage from "./pages/NewsPage.tsx";
 import AboutPage from "./pages/AboutPage.tsx";
 import ContactPage from "./pages/ContactPage.tsx";
 import CourseDetailPage from "./pages/CourseDetailPage.tsx";
@@ -57,7 +57,8 @@ const AnimatedRoutes = () => {
         <Route path="/courses" element={<CoursesPage />} />
         <Route path="/courses/:id" element={<CourseDetailPage />} />
         <Route path="/courses/:id/enroll" element={<EnrollmentFormPage />} />
-        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/news" element={<NewsPage />} />
+        <Route path="/services" element={<Navigate to="/news" replace />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/assistant" element={<AssistantPage />} />
