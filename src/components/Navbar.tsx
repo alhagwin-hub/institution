@@ -69,7 +69,7 @@ const Navbar = () => {
   const location = useLocation();
   const { user } = useStudentAuth();
   const { data: categories = [] } = useCategories();
-  const { t, dir } = useLanguage();
+  const { t, dir, lang } = useLanguage();
   const info = useInstituteInfo();
 
   useEffect(() => {
