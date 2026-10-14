@@ -85,7 +85,7 @@ const TrainerGrades = ({ userId, sections }: { userId: string; sections: Section
       const assignIds = (assigns || []).map((a) => a.id as string);
       const [{ data: qs }, { data: as }] = await Promise.all([
         quizIds.length
-          ? supabase.from("quiz_submissions").select("quiz_id, user_id, score, total").in("quiz_id", quizIds)
+          ? supabase.from("quiz_submissions").select("quiz_id, user_id, score, total").in("quiz_id", quizIds).eq("needs_review", false)
           : Promise.resolve({ data: [] as any[] }),
         assignIds.length
           ? supabase.from("assignment_submissions").select("assignment_id, user_id, grade").in("assignment_id", assignIds)
