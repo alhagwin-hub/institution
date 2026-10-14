@@ -57,7 +57,7 @@ type Session = {
   location: string | null;
   sort_order: number;
 };
-type Student = { user_id: string; full_name: string; full_name_ar?: string | null; full_name_en?: string | null; phone: string | null };
+type Student = { user_id: string; full_name: string; full_name_ar?: string | null; full_name_en?: string | null; phone: string | null; enrolled_course_id?: string | null };
 
 const STATUS = [
   { value: "present", label: "حاضر", cls: "bg-green-100 text-green-700" },
@@ -149,7 +149,7 @@ const TrainerDashboard = () => {
       const ids = (data || []).map((r) => r.user_id as string);
       if (ids.length === 0) return [] as Student[];
       const { data: profs, error: e2 } = await supabase
-        .from("profiles").select("user_id, full_name, full_name_ar, full_name_en, phone").in("user_id", ids);
+        .from("profiles").select("user_id, full_name, full_name_ar, full_name_en, phone, enrolled_course_id").in("user_id", ids);
       if (e2) throw e2;
       return profs as Student[];
     },
@@ -197,6 +197,27 @@ const TrainerDashboard = () => {
       toast.success("تمت إزالة الطالب من الشعبة");
     },
     onError: (e: Error) => toast.error(e.message),
+  });
+
+  const { data: allCourses } = useQuery({
+    queryKey: ["trainer-all-courses"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("courses").select("id,title").order("sort_order");
+      if (error) throw error;
+      return data as { id: string; title: string }[];
+    },
+  });
+
+  const setCourseMut = useMutation({
+    mutationFn: async ({ studentId, courseId }: { studentId: string; courseId: string }) => {
+      const { error } = await supabase.rpc("trainer_set_student_course", { _student_id: studentId, _course_id: courseId });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["trainer-section-students", current?.id] });
+      toast.success("تم تغيير برنامج الطالب");
+    },
+    onError: () => toast.error("تعذر تغيير البرنامج"),
   });
 
   const availableCandidates = (candidates || []).filter(
@@ -671,6 +692,18 @@ const TrainerDashboard = () => {
                             <div key={st.user_id} className="py-2.5 flex items-center gap-2">
                               <div className="flex-1 min-w-0">
                                 <p className="text-xs font-bold text-card-foreground">{st.full_name || "متدرب"}</p>
+                                <select
+                                  value={st.enrolled_course_id || ""}
+                                  onChange={(e) => e.target.value && setCourseMut.mutate({ studentId: st.user_id, courseId: e.target.value })}
+                                  disabled={setCourseMut.isPending}
+                                  title="برنامج الطالب"
+                                  className="mt-1 w-full text-[11px] rounded-md border border-border bg-background px-1.5 py-1"
+                                >
+                                  <option value="">— اختر برنامج الطالب —</option>
+                                  {allCourses?.map((c) => (
+                                    <option key={c.id} value={c.id}>{c.title}</option>
+                                  ))}
+                                </select>
                                 {st.phone && (
                                   <p className="text-[11px] text-muted-foreground inline-flex items-center gap-1 mt-0.5" dir="ltr">
                                     <Phone className="w-3 h-3" /> {st.phone}
