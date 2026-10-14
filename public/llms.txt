@@ -12,7 +12,6 @@ professional certification and diploma programs, with online registration and pa
 - [الأخبار / News](/news): أخبار المعهد والمسؤولية المجتمعية.
 - [من نحن / About](/about): رؤية المعهد ورسالته واعتماداته.
 - [تواصل معنا / Contact](/contact): العنوان وأرقام التواصل وساعات العمل.
-- [المساعد الرقمي / Digital Assistant](/assistant): مساعد يجيب عن أسئلة الدورات والمناهج والتسجيل.
 
 ## Optional
 
