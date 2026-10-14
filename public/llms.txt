@@ -9,7 +9,7 @@ professional certification and diploma programs, with online registration and pa
 
 - [الرئيسية / Home](/): نبذة عن المعهد وأبرز الدورات والخدمات.
 - [الدورات / Courses](/courses): قائمة الدورات التدريبية وتصنيفاتها وأسعارها.
-- [الخدمات / Services](/services): خدمات التدريب والاستشارات التي يقدمها المعهد.
+- [الأخبار / News](/news): أخبار المعهد والمسؤولية المجتمعية.
 - [من نحن / About](/about): رؤية المعهد ورسالته واعتماداته.
 - [تواصل معنا / Contact](/contact): العنوان وأرقام التواصل وساعات العمل.
 - [المساعد الرقمي / Digital Assistant](/assistant): مساعد يجيب عن أسئلة الدورات والمناهج والتسجيل.

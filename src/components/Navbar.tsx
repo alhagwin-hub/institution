@@ -14,6 +14,34 @@ import {
   Briefcase,
   Bot,
 } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { csrItems } from "@/pages/NewsPage";
+
+const NewsCsrMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
+  const [open, setOpen] = useState(true);
+  return (
+    <div>
+      <button type="button" onClick={() => setOpen((o) => !o)}
+        className="w-full flex items-center justify-between rounded-md p-2.5 text-sm font-semibold hover:bg-muted transition-colors">
+        <span>المسؤولية المجتمعية</span>
+        <ChevronDown className={`w-4 h-4 text-primary transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <ul className="ps-3 mt-1 space-y-0.5">
+          {csrItems.map((c) => (
+            <li key={c.id}>
+              <Link to={`/news#${c.id}`} onClick={onNavigate}
+                className="flex items-center gap-2 rounded-md p-2 text-sm hover:bg-muted transition-colors">
+                <c.icon className="w-4 h-4 text-primary shrink-0" />
+                <span className="text-foreground">{c.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
 import { useInstituteInfo } from "@/hooks/useInstituteInfo";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import { useCategories } from "@/hooks/useCoursesData";
@@ -277,9 +305,8 @@ const Navbar = () => {
 
               <div className="h-px bg-border my-1" />
 
-              <MobileLink to="/services" onClose={() => setMobileOpen(false)}>
-                {t("services")}
-              </MobileLink>
+              <div className="px-3 py-2 text-xs font-bold text-muted-foreground">الأخبار</div>
+              <div className="px-1"><NewsCsrMenu onNavigate={() => setMobileOpen(false)} /></div>
               <MobileLink to="/about" onClose={() => setMobileOpen(false)}>
                 {t("about")}
               </MobileLink>

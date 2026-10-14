@@ -94,7 +94,7 @@ const Index = () => {
             ))}
           </motion.div>
           <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} className="text-center mt-10">
-            <Link to="/services" className="text-primary font-semibold text-sm hover:underline inline-flex items-center gap-1">
+            <Link to="/courses" className="text-primary font-semibold text-sm hover:underline inline-flex items-center gap-1">
               {t("home.services.more")} <ArrowLeft className="w-3.5 h-3.5" />
             </Link>
           </motion.div>

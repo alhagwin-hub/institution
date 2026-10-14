@@ -24,7 +24,7 @@ const Footer = () => {
           <ul className="space-y-3 text-sm text-white/60">
             {[
               { label: t("home"), href: "/" },
-              { label: t("services"), href: "/services" },
+              { label: "الأخبار", href: "/news" },
               { label: t("courses"), href: "/courses" },
               { label: t("about"), href: "/about" },
               { label: t("contact"), href: "/contact" },
