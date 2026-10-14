@@ -1,5 +1,6 @@
 
 import { useEffect, useRef, useState } from "react"
+import heroScrubVideo from "@/assets/hero-scrub.mp4.asset.json"
 
 // ─────────────────────────────────────────────────────────────
 // THE CITY OPENS — locked scroll-scrub video hero
@@ -25,7 +26,8 @@ export interface MetroHeroProps {
   style?: React.CSSProperties
 }
 
-const DEFAULT_VIDEO = "https://cdn.21st.dev/assets/mirror/21/21a77eac28eacbb7e142016eefeaa0b4a766619e51113629a3bc6df6af066c0f.mp4"
+// Re-encoded with a keyframe on every frame so scroll-scrubbing seeks instantly.
+const DEFAULT_VIDEO = heroScrubVideo.url
 const DEFAULT_SIGNATURE = { name: "guglielmogiannattasio.exe", url: "https://www.guglielmogiannattasio.it" }
 const SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 
