@@ -199,14 +199,6 @@ const TrainerDashboard = () => {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const { data: allCourses } = useQuery({
-    queryKey: ["trainer-all-courses"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("courses").select("id,title").order("sort_order");
-      if (error) throw error;
-      return data as { id: string; title: string }[];
-    },
-  });
 
   const setCourseMut = useMutation({
     mutationFn: async ({ studentId, courseId }: { studentId: string; courseId: string }) => {
