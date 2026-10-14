@@ -46,7 +46,7 @@ const EditableText = ({ value, field, editable, className, light }: {
       <span className="inline-flex items-center gap-2">
         <Input value={v} onChange={(e) => setV(e.target.value)} className="h-9 text-foreground bg-background" />
         <Button size="sm" onClick={async () => {
-          const { error } = await supabase.from("news_page_settings").update({ [field]: v }).eq("id", 1);
+          const { error } = await supabase.from("news_page_settings").update({ [field]: v } as Partial<NewsSettings>).eq("id", 1);
           if (error) return toast.error("تعذر الحفظ");
           qc.invalidateQueries({ queryKey: ["news_page_settings"] }); setEditing(false);
         }}><Check className="w-4 h-4" /></Button>
@@ -58,7 +58,7 @@ const EditableText = ({ value, field, editable, className, light }: {
       <EditBtn onClick={() => { setV(value); setEditing(true); }} />
       {value && <XBtn title="حذف النص" onClick={async () => {
         if (!confirm("حذف هذا النص؟")) return;
-        await supabase.from("news_page_settings").update({ [field]: "" }).eq("id", 1);
+        await supabase.from("news_page_settings").update({ [field]: "" } as Partial<NewsSettings>).eq("id", 1);
         qc.invalidateQueries({ queryKey: ["news_page_settings"] });
       }} />}
     </span>
