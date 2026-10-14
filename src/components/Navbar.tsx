@@ -124,23 +124,6 @@ const Navbar = () => {
               </NavigationMenuLink>
             </NavigationMenuItem>
 
-            {/* المساعد الرقمي */}
-            <NavigationMenuItem>
-              <NavigationMenuLink asChild>
-                <Link
-                  to="/assistant"
-                  className={cn(
-                    "inline-flex h-9 items-center gap-1.5 px-4 rounded-lg text-sm font-medium transition-colors",
-                    isActive("/assistant")
-                      ? "text-primary bg-primary-light"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                  )}
-                >
-                  <Bot className="w-4 h-4" />
-                  {t("assistant.nav")}
-                </Link>
-              </NavigationMenuLink>
-            </NavigationMenuItem>
 
 
             {/* الدورات - قائمة منسدلة بالتصنيفات */}
@@ -313,9 +296,6 @@ const Navbar = () => {
               </MobileLink>
               <MobileLink to="/contact" onClose={() => setMobileOpen(false)}>
                 {t("contact")}
-              </MobileLink>
-              <MobileLink to="/assistant" onClose={() => setMobileOpen(false)}>
-                {t("assistant.nav")}
               </MobileLink>
 
               <div className="h-px bg-border my-1" />

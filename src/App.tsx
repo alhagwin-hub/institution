@@ -16,7 +16,6 @@ import AboutPage from "./pages/AboutPage.tsx";
 import ContactPage from "./pages/ContactPage.tsx";
 import CourseDetailPage from "./pages/CourseDetailPage.tsx";
 import EnrollmentFormPage from "./pages/EnrollmentFormPage.tsx";
-import AssistantPage from "./pages/AssistantPage.tsx";
 import TypingPracticePage from "./pages/TypingPracticePage.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import AdminLogin from "./pages/AdminLogin.tsx";
@@ -62,7 +61,7 @@ const AnimatedRoutes = () => {
         <Route path="/services" element={<Navigate to="/news" replace />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage />} />
-        <Route path="/assistant" element={<AssistantPage />} />
+        <Route path="/assistant" element={<Navigate to="/student/dashboard" replace />} />
         <Route path="/typing" element={<TypingPracticePage />} />
         <Route path="/admin-login" element={withSeo(<AdminLogin />, "دخول لوحة الإدارة", "تسجيل دخول إدارة معهد بناء المستقبل المشرق العالي للتدريب.", "/admin-login")} />
         <Route path="/admin" element={withSeo(<AdminDashboard />, "لوحة تحكم الإدارة", "لوحة إدارة الدورات والطلبات والمدفوعات في معهد بناء المستقبل المشرق.", "/admin")} />
