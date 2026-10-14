@@ -42,7 +42,7 @@ export default function MetroHero({
   scrollHint = "SCROLL",
   tagline = "Every door in the city is already open.",
   signature = false,
-  scrubDistance = 900,
+  scrubDistance = 450,
   className,
   style,
 }: MetroHeroProps) {
@@ -197,7 +197,7 @@ export default function MetroHero({
     section.addEventListener("touchmove", onTouchMove, { passive: false, capture: true })
 
     function frame() {
-      currentProgress += (targetProgress - currentProgress) * 0.3
+      currentProgress += (targetProgress - currentProgress) * 0.4
 
       if (duration > 0) {
         seekTo(currentProgress * duration)
