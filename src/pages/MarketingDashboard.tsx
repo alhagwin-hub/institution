@@ -74,6 +74,27 @@ const MarketingDashboard = () => {
     await supabase.from("news_posts").update({ is_published: !p.is_published }).eq("id", p.id); load();
   };
 
+  const postForm = form && (
+          <div className="card-modern p-6 space-y-3">
+            <h2 className="font-bold">{form.id ? "تعديل الخبر" : "خبر جديد"}</h2>
+            <select className="w-full border rounded-md p-2 bg-background" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+              {csrItems.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+            </select>
+            <Input placeholder="عنوان الخبر" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+            <Textarea rows={5} placeholder="تفاصيل الخبر" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
+            <div className="flex flex-wrap gap-3 items-center">
+              <label className="text-sm">التاريخ <Input type="date" value={form.event_date ?? ""} onChange={(e) => setForm({ ...form, event_date: e.target.value })} /></label>
+              <label className="text-sm">الصورة <Input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
+              <label className="flex items-center gap-2 text-sm"><Switch checked={form.is_published} onCheckedChange={(v) => setForm({ ...form, is_published: v })} /> منشور للزوار</label>
+            </div>
+            {form.image_url && <img src={form.image_url} alt="" className="h-32 rounded-lg object-cover" />}
+            <div className="flex gap-2">
+              <Button onClick={save} disabled={saving}>{saving && <Loader2 className="w-4 h-4 animate-spin ms-1" />}حفظ</Button>
+              <Button variant="outline" onClick={() => setForm(null)}>إلغاء</Button>
+            </div>
+          </div>
+  );
+
   if (!ready) return <div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin" /></div>;
   const shown = filter === "all" ? posts : posts.filter((p) => p.category === filter);
   const label = (c: string) => csrItems.find((i) => i.id === c)?.title ?? c;
@@ -92,7 +113,7 @@ const MarketingDashboard = () => {
         <Button variant={tab === "preview" ? "default" : "outline"} onClick={() => setTab("preview")}>معاينة الصفحة وتعديلها</Button>
         <Button variant={tab === "list" ? "default" : "outline"} onClick={() => setTab("list")}>قائمة الأخبار</Button>
       </div>
-      {form && <div className="container pt-6"><PostForm /></div>}
+      {form && <div className="container pt-6">{postForm}</div>}
       {tab === "preview" && (
         <div className="container py-6">
           <p className="text-sm text-muted-foreground mb-3">هذي نفس صفحة الأخبار كما يراها الزوار. اضغط ✏️ للتعديل أو ✕ للحذف.</p>
@@ -116,26 +137,6 @@ const MarketingDashboard = () => {
           <Button className="ms-auto" onClick={() => setForm({ ...empty, category: filter === "all" ? empty.category : filter })}><Plus className="w-4 h-4 ms-1" /> خبر جديد</Button>
         </div>
 
-        {false && (
-          <div>
-            <h2 className="font-bold">{form.id ? "تعديل الخبر" : "خبر جديد"}</h2>
-            <select className="w-full border rounded-md p-2 bg-background" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-              {csrItems.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-            </select>
-            <Input placeholder="عنوان الخبر" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-            <Textarea rows={5} placeholder="تفاصيل الخبر" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
-            <div className="flex flex-wrap gap-3 items-center">
-              <label className="text-sm">التاريخ <Input type="date" value={form.event_date ?? ""} onChange={(e) => setForm({ ...form, event_date: e.target.value })} /></label>
-              <label className="text-sm">الصورة <Input type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} /></label>
-              <label className="flex items-center gap-2 text-sm"><Switch checked={form.is_published} onCheckedChange={(v) => setForm({ ...form, is_published: v })} /> منشور للزوار</label>
-            </div>
-            {form.image_url && <img src={form.image_url} alt="" className="h-32 rounded-lg object-cover" />}
-            <div className="flex gap-2">
-              <Button onClick={save} disabled={saving}>{saving && <Loader2 className="w-4 h-4 animate-spin ms-1" />}حفظ</Button>
-              <Button variant="outline" onClick={() => setForm(null)}>إلغاء</Button>
-            </div>
-          </div>
-        )}
 
         <div className="grid md:grid-cols-2 gap-4">
           {shown.length === 0 && <p className="text-muted-foreground text-sm">لا توجد أخبار.</p>}
@@ -155,7 +156,7 @@ const MarketingDashboard = () => {
             </div>
           ))}
         </div>
-      </main>
+      </main>}
     </div>
   );
 };
