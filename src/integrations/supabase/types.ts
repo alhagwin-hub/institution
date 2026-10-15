@@ -346,6 +346,7 @@ export type Database = {
           end_date: string | null
           id: string
           is_live: boolean
+          meet_passcode: string | null
           meet_url: string | null
           name: string
           notes: string | null
@@ -360,6 +361,7 @@ export type Database = {
           end_date?: string | null
           id?: string
           is_live?: boolean
+          meet_passcode?: string | null
           meet_url?: string | null
           name: string
           notes?: string | null
@@ -374,6 +376,7 @@ export type Database = {
           end_date?: string | null
           id?: string
           is_live?: boolean
+          meet_passcode?: string | null
           meet_url?: string | null
           name?: string
           notes?: string | null
