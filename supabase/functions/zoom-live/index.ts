@@ -34,6 +34,12 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   try {
     const body = await req.json().catch(() => null);
+    if (body?.action === "ping_tmp") {
+      const zt = await zoomToken();
+      const zr = await fetch("https://api.zoom.us/v2/users/me/token?type=zak", { headers: { Authorization: `Bearer ${zt}` } });
+      const mr = await fetch("https://api.zoom.us/v2/users/me", { headers: { Authorization: `Bearer ${zt}` } });
+      return json({ zak: zr.status, zakBody: zr.ok ? "ok" : await zr.text(), me: mr.status, meBody: mr.ok ? "ok" : await mr.text() });
+    }
     const section_id = body?.section_id;
     const action = body?.action === "end" ? "end" : "start";
     if (typeof section_id !== "string" || !/^[0-9a-f-]{36}$/i.test(section_id)) return json({ error: "section_id required" }, 400);
