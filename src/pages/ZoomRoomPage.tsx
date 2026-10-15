@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Loader2, ExternalLink, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 const ZoomRoomPage = () => {
   const { sectionId } = useParams();
   const nav = useNavigate();
+  const [sp] = useSearchParams();
+  const isHost = sp.get("host") === "1";
   const root = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "in" | "error">("loading");
   const [msg, setMsg] = useState("");
@@ -14,7 +16,7 @@ const ZoomRoomPage = () => {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const { data, error } = await supabase.functions.invoke("zoom-signature", { body: { section_id: sectionId } });
+      const { data, error } = await supabase.functions.invoke(isHost ? "zoom-live" : "zoom-signature", { body: { section_id: sectionId, action: "start" } });
       if (cancelled) return;
       if (error || !data || data.error) {
         setMsg(data?.error || "تعذر فتح المحاضرة، حاول مرة أخرى");
@@ -22,14 +24,14 @@ const ZoomRoomPage = () => {
         return;
       }
       setExternal(data.external || "");
-      if (!data.signature) { window.location.href = data.external; return; }
+      if (!data.signature && data.external) { window.location.href = data.external; return; }
       try {
         const ZoomMtgEmbedded = (await import("@zoom/meetingsdk/embedded")).default;
         const client = ZoomMtgEmbedded.createClient();
         await client.init({ zoomAppRoot: root.current!, language: "ar-SA" as never, patchJsMedia: true, leaveOnPageUnload: true });
         await client.join({
           signature: data.signature, meetingNumber: data.meetingNumber,
-          password: data.password, userName: data.userName,
+          password: data.password, userName: data.userName, ...(data.zak ? { zak: data.zak } : {}),
         });
         if (!cancelled) setStatus("in");
       } catch (e: any) {
@@ -38,7 +40,7 @@ const ZoomRoomPage = () => {
       }
     })();
     return () => { cancelled = true; };
-  }, [sectionId]);
+  }, [sectionId, isHost]);
 
   return (
     <div dir="rtl" className="min-h-screen bg-background flex flex-col items-center justify-center p-4 gap-4">

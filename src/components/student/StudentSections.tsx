@@ -171,7 +171,7 @@ const StudentSections = ({ userId }: { userId: string }) => {
                     <GraduationCap className="w-3.5 h-3.5" /> {c.trainer}: {trainerName(current.trainer_id)}
                   </p>
                 )}
-                {current.meet_url && (
+                {current.is_live && current.meet_url && (
                   <button
                     onClick={async () => {
                       if (/zoom\.us\//i.test(current.meet_url)) { window.location.href = `/zoom/${current.id}`; return; }
@@ -181,7 +181,7 @@ const StudentSections = ({ userId }: { userId: string }) => {
                     }}
                     className="mt-3 inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors"
                   >
-                    <Radio className="w-4 h-4 animate-pulse" /> {c.joinLive}
+                    <Radio className="w-4 h-4 animate-pulse" /> {lang === "en" ? "Lecture is live — " : "المحاضرة قائمة الآن — "}{c.joinLive}
                   </button>
                 )}
                 <div className="flex flex-wrap gap-4 mt-2 text-[11px] text-white/80">
