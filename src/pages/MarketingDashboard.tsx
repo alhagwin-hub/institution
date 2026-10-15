@@ -78,6 +78,7 @@ const MarketingDashboard = () => {
           <div className="card-modern p-6 space-y-3">
             <h2 className="font-bold">{form.id ? "تعديل الخبر" : "خبر جديد"}</h2>
             <select className="w-full border rounded-md p-2 bg-background" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+              <option value="" disabled>اختر القسم</option>
               {csrItems.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
             </select>
             <Input placeholder="عنوان الخبر" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
