@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import MeetLinkEditor from "@/components/trainer/MeetLinkEditor";
 import { useNavigate, Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -555,7 +554,22 @@ const TrainerDashboard = () => {
                           {s.is_live ? "مباشر الآن" : "غير مباشر"}
                         </span>
                       </div>
-                      <MeetLinkEditor sectionId={s.id} initial={s.meet_url} initialPasscode={(s as any).meet_passcode} onSaved={() => qc.invalidateQueries({ queryKey: ["trainer-sections", userId] })} />
+                      <div className="mt-4 flex gap-2">
+                        <a href={`/zoom/${s.id}?host=1`} className="flex-1 text-center gradient-primary text-primary-foreground text-xs font-bold px-4 py-2.5 rounded-xl">
+                          {s.is_live ? "ادخل المحاضرة" : "ابدأ الآن"}
+                        </a>
+                        {s.is_live && (
+                          <button onClick={async () => {
+                            if (!confirm("إنهاء المحاضرة لجميع الطلاب؟")) return;
+                            const { error } = await supabase.functions.invoke("zoom-live", { body: { section_id: s.id, action: "end" } });
+                            if (error) return toast.error("تعذر إنهاء المحاضرة");
+                            toast.success("تم إنهاء المحاضرة");
+                            qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
+                          }} className="border border-destructive text-destructive text-xs font-bold px-3 py-2.5 rounded-xl">
+                            إنهاء
+                          </button>
+                        )}
+                      </div>
                     </motion.div>
                   ))}
                 </div>
