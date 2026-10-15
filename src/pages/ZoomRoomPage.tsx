@@ -30,7 +30,13 @@ const ZoomRoomPage = () => {
       try {
         const ZoomMtgEmbedded = (await import("@zoom/meetingsdk/embedded")).default;
         const client = ZoomMtgEmbedded.createClient();
-        await client.init({ zoomAppRoot: root.current!, language: "ar-SA" as never, patchJsMedia: true, leaveOnPageUnload: true });
+        const w = window.innerWidth, h = window.innerHeight;
+        await client.init({
+          zoomAppRoot: root.current!, language: "en-US", patchJsMedia: true, leaveOnPageUnload: true,
+          customize: {
+            video: { isResizable: true, popper: { disableDraggable: true }, viewSizes: { default: { width: w, height: Math.max(h - 60, 300) } } },
+          },
+        });
         await client.join({
           signature: data.signature, meetingNumber: data.meetingNumber,
           password: data.password, userName: data.userName, ...(data.zak ? { zak: data.zak } : {}),
@@ -67,7 +73,7 @@ const ZoomRoomPage = () => {
           </div>
         </div>
       )}
-      <div ref={root} className="w-full max-w-5xl" dir="ltr" />
+      <div ref={root} className={status === "in" ? "fixed inset-0 z-50 bg-background" : "w-full"} dir="ltr" />
     </div>
   );
 };
