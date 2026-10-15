@@ -26,7 +26,10 @@ const zoomToken = async () => {
     method: "POST", headers: { Authorization: `Basic ${btoa(`${id}:${secret}`)}` },
   });
   const d = await r.json();
-  if (!r.ok) throw new Error(`Zoom auth: ${d.reason || d.error || r.status}`);
+  if (!r.ok) {
+    const reason = String(d.reason || d.error || r.status);
+    throw new Error(/disabled/i.test(reason) ? "تطبيق الزوم غير مفعّل — فعّله من Zoom Marketplace (Activate)" : `تعذر الاتصال بالزوم: ${reason}`);
+  }
   return d.access_token as string;
 };
 
