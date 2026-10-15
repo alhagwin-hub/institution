@@ -118,6 +118,17 @@ const TrainerDashboard = () => {
   const [sectionToDelete, setSectionToDelete] = useState<Section | null>(null);
   const [editingSection, setEditingSection] = useState<Section | null>(null);
 
+  // Trainer just left the Zoom lecture → end it so students stop seeing "live"
+  useEffect(() => {
+    if (!ready) return;
+    const params = new URLSearchParams(window.location.search);
+    const sid = params.get("endLive");
+    if (!sid) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    supabase.functions.invoke("zoom-live", { body: { section_id: sid, action: "end" } })
+      .then(() => { toast.success("تم إنهاء المحاضرة"); qc.invalidateQueries(); });
+  }, [ready]);
+
   useEffect(() => {
     let mounted = true;
     (async () => {
