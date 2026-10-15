@@ -54,7 +54,10 @@ Deno.serve(async (req) => {
     const iat = Math.floor(Date.now() / 1000) - 30;
     const exp = iat + 2 * 3600;
     const signature = await sign({ appKey: sdkKey, sdkKey, mn, role: 0, iat, exp, tokenExp: exp }, sdkSecret);
+    const { data: zm } = await admin.from("zoom_meetings").select("id").eq("section_id", section_id).is("ended_at", null)
+      .order("started_at", { ascending: false }).limit(1).maybeSingle();
     return json({
+      meetingRowId: zm?.id || null,
       signature, sdkKey, meetingNumber: mn,
       password: (sec as { meet_passcode?: string } | null)?.meet_passcode || u.searchParams.get("pwd") || "",
       userName: (prof as { full_name?: string } | null)?.full_name || (claims.claims.email as string) || "طالب",
