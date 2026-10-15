@@ -48,13 +48,13 @@ const StudentRecordings = ({ userId }: { userId: string }) => {
     setLoadingId(rec.id);
     const { data, error } = await supabase.storage
       .from("lecture-recordings")
-      .createSignedUrl(rec.storage_path, 60 * 60 * 4);
+      .createSignedUrl(rec.storage_path, 60 * 10);
     setLoadingId(null);
     if (error || !data) {
       toast.error("تعذّر فتح المحاضرة");
       return;
     }
-    setPlaying({ url: data.signedUrl, title: rec.title });
+    setPlaying({ url: data.signedUrl, title: rec.title, rec } as any);
   };
 
   return (
@@ -72,7 +72,14 @@ const StudentRecordings = ({ userId }: { userId: string }) => {
         {playing && (
           <div className="space-y-2">
             <p className="text-xs font-bold">{playing.title}</p>
-            <video src={playing.url} controls autoPlay className="w-full rounded-xl bg-black" />
+            <video src={playing.url} controls autoPlay onError={async (e) => {
+              // Short-lived link expired mid-playback: re-check access and resume
+              const v = e.currentTarget; const t = v.currentTime; const rec = (playing as any).rec;
+              if (!rec) return;
+              const { data } = await supabase.storage.from("lecture-recordings").createSignedUrl(rec.storage_path, 60 * 10);
+              if (!data) { toast.error("انتهت صلاحية الوصول للتسجيل"); return; }
+              v.src = data.signedUrl; v.currentTime = t; v.play().catch(() => {});
+            }} className="w-full rounded-xl bg-black" />
           </div>
         )}
 
