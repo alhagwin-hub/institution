@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
 
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: sec } = await admin.from("course_sections").select("meet_passcode").eq("id", section_id).maybeSingle();
-    const { data: prof } = await admin.from("profiles").select("full_name").eq("id", claims.claims.sub).maybeSingle();
+    const { data: prof } = await admin.from("profiles").select("full_name").eq("user_id", claims.claims.sub).maybeSingle();
 
     const iat = Math.floor(Date.now() / 1000) - 30;
     const exp = iat + 2 * 3600;

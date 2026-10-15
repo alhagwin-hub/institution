@@ -1,0 +1,86 @@
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+
+const json = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+
+const b64url = (data: Uint8Array | string) => {
+  const bytes = typeof data === "string" ? new TextEncoder().encode(data) : data;
+  let s = "";
+  bytes.forEach((b) => (s += String.fromCharCode(b)));
+  return btoa(s).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+};
+const signJwt = async (payload: Record<string, unknown>, secret: string) => {
+  const head = b64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
+  const body = b64url(JSON.stringify(payload));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${head}.${body}`)));
+  return `${head}.${body}.${b64url(sig)}`;
+};
+
+const zoomToken = async () => {
+  const id = Deno.env.get("ZOOM_S2S_CLIENT_ID")!.trim();
+  const secret = Deno.env.get("ZOOM_S2S_CLIENT_SECRET")!.trim();
+  const acc = Deno.env.get("ZOOM_ACCOUNT_ID")!.trim();
+  const r = await fetch(`https://zoom.us/oauth/token?grant_type=account_credentials&account_id=${encodeURIComponent(acc)}`, {
+    method: "POST", headers: { Authorization: `Basic ${btoa(`${id}:${secret}`)}` },
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(`Zoom auth: ${d.reason || d.error || r.status}`);
+  return d.access_token as string;
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  try {
+    const body = await req.json().catch(() => null);
+    const section_id = body?.section_id;
+    const action = body?.action === "end" ? "end" : "start";
+    if (typeof section_id !== "string" || !/^[0-9a-f-]{36}$/i.test(section_id)) return json({ error: "section_id required" }, 400);
+
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const userClient = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: authHeader } } });
+    const token = authHeader.replace(/^Bearer\s+/i, "");
+    const { data: claims } = token ? await userClient.auth.getClaims(token) : { data: null };
+    const uid = claims?.claims?.sub as string | undefined;
+    if (!uid || claims?.claims?.role !== "authenticated") return json({ error: "Unauthorized" }, 401);
+
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const { data: sec } = await admin.from("course_sections").select("trainer_id, name").eq("id", section_id).maybeSingle();
+    const { data: isAdmin } = await admin.rpc("has_role", { _user_id: uid, _role: "admin" });
+    if (!sec || (sec.trainer_id !== uid && !isAdmin)) return json({ error: "غير مسموح" }, 403);
+
+    if (action === "end") {
+      await admin.from("course_sections").update({ is_live: false, meet_url: null, meet_passcode: null }).eq("id", section_id);
+      return json({ ok: true });
+    }
+
+    const zt = await zoomToken();
+    const mr = await fetch("https://api.zoom.us/v2/users/me/meetings", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${zt}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        topic: `محاضرة - ${sec.name}`.slice(0, 190), type: 1,
+        settings: { join_before_host: false, waiting_room: false, mute_upon_entry: true, host_video: true },
+      }),
+    });
+    const meeting = await mr.json();
+    if (!mr.ok) return json({ error: `تعذر إنشاء المحاضرة: ${meeting.message || mr.status}` }, 502);
+
+    const zr = await fetch("https://api.zoom.us/v2/users/me/token?type=zak", { headers: { Authorization: `Bearer ${zt}` } });
+    const zak = (await zr.json()).token;
+    if (!zak) return json({ error: "تعذر الحصول على صلاحية المضيف من الزوم" }, 502);
+
+    await admin.from("course_sections").update({ is_live: true, meet_url: meeting.join_url, meet_passcode: meeting.password || null }).eq("id", section_id);
+
+    const sdkKey = Deno.env.get("ZOOM_SDK_CLIENT_ID")!.trim();
+    const iat = Math.floor(Date.now() / 1000) - 30;
+    const exp = iat + 2 * 3600;
+    const mn = String(meeting.id);
+    const signature = await signJwt({ appKey: sdkKey, sdkKey, mn, role: 1, iat, exp, tokenExp: exp }, Deno.env.get("ZOOM_SDK_CLIENT_SECRET")!.trim());
+    const { data: prof } = await admin.from("profiles").select("full_name").eq("user_id", uid).maybeSingle();
+    return json({ signature, sdkKey, meetingNumber: mn, password: meeting.password || "", zak, userName: prof?.full_name || "المدرب" });
+  } catch (e) {
+    return json({ error: (e as Error).message }, 500);
+  }
+});
