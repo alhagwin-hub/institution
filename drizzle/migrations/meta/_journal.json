@@ -64,6 +64,13 @@
       "when": 1792089637383,
       "tag": "0008_zoom_passcode",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1792091921818,
+      "tag": "0009_zoom_meetings_presence",
+      "breakpoints": true
     }
   ]
 }
