@@ -144,7 +144,7 @@ const TrainerDashboard = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("course_sections")
-        .select("id,name,course_id,capacity,start_date,end_date,notes,is_live,meet_url,courses(title)")
+        .select("id,name,course_id,capacity,start_date,end_date,notes,is_live,meet_url,meet_passcode,courses(title)")
         .eq("trainer_id", userId!)
         .order("created_at");
       if (error) throw error;
