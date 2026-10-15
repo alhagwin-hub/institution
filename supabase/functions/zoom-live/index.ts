@@ -55,6 +55,17 @@ Deno.serve(async (req) => {
 
     if (action === "end") {
       await admin.from("course_sections").update({ is_live: false, meet_url: null, meet_passcode: null }).eq("id", section_id);
+      // Also end it on Zoom so nobody stays inside
+      try {
+        const { data: open } = await admin.from("zoom_meetings").select("meeting_id").eq("section_id", section_id).is("ended_at", null);
+        if (open?.length) {
+          const zt = await zoomToken();
+          await Promise.all(open.map((m) => fetch(`https://api.zoom.us/v2/meetings/${m.meeting_id}/status`, {
+            method: "PUT", headers: { Authorization: `Bearer ${zt}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "end" }),
+          }).catch(() => null)));
+        }
+      } catch { /* section already marked ended */ }
       await admin.from("zoom_meetings").update({ ended_at: new Date().toISOString() }).eq("section_id", section_id).is("ended_at", null);
       return json({ ok: true });
     }

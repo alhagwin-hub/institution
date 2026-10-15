@@ -40,7 +40,7 @@ const ZoomRoomPage = () => {
         const { ZoomMtg } = await import("@zoom/meetingsdk");
         ZoomMtg.preLoadWasm();
         ZoomMtg.prepareWebSDK();
-        const leaveUrl = `${window.location.origin}${isHost ? "/trainer" : "/student/dashboard"}`;
+        const leaveUrl = `${window.location.origin}${isHost ? `/trainer?endLive=${sectionId}` : "/student/dashboard"}`;
         ZoomMtg.init({
           leaveUrl, patchJsMedia: true, leaveOnPageUnload: true, disableInvite: true, isSupportChat: true,
           success: () => {
