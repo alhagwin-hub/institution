@@ -1770,6 +1770,88 @@ export type Database = {
           },
         ]
       }
+      zoom_meetings: {
+        Row: {
+          ended_at: string | null
+          id: string
+          meeting_id: string
+          meeting_uuid: string | null
+          section_id: string
+          started_at: string
+          topic: string | null
+          trainer_id: string
+        }
+        Insert: {
+          ended_at?: string | null
+          id?: string
+          meeting_id: string
+          meeting_uuid?: string | null
+          section_id: string
+          started_at?: string
+          topic?: string | null
+          trainer_id: string
+        }
+        Update: {
+          ended_at?: string | null
+          id?: string
+          meeting_id?: string
+          meeting_uuid?: string | null
+          section_id?: string
+          started_at?: string
+          topic?: string | null
+          trainer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zoom_meetings_section_id_fkey"
+            columns: ["section_id"]
+            isOneToOne: false
+            referencedRelation: "course_sections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      zoom_presence: {
+        Row: {
+          full_name: string | null
+          id: string
+          joined_at: string
+          last_seen_at: string
+          meeting_row_id: string
+          role: string
+          total_seconds: number
+          user_id: string
+        }
+        Insert: {
+          full_name?: string | null
+          id?: string
+          joined_at?: string
+          last_seen_at?: string
+          meeting_row_id: string
+          role?: string
+          total_seconds?: number
+          user_id: string
+        }
+        Update: {
+          full_name?: string | null
+          id?: string
+          joined_at?: string
+          last_seen_at?: string
+          meeting_row_id?: string
+          role?: string
+          total_seconds?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "zoom_presence_meeting_row_id_fkey"
+            columns: ["meeting_row_id"]
+            isOneToOne: false
+            referencedRelation: "zoom_meetings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       public_testimonials: {
@@ -1927,6 +2009,7 @@ export type Database = {
         Args: { _student_id: string; _title: string }
         Returns: undefined
       }
+      zoom_heartbeat: { Args: { _meeting_row_id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user" | "trainer" | "marketing"

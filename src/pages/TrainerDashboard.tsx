@@ -17,6 +17,7 @@ import TrainerRecordings from "@/components/trainer/TrainerRecordings";
 import TrainerLiveAttendance from "@/components/trainer/TrainerLiveAttendance";
 import { NotebookPen, Award, BookMarked } from "lucide-react";
 import { toast } from "sonner";
+import TrainerZoomReport from "@/components/trainer/TrainerZoomReport";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -509,7 +510,7 @@ const TrainerDashboard = () => {
                 {(!sections || sections.length === 0) && (
                   <div className="p-10 text-center bg-card rounded-3xl border border-border">
                     <Radio className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
-                    <p className="text-sm text-muted-foreground">لا توجد شعبة مسندة لك حتى الآن. تقدر تستخدم «البث الفوري» بالأعلى، أو اطلب من الإدارة إنشاء شعبة وإسنادها لك.</p>
+                    <p className="text-sm text-muted-foreground">لا توجد شعبة مسندة لك حتى الآن. اطلب من الإدارة إنشاء شعبة وإسنادها لك.</p>
                   </div>
                 )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -549,6 +550,7 @@ const TrainerDashboard = () => {
                     </motion.div>
                   ))}
                 </div>
+                <TrainerZoomReport sections={(sections ?? []).map((x) => ({ id: x.id, name: x.name }))} />
               </section>
             )}
 

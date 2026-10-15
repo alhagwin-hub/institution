@@ -1,3 +1,4 @@
 
 - Live lectures use Agora RTC for audio/screen media (token from the agora-token edge function) and a Supabase Realtime channel for chat, attendee presence and trainer controls — keeps chat/presence independent of the media vendor.
 - Live room media must self-heal (retry join, full rejoin on DISCONNECTED, mic recreate, replay audio on visibility/device change) — students must never need to leave and rejoin to recover sound or connection.
+- Live lectures now run on Zoom (Meeting SDK Client View + Server-to-Server OAuth via zoom-live/zoom-signature edge functions); attendance time comes from in-site heartbeats (zoom_heartbeat), recordings from Zoom cloud recording — Agora room is paused legacy.

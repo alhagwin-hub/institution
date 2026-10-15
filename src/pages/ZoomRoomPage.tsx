@@ -1,20 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Loader2, ExternalLink, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
+// Full-page Zoom (Client View): same layout as Zoom web, with chat, participants and recording controls.
 const ZoomRoomPage = () => {
   const { sectionId } = useParams();
   const nav = useNavigate();
   const [sp] = useSearchParams();
   const isHost = sp.get("host") === "1";
-  const root = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "in" | "error">("loading");
   const [msg, setMsg] = useState("");
   const [external, setExternal] = useState("");
 
   useEffect(() => {
     let cancelled = false;
+    let beat: number | undefined;
     (async () => {
       const { data, error } = await supabase.functions.invoke(isHost ? "zoom-live" : "zoom-signature", { body: { section_id: sectionId, action: "start" } });
       if (cancelled) return;
@@ -27,28 +28,43 @@ const ZoomRoomPage = () => {
       }
       setExternal(data.external || "");
       if (!data.signature && data.external) { window.location.href = data.external; return; }
+
+      // Attendance time: heartbeat every 30s while the lecture page is open
+      if (data.meetingRowId) {
+        const ping = () => (supabase as any).rpc("zoom_heartbeat", { _meeting_row_id: data.meetingRowId });
+        ping();
+        beat = window.setInterval(ping, 30000);
+      }
+
       try {
-        const ZoomMtgEmbedded = (await import("@zoom/meetingsdk/embedded")).default;
-        const client = ZoomMtgEmbedded.createClient();
-        const w = window.innerWidth, h = window.innerHeight;
-        await client.init({
-          zoomAppRoot: root.current!, language: "en-US", patchJsMedia: true, leaveOnPageUnload: true,
-          customize: {
-            video: { isResizable: true, popper: { disableDraggable: true }, viewSizes: { default: { width: w, height: Math.max(h - 60, 300) } } },
+        const { ZoomMtg } = await import("@zoom/meetingsdk");
+        ZoomMtg.preLoadWasm();
+        ZoomMtg.prepareWebSDK();
+        const leaveUrl = `${window.location.origin}${isHost ? "/trainer" : "/student/dashboard"}`;
+        ZoomMtg.init({
+          leaveUrl, patchJsMedia: true, leaveOnPageUnload: true, disableInvite: true, isSupportChat: true,
+          success: () => {
+            ZoomMtg.join({
+              signature: data.signature, meetingNumber: data.meetingNumber, passWord: data.password,
+              userName: data.userName, ...(data.zak ? { zak: data.zak } : {}),
+              success: () => { if (!cancelled) setStatus("in"); },
+              error: (e: any) => { setMsg(e?.errorMessage || "تعذر الدخول للمحاضرة"); setStatus("error"); },
+            } as any);
           },
-        });
-        await client.join({
-          signature: data.signature, meetingNumber: data.meetingNumber,
-          password: data.password, userName: data.userName, ...(data.zak ? { zak: data.zak } : {}),
-        });
-        if (!cancelled) setStatus("in");
+          error: (e: any) => { setMsg(e?.errorMessage || "تعذر تشغيل المحاضرة"); setStatus("error"); },
+        } as any);
       } catch (e: any) {
-        setMsg(e?.reason || e?.message || "تعذر الدخول للمحاضرة داخل الموقع");
+        setMsg(e?.message || "تعذر الدخول للمحاضرة داخل الموقع");
         setStatus("error");
       }
     })();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; if (beat) clearInterval(beat); };
   }, [sectionId, isHost]);
+
+  useEffect(() => {
+    const el = document.getElementById("zmmtg-root");
+    if (el) el.style.display = status === "error" ? "none" : "block";
+  }, [status]);
 
   return (
     <div dir="rtl" className="min-h-screen bg-background flex flex-col items-center justify-center p-4 gap-4">
@@ -58,7 +74,7 @@ const ZoomRoomPage = () => {
         </p>
       )}
       {status === "error" && (
-        <div className="card-modern p-6 max-w-sm text-center space-y-3">
+        <div className="card-modern p-6 max-w-sm text-center space-y-3 relative z-[10000]">
           <p className="font-bold">{msg}</p>
           <p className="text-xs text-muted-foreground">تأكد أن المدرب بدأ المحاضرة، أو افتحها من تطبيق الزوم.</p>
           <div className="flex gap-2 justify-center">
@@ -73,7 +89,6 @@ const ZoomRoomPage = () => {
           </div>
         </div>
       )}
-      <div ref={root} className={status === "in" ? "fixed inset-0 z-50 bg-background" : "w-full"} dir="ltr" />
     </div>
   );
 };

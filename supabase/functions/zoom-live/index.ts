@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json().catch(() => null);
     const section_id = body?.section_id;
-    const action = body?.action === "end" ? "end" : "start";
+    const action = ["end", "recordings"].includes(body?.action) ? body.action : "start";
     if (typeof section_id !== "string" || !/^[0-9a-f-]{36}$/i.test(section_id)) return json({ error: "section_id required" }, 400);
 
     const authHeader = req.headers.get("Authorization") ?? "";
@@ -55,7 +55,25 @@ Deno.serve(async (req) => {
 
     if (action === "end") {
       await admin.from("course_sections").update({ is_live: false, meet_url: null, meet_passcode: null }).eq("id", section_id);
+      await admin.from("zoom_meetings").update({ ended_at: new Date().toISOString() }).eq("section_id", section_id).is("ended_at", null);
       return json({ ok: true });
+    }
+
+    if (action === "recordings") {
+      const { data: rows } = await admin.from("zoom_meetings").select("id, meeting_id, meeting_uuid, topic, started_at, ended_at")
+        .eq("section_id", section_id).order("started_at", { ascending: false }).limit(30);
+      const zt = await zoomToken();
+      const out = [];
+      for (const m of rows || []) {
+        const key = m.meeting_uuid ? encodeURIComponent(encodeURIComponent(m.meeting_uuid)) : m.meeting_id;
+        const r = await fetch(`https://api.zoom.us/v2/meetings/${key}/recordings`, { headers: { Authorization: `Bearer ${zt}` } });
+        const d = await r.json().catch(() => ({}));
+        const files = r.ok ? (d.recording_files || []).filter((f: any) => f.file_type === "MP4").map((f: any) => ({
+          play_url: f.play_url, download_url: f.download_url, size: f.file_size, type: f.recording_type,
+        })) : [];
+        out.push({ ...m, share_url: r.ok ? d.share_url : null, password: r.ok ? d.password : null, files, status: r.ok ? "ok" : (d.code === 3301 ? "none" : String(d.message || r.status)) });
+      }
+      return json({ meetings: out });
     }
 
     const zt = await zoomToken();
@@ -64,7 +82,7 @@ Deno.serve(async (req) => {
       headers: { Authorization: `Bearer ${zt}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         topic: `محاضرة - ${sec.name}`.slice(0, 190), type: 1,
-        settings: { join_before_host: false, waiting_room: false, mute_upon_entry: true, host_video: true },
+        settings: { join_before_host: false, waiting_room: false, mute_upon_entry: true, host_video: true, auto_recording: "cloud" },
       }),
     });
     const meeting = await mr.json();
@@ -74,6 +92,10 @@ Deno.serve(async (req) => {
     const zak = (await zr.json()).token;
     if (!zak) return json({ error: "تعذر الحصول على صلاحية المضيف من الزوم" }, 502);
 
+    await admin.from("zoom_meetings").update({ ended_at: new Date().toISOString() }).eq("section_id", section_id).is("ended_at", null);
+    const { data: row } = await admin.from("zoom_meetings").insert({
+      section_id, trainer_id: uid, meeting_id: String(meeting.id), meeting_uuid: meeting.uuid || null, topic: meeting.topic,
+    }).select("id").single();
     await admin.from("course_sections").update({ is_live: true, meet_url: meeting.join_url, meet_passcode: meeting.password || null }).eq("id", section_id);
 
     const sdkKey = Deno.env.get("ZOOM_SDK_CLIENT_ID")!.trim();
@@ -82,7 +104,7 @@ Deno.serve(async (req) => {
     const mn = String(meeting.id);
     const signature = await signJwt({ appKey: sdkKey, sdkKey, mn, role: 1, iat, exp, tokenExp: exp }, Deno.env.get("ZOOM_SDK_CLIENT_SECRET")!.trim());
     const { data: prof } = await admin.from("profiles").select("full_name").eq("user_id", uid).maybeSingle();
-    return json({ signature, sdkKey, meetingNumber: mn, password: meeting.password || "", zak, userName: prof?.full_name || "المدرب" });
+    return json({ signature, sdkKey, meetingNumber: mn, password: meeting.password || "", zak, userName: prof?.full_name || "المدرب", meetingRowId: row?.id });
   } catch (e) {
     return json({ error: (e as Error).message }, 500);
   }
