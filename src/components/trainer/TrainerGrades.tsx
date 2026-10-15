@@ -158,9 +158,10 @@ const TrainerGrades = ({ userId, sections }: { userId: string; sections: Section
   });
 
   const exportCsv = () => {
+    const csvCell = (c: unknown) => `"${String(c ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
     const lines = [["الطالب", "البند", "النوع", "الدرجة", "من"].join(",")];
-    rows.forEach((r) => r.items.forEach((i) => lines.push([r.full_name, i.title, i.kind, i.score, i.max].join(","))));
-    rows.forEach((r) => lines.push([r.full_name, "المجموع", "", r.score, r.max].join(",")));
+    rows.forEach((r) => r.items.forEach((i) => lines.push([r.full_name, i.title, i.kind, i.score, i.max].map(csvCell).join(","))));
+    rows.forEach((r) => lines.push([r.full_name, "المجموع", "", r.score, r.max].map(csvCell).join(",")));
     const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
