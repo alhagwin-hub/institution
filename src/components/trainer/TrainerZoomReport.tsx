@@ -17,7 +17,7 @@ const fmt = (d: string) => new Date(d).toLocaleString("ar", { dateStyle: "medium
 const TrainerZoomReport = ({ sections }: { sections: Section[] }) => {
   const ids = sections.map((s) => s.id);
   const [open, setOpen] = useState<string | null>(null);
-  const [recs, setRecs] = useState<Record<string, any[]>>({});
+  const [recs, setRecs] = useState<Record<string, any>>({});
   const [loadingRec, setLoadingRec] = useState<string | null>(null);
 
   const { data: meetings, isLoading } = useQuery({
