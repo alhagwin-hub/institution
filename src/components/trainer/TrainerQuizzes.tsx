@@ -295,19 +295,41 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
   const saveTemplateMut = useMutation({
     mutationFn: async () => {
       const qs = questions.map(({ id: _id, ...rest }) => rest);
-      const { error } = await supabase.from("quiz_templates").insert({
+      const row = {
+        id: crypto.randomUUID(),
         trainer_id: userId, kind, title: title.trim(),
         description: description.trim() || null,
         duration_minutes: duration ? Number(duration) : null,
         questions: qs,
-      });
-      if (error) throw error;
+      };
+      let lastErr: unknown = null;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          // upsert on the same id: a retry after a dropped connection never duplicates
+          const { error } = await supabase.from("quiz_templates").upsert(row, { onConflict: "id", ignoreDuplicates: true });
+          if (!error) return;
+          if (!/load failed|failed to fetch|network/i.test(error.message)) throw error;
+          lastErr = error;
+        } catch (e) {
+          if (!/load failed|failed to fetch|network/i.test(String((e as Error)?.message))) throw e;
+          lastErr = e;
+        }
+        await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+      }
+      // final check: maybe it was saved even though the response was lost
+      const { data } = await supabase.from("quiz_templates").select("id").eq("id", row.id).maybeSingle();
+      if (data) return;
+      throw lastErr;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["quiz-templates", userId, kind] });
       toast.success("تم حفظ النموذج — تقدر تستخدمه لاحقًا من «النماذج المحفوظة»");
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => toast.error(
+      /load failed|failed to fetch|network/i.test(e?.message || "")
+        ? "تعذر الاتصال بالإنترنت — تأكد من الشبكة وحاول مرة ثانية"
+        : e.message,
+    ),
   });
 
   const deleteTemplateMut = useMutation({
