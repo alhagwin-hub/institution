@@ -19,7 +19,9 @@ const ZoomRoomPage = () => {
       const { data, error } = await supabase.functions.invoke(isHost ? "zoom-live" : "zoom-signature", { body: { section_id: sectionId, action: "start" } });
       if (cancelled) return;
       if (error || !data || data.error) {
-        setMsg(data?.error || "تعذر فتح المحاضرة، حاول مرة أخرى");
+        let detail = data?.error as string | undefined;
+        try { detail = detail || (await (error as any)?.context?.json())?.error; } catch { /* ignore */ }
+        setMsg(detail || "تعذر فتح المحاضرة، حاول مرة أخرى");
         setStatus("error");
         return;
       }
