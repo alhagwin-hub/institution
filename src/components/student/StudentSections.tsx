@@ -174,6 +174,7 @@ const StudentSections = ({ userId }: { userId: string }) => {
                 {current.meet_url && (
                   <button
                     onClick={async () => {
+                      if (/zoom\.us\//i.test(current.meet_url)) { window.location.href = `/zoom/${current.id}`; return; }
                       const { data, error } = await (supabase as any).rpc("join_meet", { _section_id: current.id });
                       if (error || !data) { alert(lang === "en" ? "Could not open the lecture" : "تعذر فتح المحاضرة، حاول مرة أخرى"); return; }
                       window.location.href = data as string;

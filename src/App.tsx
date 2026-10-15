@@ -23,6 +23,7 @@ import AdminLogin from "./pages/AdminLogin.tsx";
 import AdminDashboard from "./pages/AdminDashboard.tsx";
 import TrainerDashboard from "./pages/TrainerDashboard.tsx";
 import LiveRoomPage from "./pages/LiveRoomPage.tsx";
+import ZoomRoomPage from "./pages/ZoomRoomPage.tsx";
 import StudentLogin from "./pages/StudentLogin.tsx";
 import StudentRegister from "./pages/StudentRegister.tsx";
 import StudentDashboard from "./pages/StudentDashboard.tsx";
@@ -71,6 +72,7 @@ const AnimatedRoutes = () => {
         <Route path="/marketing" element={withSeo(<MarketingDashboard />, "لوحة التسويق والمبيعات", "إدارة أخبار المعهد والمسؤولية المجتمعية.", "/marketing")} />
         <Route path="/trainer" element={<TrainerDashboard />} />
         <Route path="/live/:sectionId" element={<LiveRoomPage />} />
+        <Route path="/zoom/:sectionId" element={withSeo(<ZoomRoomPage />, "المحاضرة المباشرة", "حضور المحاضرة المباشرة داخل موقع المعهد.", "/zoom")} />
         <Route path="/student/login" element={withSeo(<StudentLogin />, "تسجيل دخول الطالب", "سجّل دخولك لحسابك في معهد بناء المستقبل المشرق لمتابعة دوراتك المدفوعة.", "/student/login")} />
         <Route path="/student/register" element={withSeo(<StudentRegister />, "إنشاء حساب طالب", "أنشئ حسابك في معهد بناء المستقبل المشرق للتسجيل في الدورات التدريبية المعتمدة.", "/student/register")} />
         <Route path="/student/dashboard" element={withSeo(<StudentDashboard />, "لوحة الطالب", "تابع دوراتك المدفوعة وبياناتك في معهد بناء المستقبل المشرق.", "/student/dashboard")} />

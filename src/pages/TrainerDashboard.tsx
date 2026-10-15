@@ -555,7 +555,7 @@ const TrainerDashboard = () => {
                           {s.is_live ? "مباشر الآن" : "غير مباشر"}
                         </span>
                       </div>
-                      <MeetLinkEditor sectionId={s.id} initial={s.meet_url} onSaved={() => qc.invalidateQueries({ queryKey: ["trainer-sections", userId] })} />
+                      <MeetLinkEditor sectionId={s.id} initial={s.meet_url} initialPasscode={(s as any).meet_passcode} onSaved={() => qc.invalidateQueries({ queryKey: ["trainer-sections", userId] })} />
                     </motion.div>
                   ))}
                 </div>
