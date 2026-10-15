@@ -57,6 +57,13 @@
       "when": 1792002852201,
       "tag": "0007_news_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1792089637383,
+      "tag": "0008_zoom_passcode",
+      "breakpoints": true
     }
   ]
 }
