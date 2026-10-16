@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import { installMathPaste } from "./lib/mathPaste";
 
 // Unregister service workers in preview/iframe contexts to avoid stale content
 const isInIframe = (() => {
@@ -33,4 +34,5 @@ if (isPreviewHost || isInIframe) {
   navigator.serviceWorker.ready.then((r) => r.update()).catch(() => {});
 }
 
+installMathPaste();
 createRoot(document.getElementById("root")!).render(<App />);
