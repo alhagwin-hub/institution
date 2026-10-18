@@ -297,7 +297,8 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
 
   const saveTemplateMut = useMutation({
     mutationFn: async () => {
-      const qs = questions.map(({ id: _id, ...rest }) => rest);
+      // templates are drafts: keep any question with text, even if its answer key is incomplete
+      const qs = questions.filter((q) => q.question.trim()).map(({ id: _id, ...rest }) => rest);
       const row = {
         id: crypto.randomUUID(),
         trainer_id: userId, kind, title: title.trim(),
@@ -642,8 +643,13 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
           <DialogFooter>
             <button onClick={() => { setOpen(false); resetForm(); }} className="px-4 py-2 rounded-lg border border-border text-sm">إلغاء</button>
             <button
-              onClick={() => saveTemplateMut.mutate()}
-              disabled={!title.trim() || validQuestions.length !== questions.length || questions.length === 0 || saveTemplateMut.isPending || loadingQuiz}
+              type="button"
+              onClick={() => {
+                if (!title.trim()) { toast.error("اكتب عنوان الاختبار أولًا ثم احفظه كنموذج"); return; }
+                if (!questions.some((q) => q.question.trim())) { toast.error("أضف سؤالًا واحدًا على الأقل قبل الحفظ كنموذج"); return; }
+                saveTemplateMut.mutate();
+              }}
+              disabled={saveTemplateMut.isPending || loadingQuiz}
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg border border-primary text-primary text-sm font-bold disabled:opacity-50"
             >
               <BookmarkPlus className="w-4 h-4" /> {saveTemplateMut.isPending ? "جارٍ الحفظ…" : "حفظ كنموذج"}
