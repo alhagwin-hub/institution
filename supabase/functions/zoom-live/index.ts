@@ -88,6 +88,29 @@ Deno.serve(async (req) => {
     }
 
     const zt = await zoomToken();
+    // Rejoin: reuse the section's open meeting so students already inside stay with the trainer
+    const { data: openRow } = await admin.from("zoom_meetings").select("id, meeting_id").eq("section_id", section_id).is("ended_at", null)
+      .order("started_at", { ascending: false }).limit(1).maybeSingle();
+    let meeting: any = null;
+    if (openRow) {
+      const gr = await fetch(`https://api.zoom.us/v2/meetings/${openRow.meeting_id}`, { headers: { Authorization: `Bearer ${zt}` } });
+      const g = await gr.json().catch(() => ({}));
+      if (gr.ok && g.status !== "finished") meeting = g;
+    }
+    if (meeting && openRow) {
+      const zr0 = await fetch("https://api.zoom.us/v2/users/me/token?type=zak", { headers: { Authorization: `Bearer ${zt}` } });
+      const zak0 = (await zr0.json()).token;
+      if (!zak0) return json({ error: "تعذر الحصول على صلاحية المضيف من الزوم" }, 502);
+      await admin.from("course_sections").update({ is_live: true }).eq("id", section_id);
+      const sdkKey0 = Deno.env.get("ZOOM_SDK_CLIENT_ID")!.trim();
+      const iat0 = Math.floor(Date.now() / 1000) - 30;
+      const exp0 = iat0 + 2 * 3600;
+      const mn0 = String(meeting.id);
+      const sig0 = await signJwt({ appKey: sdkKey0, sdkKey: sdkKey0, mn: mn0, role: 1, iat: iat0, exp: exp0, tokenExp: exp0 }, Deno.env.get("ZOOM_SDK_CLIENT_SECRET")!.trim());
+      const { data: prof0 } = await admin.from("profiles").select("full_name").eq("user_id", uid).maybeSingle();
+      return json({ signature: sig0, sdkKey: sdkKey0, meetingNumber: mn0, password: meeting.password || "", zak: zak0, userName: prof0?.full_name || "المدرب", meetingRowId: openRow.id });
+    }
+
     const mr = await fetch("https://api.zoom.us/v2/users/me/meetings", {
       method: "POST",
       headers: { Authorization: `Bearer ${zt}`, "Content-Type": "application/json" },
@@ -96,7 +119,7 @@ Deno.serve(async (req) => {
         settings: { join_before_host: false, waiting_room: false, mute_upon_entry: true, host_video: true, auto_recording: "cloud" },
       }),
     });
-    const meeting = await mr.json();
+    meeting = await mr.json();
     if (!mr.ok) return json({ error: `تعذر إنشاء المحاضرة: ${meeting.message || mr.status}` }, 502);
 
     const zr = await fetch("https://api.zoom.us/v2/users/me/token?type=zak", { headers: { Authorization: `Bearer ${zt}` } });
