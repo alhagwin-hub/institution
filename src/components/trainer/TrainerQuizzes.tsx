@@ -780,6 +780,25 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const approveAllMut = useMutation({
+    mutationFn: async (rows: { user_id: string; marks: Record<string, boolean> }[]) => {
+      let ok = 0;
+      for (const r of rows) {
+        const { error } = await supabase.rpc("approve_quiz_result", { _quiz_id: quizId, _user_id: r.user_id, _marks: r.marks });
+        if (!error) ok++;
+      }
+      return ok;
+    },
+    onSuccess: (ok, rows) => {
+      qc.invalidateQueries({ queryKey: ["quiz-results", quizId] });
+      qc.invalidateQueries({ queryKey: ["student-quiz-submissions"] });
+      qc.invalidateQueries({ queryKey: ["student-grades"] });
+      qc.invalidateQueries({ queryKey: ["trainer-grades"] });
+      toast.success(`تم اعتماد ${ok} من ${rows.length} نتيجة وإتاحتها للطالبات`);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const retakeMut = useMutation({
     mutationFn: async (userId: string) => {
       const { error } = await supabase.rpc("reset_quiz_attempt", { _quiz_id: quizId, _user_id: userId });
@@ -838,8 +857,22 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
   if (isLoading) return <div className="flex justify-center p-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>;
   if (!data || data.length === 0) return <p className="text-xs text-muted-foreground text-center py-6">لم يتم إسناد الاختبار لأي طالب</p>;
 
+  const pendingRows = data.filter((r) => r.needs_review);
+  const readyRows = pendingRows.filter((r) => (allQuestions ?? []).length > 0 && (allQuestions ?? []).every((q) => typeof r.marks[q.id] === "boolean"));
   return (
     <div className="divide-y divide-border">
+      {pendingRows.length > 0 && (
+        <div className="py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-[11px] text-muted-foreground">
+            جاهزة للاعتماد: {readyRows.length} من {pendingRows.length}
+            {readyRows.length < pendingRows.length && " — الباقي فيه أسئلة غير مصححة، صححيها أولًا"}
+          </span>
+          <Button size="sm" disabled={!readyRows.length || approveAllMut.isPending}
+            onClick={() => { if (confirm(`اعتماد نتائج ${readyRows.length} طالبة كما هي وإظهارها لهن؟`)) approveAllMut.mutate(readyRows.map((r) => ({ user_id: r.user_id, marks: r.marks }))); }}>
+            {approveAllMut.isPending && <Loader2 className="w-4 h-4 animate-spin ms-1" />}اعتماد الكل
+          </Button>
+        </div>
+      )}
       {data.map((r) => (
         <div key={r.user_id} className="py-2.5 space-y-2">
           <div className="flex items-center justify-between gap-3">
