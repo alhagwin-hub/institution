@@ -1,11 +1,48 @@
+import { serializeMatrix } from "./mathMatrix";
+
 // Normalizes math text pasted from Word (Cambria Math italic letters, invisible
 // math operators, odd spaces) into plain characters the site renders correctly.
 export const normalizeMathText = (s: string) =>
-  s
-    .replace(/[\u{1D400}-\u{1D7FF}]/gu, (c) => c.normalize("NFKC"))
-    .replace(/[\u2061-\u2064\u200B\uFEFF]/g, "")
-    .replace(/[\u2000-\u200A\u202F\u205F]/g, " ")
-    .replace(/\u2062/g, "×");
+  convertLinearMatrices(
+    s
+      .replace(/[\u{1D400}-\u{1D7FF}]/gu, (c) => c.normalize("NFKC"))
+      .replace(/\u2062/g, "×")
+      .replace(/[\u2061\u2063\u2064\u200B\uFEFF]/g, "")
+      .replace(/[\u2000-\u200A\u202F\u205F]/g, " "),
+  );
+
+const clean = (c: string) => c.replace(/[{},;\n]/g, "").trim();
+
+// Word "linear format" matrices: [■(1&2@3&4)] → matrix token.
+export const convertLinearMatrices = (s: string) =>
+  s.replace(/[[(|]?\s*■\(([^()]*)\)\s*[\])|]?/g, (_, body: string) => {
+    const rows = body.split("@").map((r) => r.split("&").map(clean));
+    const cols = Math.max(...rows.map((r) => r.length));
+    return serializeMatrix(rows.map((r) => Array.from({ length: cols }, (_, i) => r[i] ?? "0")));
+  });
+
+const tableToMatrix = (t: Element) => {
+  const rowTag = t.tagName.toLowerCase() === "table" ? "tr" : "mtr";
+  const cellTag = rowTag === "tr" ? "td,th" : "mtd";
+  const rows = Array.from(t.querySelectorAll(rowTag)).map((r) =>
+    Array.from(r.querySelectorAll(cellTag)).map((c) => clean(normalizeMathText(c.textContent || ""))),
+  ).filter((r) => r.length);
+  if (!rows.length) return "";
+  const cols = Math.max(...rows.map((r) => r.length));
+  return serializeMatrix(rows.map((r) => Array.from({ length: cols }, (_, i) => r[i] || "0")));
+};
+
+// Word HTML clipboard: tables / MathML mtable become matrix tokens, other text kept.
+export const htmlToMathText = (html: string): string | null => {
+  if (!/<(m:)?(mtable|table)\b/i.test(html)) return null;
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll("mtable, table").forEach((t) => {
+    if (t.parentElement?.closest("mtable, table")) return;
+    t.replaceWith(doc.createTextNode(` ${tableToMatrix(t)} `));
+  });
+  doc.querySelectorAll("p, div, br, li").forEach((n) => n.after(doc.createTextNode("\n")));
+  return (doc.body.textContent || "").replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
+};
 
 export const installMathPaste = () => {
   document.addEventListener(
@@ -13,13 +50,18 @@ export const installMathPaste = () => {
     (e) => {
       const el = e.target as HTMLElement | null;
       if (!el || !(el instanceof HTMLTextAreaElement || (el instanceof HTMLInputElement && /^(text|search|)$/.test(el.type)))) return;
-      const raw = e.clipboardData?.getData("text/plain");
-      if (!raw) return;
-      const clean = normalizeMathText(raw);
+      const html = e.clipboardData?.getData("text/html") || "";
+      const raw = e.clipboardData?.getData("text/plain") || "";
+      const fromHtml = html ? htmlToMathText(html) : null;
+      const text = fromHtml ?? normalizeMathText(raw);
+      if (!text) return;
       e.preventDefault();
       const start = el.selectionStart ?? el.value.length;
       const end = el.selectionEnd ?? el.value.length;
-      el.setRangeText(clean, start, end, "end");
+      const next = el.value.slice(0, start) + text + el.value.slice(end);
+      const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, "value")?.set?.call(el, next);
+      el.setSelectionRange(start + text.length, start + text.length);
       el.dispatchEvent(new Event("input", { bubbles: true }));
     },
     true,
