@@ -8,17 +8,32 @@ import { Table2 } from "lucide-react";
 const SUP: Record<string, string> = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "+": "⁺", "-": "⁻", "−": "⁻", "=": "⁼", "(": "⁽", ")": "⁾", n: "ⁿ", x: "ˣ", i: "ⁱ" };
 export const toSuperscript = (s: string) => [...s].map((c) => SUP[c] ?? c).join("");
 
-const renderInline = (line: string, key: string): ReactNode[] =>
-  line.split(/(\[\[[^\]/]*\/[^\]]*\]\])/g).map((part, i) => {
-    const m = part.match(/^\[\[([^\]/]*)\/([^\]]*)\]\]$/);
+const FRAC = /^\[\[([^\]/]*)\/([^\]]*)\]\]$/;
+const renderPieces = (seg: string, key: string): ReactNode[] =>
+  seg.split(/(\[\[[^\]/]*\/[^\]]*\]\])/g).map((part, i) => {
+    const m = part.match(FRAC);
     if (!m) return <Fragment key={`${key}-${i}`}>{part}</Fragment>;
     return (
-      <span key={`${key}-${i}`} dir="ltr" className="inline-flex flex-col items-center align-middle mx-0.5 leading-none text-[0.9em]">
+      <span key={`${key}-${i}`} className="inline-flex flex-col items-center align-middle mx-0.5 leading-none text-[0.9em]">
         <span className="px-0.5">{m[1]}</span>
         <span className="w-full border-t border-current" />
         <span className="px-0.5">{m[2]}</span>
       </span>
     );
+  });
+
+// Math runs (numbers, fractions, operators) are isolated left-to-right so
+// "ناتج = [[−3/4]] × [[−2/5]]" keeps its order inside an Arabic line.
+const MATH_RUN = /((?:\[\[[^\]]*\]\]|[0-9\u2070-\u209F\u00B2\u00B3\u00B9+\-−±×÷=<>().,%\s])*(?:\[\[[^\]]*\]\]|[0-9])(?:\[\[[^\]]*\]\]|[0-9\u2070-\u209F\u00B2\u00B3\u00B9+\-−±×÷=<>().,%\s])*)/g;
+const renderInline = (line: string, key: string): ReactNode[] =>
+  line.split(MATH_RUN).map((seg, i) => {
+    if (!seg) return null;
+    if (i % 2 === 1) {
+      // A leading "=" belongs to the Arabic sentence ("ناتج = …"), so keep it outside the LTR run
+      const lead = seg.match(/^[\s=]*/)![0], trail = seg.match(/\s*$/)![0];
+      return <Fragment key={`${key}-m${i}`}>{lead}<bdi dir="ltr" className="whitespace-nowrap">{renderPieces(seg.slice(lead.length).trimEnd(), `${key}-m${i}`)}</bdi>{trail}</Fragment>;
+    }
+    return <Fragment key={`${key}-t${i}`}>{renderPieces(seg, `${key}-t${i}`)}</Fragment>;
   });
 
 export const MathText = ({ text, className }: { text?: string | null; className?: string }) => {
