@@ -1107,16 +1107,25 @@ export type Database = {
       }
       quiz_grading_drafts: {
         Row: {
+          feedback: Json
+          grading_error: string | null
+          grading_status: string
           marks: Json
           score: number
           submission_id: string
         }
         Insert: {
+          feedback?: Json
+          grading_error?: string | null
+          grading_status?: string
           marks?: Json
           score?: number
           submission_id: string
         }
         Update: {
+          feedback?: Json
+          grading_error?: string | null
+          grading_status?: string
           marks?: Json
           score?: number
           submission_id?: string
@@ -1990,6 +1999,10 @@ export type Database = {
       join_meet: { Args: { _section_id: string }; Returns: string }
       reset_quiz_attempt: {
         Args: { _quiz_id: string; _user_id: string }
+        Returns: undefined
+      }
+      save_quiz_ai_draft: {
+        Args: { _feedback: Json; _marks: Json; _submission_id: string }
         Returns: undefined
       }
       send_admin_notification: {

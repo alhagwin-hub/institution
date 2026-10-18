@@ -6,3 +6,4 @@
 - Use mathRuns to isolate complete expressions including Latin variables and superscripts left-to-right, preventing preview order from differing from the stored equation.
 - Store matrices as inline plain-text tokens through mathMatrix helpers and render them in MathText so existing question and answer storage requires no schema changes.
 - Keep automatic quiz marks in owner-only quiz_grading_drafts; publish final marks into quiz_submissions only through the authorized approve_quiz_result RPC, using needs_review as the approval boundary.
+- Grade open quiz answers through the authenticated grade-quiz function using server-loaded submissions and references; save only drafts, and retain unavailable-media answers for trainer review rather than inventing marks.

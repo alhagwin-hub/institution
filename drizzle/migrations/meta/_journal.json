@@ -78,6 +78,13 @@
       "when": 1792341813704,
       "tag": "0010_quiz_provisional_grading_and_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1792342072055,
+      "tag": "0011_quiz_ai_draft_status",
+      "breakpoints": true
     }
   ]
 }
