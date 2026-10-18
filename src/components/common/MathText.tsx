@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode, type RefObject, useRef, useState } from "react";
 import { Table2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { parseMatrix, serializeMatrix } from "@/lib/mathMatrix";
 
 // Lightweight math markup stored as plain text:
 //   fraction  [[2/3]]   → stacked fraction
@@ -25,15 +27,31 @@ const renderPieces = (seg: string, key: string): ReactNode[] =>
 // Math runs (numbers, fractions, operators) are isolated left-to-right so
 // "ناتج = [[−3/4]] × [[−2/5]]" keeps its order inside an Arabic line.
 const MATH_RUN = /((?:\[\[[^\]]*\]\]|[0-9\u2070-\u209F\u00B2\u00B3\u00B9+\-−±×÷=<>().,%\s])*(?:\[\[[^\]]*\]\]|[0-9])(?:\[\[[^\]]*\]\]|[0-9\u2070-\u209F\u00B2\u00B3\u00B9+\-−±×÷=<>().,%\s])*)/g;
-const renderInline = (line: string, key: string): ReactNode[] =>
+const renderMathInline = (line: string, key: string): ReactNode[] =>
   line.split(MATH_RUN).map((seg, i) => {
     if (!seg) return null;
     if (i % 2 === 1) {
       // A leading "=" belongs to the Arabic sentence ("ناتج = …"), so keep it outside the LTR run
-      const lead = seg.match(/^[\s=]*/)![0], trail = seg.match(/\s*$/)![0];
+      const lead = seg.match(/^[\s=]*/)?.[0] ?? "", trail = seg.match(/\s*$/)?.[0] ?? "";
       return <Fragment key={`${key}-m${i}`}>{lead}<bdi dir="ltr" className="whitespace-nowrap">{renderPieces(seg.slice(lead.length).trimEnd(), `${key}-m${i}`)}</bdi>{trail}</Fragment>;
     }
     return <Fragment key={`${key}-t${i}`}>{renderPieces(seg, `${key}-t${i}`)}</Fragment>;
+  });
+
+const renderInline = (line: string, key: string): ReactNode[] =>
+  line.split(/(\{\{matrix:[^{}\n]+\}\})/g).map((part, i) => {
+    const rows = parseMatrix(part);
+    if (!rows) return <Fragment key={`${key}-${i}`}>{renderMathInline(part, `${key}-${i}`)}</Fragment>;
+    return (
+      <bdi key={`${key}-${i}`} dir="ltr" className="inline-flex items-end align-middle mx-1 my-1 max-w-full">
+        <span className="inline-flex border-x-2 border-current relative px-2 py-1 before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:border-x-[6px] before:border-current after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:border-x-[6px] after:border-current overflow-x-auto">
+          <table className="border-collapse text-center"><tbody>
+            {rows.map((row, ri) => <tr key={ri}>{row.map((cell, ci) => <td key={ci} className="px-2 py-0.5 whitespace-nowrap">{renderMathInline(cell, `${key}-${i}-${ri}-${ci}`)}</td>)}</tr>)}
+          </tbody></table>
+        </span>
+        <sub className="text-[0.7em] leading-none ml-0.5">{rows.length}×{rows[0]?.length}</sub>
+      </bdi>
+    );
   });
 
 export const MathText = ({ text, className }: { text?: string | null; className?: string }) => {
@@ -81,7 +99,10 @@ const insertAt = (el: Field | null, text: string) => {
 
 // Toolbar of math shapes that inserts into the given field at the cursor.
 export const MathToolbar = ({ target, allowTable = true }: { target: RefObject<Field>; allowTable?: boolean }) => {
-  const [mode, setMode] = useState<null | "frac" | "pow" | "table">(null);
+  const [mode, setMode] = useState<null | "frac" | "pow" | "table" | "matrix">(null);
+  const [matrixRows, setMatrixRows] = useState(2);
+  const [matrixColumns, setMatrixColumns] = useState(2);
+  const [cells, setCells] = useState<Record<string, string>>({});
   const [a, setA] = useState("");
   const [b, setB] = useState("");
   const btn = "min-w-8 h-8 px-2 rounded-lg border border-border bg-background text-sm font-bold hover:bg-muted";
@@ -89,6 +110,10 @@ export const MathToolbar = ({ target, allowTable = true }: { target: RefObject<F
   const apply = () => {
     if (mode === "frac" && a && b) insertAt(target.current, `[[${a}/${b}]]`);
     if (mode === "pow" && a && b) insertAt(target.current, `${a}${toSuperscript(b)}`);
+    if (mode === "matrix") {
+      insertAt(target.current, serializeMatrix(Array.from({ length: matrixRows }, (_, r) =>
+        Array.from({ length: matrixColumns }, (_, c) => cells[`${r}-${c}`] ?? "0"))));
+    }
     if (mode === "table") {
       const r = Math.min(Math.max(+a || 2, 1), 10), c = Math.min(Math.max(+b || 2, 1), 8);
       const row = "| " + Array(c).fill("  ").join(" | ") + " |";
@@ -108,8 +133,26 @@ export const MathToolbar = ({ target, allowTable = true }: { target: RefObject<F
         </button>
         <button type="button" className={btn} onClick={() => setMode(mode === "pow" ? null : "pow")} title="أس">xⁿ</button>
         {allowTable && <button type="button" className={btn} onClick={() => setMode(mode === "table" ? null : "table")} title="جدول"><Table2 className="w-4 h-4 mx-auto" /></button>}
+        <Button type="button" variant="outline" size="icon" className="h-8 w-8" title="مصفوفة" aria-label="مصفوفة" onClick={() => { setMode(mode === "matrix" ? null : "matrix"); setCells({}); }}>
+          <span aria-hidden="true" className="font-bold">[▦]</span>
+        </Button>
       </div>
-      {mode && (
+      {mode === "matrix" && (
+        <div className="space-y-2 rounded-lg bg-muted/40 p-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <label className="flex items-center gap-1">الصفوف<input aria-label="صفوف المصفوفة" type="number" min={1} max={10} value={matrixRows} onChange={(e) => setMatrixRows(Math.min(10, Math.max(1, Math.trunc(+e.target.value) || 1)))} className="input-base !w-16 !py-1" /></label>
+            <label className="flex items-center gap-1">الأعمدة<input aria-label="أعمدة المصفوفة" type="number" min={1} max={8} value={matrixColumns} onChange={(e) => setMatrixColumns(Math.min(8, Math.max(1, Math.trunc(+e.target.value) || 1)))} className="input-base !w-16 !py-1" /></label>
+          </div>
+          <div className="overflow-x-auto" dir="ltr">
+            <table className="border-collapse"><tbody>{Array.from({ length: matrixRows }, (_, r) => <tr key={r}>{Array.from({ length: matrixColumns }, (_, c) => <td key={c} className="p-0.5"><input dir="ltr" aria-label={`عنصر الصف ${r + 1} العمود ${c + 1}`} value={cells[`${r}-${c}`] ?? ""} placeholder="0" onChange={(e) => setCells((previous) => ({ ...previous, [`${r}-${c}`]: e.target.value.replace(/[{},;\n]/g, "") }))} className="input-base !w-16 !py-1 text-center" /></td>)}</tr>)}</tbody></table>
+          </div>
+          <div className="flex gap-2">
+            <Button type="button" size="sm" onClick={apply}>إدراج</Button>
+            <Button type="button" size="sm" variant="outline" onClick={close}>إلغاء</Button>
+          </div>
+        </div>
+      )}
+      {mode && mode !== "matrix" && (
         <div className="flex flex-wrap items-center gap-2 text-[11px] bg-muted/40 rounded-xl p-2">
           <span className="font-bold">{mode === "frac" ? "البسط" : mode === "pow" ? "الأساس" : "الصفوف"}</span>
           <input value={a} onChange={(e) => setA(e.target.value)} className="input-base !w-20 !py-1" dir="ltr" />
@@ -129,7 +172,7 @@ export const MathTextarea = ({ value, onChange, rows = 2, placeholder, className
   value: string; onChange: (v: string) => void; rows?: number; placeholder?: string; className?: string;
 }) => {
   const ref = useRef<HTMLTextAreaElement>(null);
-  const rich = /\[\[|\||[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]/.test(value);
+  const rich = /\[\[|\{\{matrix:|\||[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]/.test(value);
   return (
     <div className="space-y-1.5 flex-1 min-w-0">
       <MathToolbar target={ref} />
