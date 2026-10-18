@@ -29,8 +29,9 @@ const renderInline = (line: string, key: string): ReactNode[] =>
   line.split(MATH_RUN).map((seg, i) => {
     if (!seg) return null;
     if (i % 2 === 1) {
-      const lead = seg.match(/^\s*/)![0], trail = seg.match(/\s*$/)![0];
-      return <Fragment key={`${key}-m${i}`}>{lead}<bdi dir="ltr" className="whitespace-nowrap">{renderPieces(seg.trim(), `${key}-m${i}`)}</bdi>{trail}</Fragment>;
+      // A leading "=" belongs to the Arabic sentence ("ناتج = …"), so keep it outside the LTR run
+      const lead = seg.match(/^[\s=]*/)![0], trail = seg.match(/\s*$/)![0];
+      return <Fragment key={`${key}-m${i}`}>{lead}<bdi dir="ltr" className="whitespace-nowrap">{renderPieces(seg.slice(lead.length).trimEnd(), `${key}-m${i}`)}</bdi>{trail}</Fragment>;
     }
     return <Fragment key={`${key}-t${i}`}>{renderPieces(seg, `${key}-t${i}`)}</Fragment>;
   });
