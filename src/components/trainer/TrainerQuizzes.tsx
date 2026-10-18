@@ -877,7 +877,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
         <div key={r.user_id} className="py-2.5 space-y-2">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <span className="text-xs font-bold block">{r.name}</span>
+              <span className="text-xs font-bold block">{r.name}{r.score !== null && <span className="ms-2 text-primary">{r.score} / {r.total}{r.needs_review && <span className="text-muted-foreground font-normal"> (مبدئية)</span>}</span>}</span>
               {r.violations > 0 && (
                 <span className="text-[10px] font-bold text-destructive">تحذيرات: {r.violations}</span>
               )}
