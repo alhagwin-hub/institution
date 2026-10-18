@@ -196,7 +196,6 @@ export const MathToolbar = ({ target, allowTable = true }: { target: RefObject<F
           <input value={b} onChange={(e) => setB(e.target.value)} className="input-base !w-20 !py-1" dir="ltr" />
           <button type="button" onClick={apply} className="gradient-primary text-primary-foreground font-bold px-3 py-1 rounded-lg">إدراج</button>
           <button type="button" onClick={close} className="border border-border font-bold px-3 py-1 rounded-lg">إلغاء</button>
-          {mode === "table" && <span className="text-muted-foreground w-full">اكتب داخل الخانات بين علامات | بعد الإدراج.</span>}
         </div>
       )}
     </div>
