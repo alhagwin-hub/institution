@@ -550,23 +550,25 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
                   {q.question_type === "mcq" && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {q.options.map((opt, oi) => (
-                        <label key={oi} className="flex items-center gap-2">
+                        <div key={oi} className="flex items-start gap-2 min-w-0">
                           <input
                             type="radio"
                             name={`correct-${qi}`}
                             checked={q.correct_index === oi}
                             onChange={() => setQuestions(questions.map((x, i) => (i === qi ? { ...x, correct_index: oi } : x)))}
-                            className="w-4 h-4 accent-primary shrink-0"
+                            className="w-4 h-4 mt-2 accent-primary shrink-0"
+                            aria-label={`تحديد الخيار ${oi + 1} إجابة صحيحة`}
                           />
-                          <input
+                          <MathTextarea
                             value={opt}
-                            onChange={(e) =>
+                            onChange={(value) =>
                               setQuestions(questions.map((x, i) =>
-                                i === qi ? { ...x, options: x.options.map((o, j) => (j === oi ? e.target.value : o)) } : x))
+                                i === qi ? { ...x, options: x.options.map((o, j) => (j === oi ? value : o)) } : x))
                             }
-                            className="input-base flex-1" placeholder={`الخيار ${oi + 1}`}
+                            rows={2}
+                            className="input-base w-full" placeholder={`الخيار ${oi + 1}`}
                           />
-                        </label>
+                        </div>
                       ))}
                     </div>
                   )}

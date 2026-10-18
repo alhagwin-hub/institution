@@ -70,7 +70,12 @@ const insertAt = (el: Field | null, text: string) => {
   el.focus();
   const s = el.selectionStart ?? el.value.length;
   const e = el.selectionEnd ?? el.value.length;
-  el.setRangeText(text, s, e, "end");
+  const next = el.value.slice(0, s) + text + el.value.slice(e);
+  const prototype = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  const setter = Object.getOwnPropertyDescriptor(prototype, "value")?.set;
+  if (!setter) return;
+  setter.call(el, next);
+  el.setSelectionRange(s + text.length, s + text.length);
   el.dispatchEvent(new Event("input", { bubbles: true }));
 };
 
@@ -126,7 +131,7 @@ export const MathTextarea = ({ value, onChange, rows = 2, placeholder, className
   const ref = useRef<HTMLTextAreaElement>(null);
   const rich = /\[\[|\||[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]/.test(value);
   return (
-    <div className="space-y-1.5 flex-1">
+    <div className="space-y-1.5 flex-1 min-w-0">
       <MathToolbar target={ref} />
       <textarea ref={ref} value={value} onChange={(e) => onChange(e.target.value)} rows={rows} placeholder={placeholder} className={className} />
       {rich && <div className="text-sm rounded-xl border border-dashed border-border p-2"><MathText text={value} /></div>}
