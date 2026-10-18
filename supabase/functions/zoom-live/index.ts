@@ -111,6 +111,23 @@ Deno.serve(async (req) => {
       return json({ signature: sig0, sdkKey: sdkKey0, meetingNumber: mn0, password: meeting.password || "", zak: zak0, userName: prof0?.full_name || "المدرب", meetingRowId: openRow.id });
     }
 
+    // One Zoom host can run only one meeting at a time. Free stale meetings; refuse if another section is live.
+    try {
+      const lr = await fetch("https://api.zoom.us/v2/users/me/meetings?type=live&page_size=30", { headers: { Authorization: `Bearer ${zt}` } });
+      const live = lr.ok ? ((await lr.json()).meetings ?? []) : [];
+      for (const lm of live) {
+        const { data: other } = await admin.from("zoom_meetings").select("section_id").eq("meeting_id", String(lm.id)).is("ended_at", null)
+          .neq("section_id", section_id).limit(1).maybeSingle();
+        if (other) {
+          const { data: os } = await admin.from("course_sections").select("name").eq("id", other.section_id).maybeSingle();
+          return json({ error: `قاعة Zoom مشغولة الآن بمحاضرة أخرى${os?.name ? ` (${os.name})` : ""}. يمكن عقد محاضرة واحدة في الوقت نفسه؛ يُرجى الانتظار حتى انتهائها.` }, 409);
+        }
+        await fetch(`https://api.zoom.us/v2/meetings/${lm.id}/status`, {
+          method: "PUT", headers: { Authorization: `Bearer ${zt}`, "Content-Type": "application/json" }, body: JSON.stringify({ action: "end" }),
+        });
+      }
+    } catch { /* fall through to create */ }
+
     const mr = await fetch("https://api.zoom.us/v2/users/me/meetings", {
       method: "POST",
       headers: { Authorization: `Bearer ${zt}`, "Content-Type": "application/json" },
