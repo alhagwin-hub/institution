@@ -6,8 +6,7 @@ export const normalizeMathText = (s: string) =>
   convertLinearMatrices(
     s
       .replace(/[\u{1D400}-\u{1D7FF}]/gu, (c) => c.normalize("NFKC"))
-      .replace(/\u2062/g, "×")
-      .replace(/[\u2061\u2063\u2064\u200B\uFEFF]/g, "")
+      .replace(/[\u2061-\u2064\u200B\uFEFF]/g, "")
       .replace(/[\u2000-\u200A\u202F\u205F]/g, " "),
   );
 
