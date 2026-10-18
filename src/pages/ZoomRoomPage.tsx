@@ -48,7 +48,7 @@ const ZoomRoomPage = () => {
               signature: data.signature, meetingNumber: data.meetingNumber, passWord: data.password,
               userName: data.userName, ...(data.zak ? { zak: data.zak } : {}),
               success: () => { if (!cancelled) setStatus("in"); },
-              error: (e: any) => { setMsg(e?.errorMessage || "تعذر الدخول للمحاضرة"); setStatus("error"); },
+              error: (e: any) => { setMsg(e?.errorCode === 3000 || /other meetings in progress/i.test(e?.errorMessage || "") ? "قاعة Zoom مشغولة بمحاضرة أخرى حاليًا. يُرجى الانتظار حتى انتهائها ثم المحاولة مجددًا." : (e?.errorMessage || "تعذر الدخول للمحاضرة")); setStatus("error"); },
             } as any);
           },
           error: (e: any) => { setMsg(e?.errorMessage || "تعذر تشغيل المحاضرة"); setStatus("error"); },
