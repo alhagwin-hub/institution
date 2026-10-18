@@ -15,3 +15,11 @@ describe("matrix notation", () => {
     expect(parseMatrix("{{matrix:1,2;3}}" )).toBeNull();
   });
 });
+import { serializeTable, parseTable } from "./mathMatrix";
+describe("statistics table", () => {
+  it("round-trips a 2x2 table with Arabic headers", () => {
+    const t = serializeTable([["الفئات", "التكرار"], ["2", "7"]]);
+    expect(t).toBe("{{table:الفئات,التكرار;2,7}}");
+    expect(parseTable(t)).toEqual([["الفئات", "التكرار"], ["2", "7"]]);
+  });
+});
