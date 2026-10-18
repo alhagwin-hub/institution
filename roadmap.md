@@ -40,3 +40,5 @@
 - [x] تمكين الطالب من إرسال بلاغ أو مشكلة لمدربه
 - [x] إضافة مركز الإشعارات للوحات الإدارة والمدرب والطالب
 - [x] التحقق من الصلاحيات والتحديث التلقائي وتجربة المسارات الأساسية
+
+- [ ] Math shapes/symbols inserter in quiz/test questions and assignments — waiting for user list of shapes
