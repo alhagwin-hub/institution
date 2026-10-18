@@ -44,10 +44,10 @@ const renderInline = (line: string, key: string): ReactNode[] =>
     if (!rows) return <Fragment key={`${key}-${i}`}>{renderMathInline(part, `${key}-${i}`)}</Fragment>;
     return (
       <bdi key={`${key}-${i}`} dir="ltr" className="inline-flex items-end align-middle mx-1 my-1 max-w-full">
-        <span className="inline-flex border-x-2 border-current relative px-2 py-1 before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:border-x-[6px] before:border-current after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:border-x-[6px] after:border-current overflow-x-auto">
-          <table className="border-collapse text-center"><tbody>
+        <span className="inline-flex items-stretch">
+          <span aria-hidden className="w-1.5 shrink-0 border-y-2 border-l-2 border-current" /><table className="border-collapse text-center my-1"><tbody>
             {rows.map((row, ri) => <tr key={ri}>{row.map((cell, ci) => <td key={ci} className="px-2 py-0.5 whitespace-nowrap">{renderMathInline(cell, `${key}-${i}-${ri}-${ci}`)}</td>)}</tr>)}
-          </tbody></table>
+          </tbody></table><span aria-hidden className="w-1.5 shrink-0 border-y-2 border-r-2 border-current" />
         </span>
         <sub className="text-[0.7em] leading-none ml-0.5">{rows.length}×{rows[0]?.length}</sub>
       </bdi>
@@ -68,12 +68,12 @@ export const MathText = ({ text, className }: { text?: string | null; className?
       i--;
       out.push(
         // Grids typed with "|" are shown as matrices: square brackets, no inner lines, dimensions at lower right.
-        <span key={`t${i}`} className="block my-1" dir="ltr">
+        <span key={`t${i}`} className="block my-1">
           <bdi dir="ltr" className="inline-flex items-end align-middle max-w-full">
-            <span className="inline-flex border-x-2 border-current relative px-2 py-1 before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:border-x-[6px] before:border-current after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:border-x-[6px] after:border-current overflow-x-auto">
-              <table className="border-collapse text-center text-[0.95em]"><tbody>
+            <span className="inline-flex items-stretch">
+              <span aria-hidden className="w-1.5 shrink-0 border-y-2 border-l-2 border-current" /><table className="border-collapse text-center text-[0.95em] my-1"><tbody>
                 {rows.map((r, ri) => <tr key={ri}>{r.map((c, ci) => <td key={ci} className="px-2 py-0.5 whitespace-nowrap">{renderInline(c, `c${ri}-${ci}`)}</td>)}</tr>)}
-              </tbody></table>
+              </tbody></table><span aria-hidden className="w-1.5 shrink-0 border-y-2 border-r-2 border-current" />
             </span>
             <sub className="text-[0.7em] leading-none ml-0.5">{rows.length}×{Math.max(...rows.map((r) => r.length))}</sub>
           </bdi>
