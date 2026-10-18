@@ -67,13 +67,17 @@ export const MathText = ({ text, className }: { text?: string | null; className?
       }
       i--;
       out.push(
-        <table key={`t${i}`} className="my-1 border-collapse text-[0.95em]">
-          <tbody>
-            {rows.map((r, ri) => (
-              <tr key={ri}>{r.map((c, ci) => <td key={ci} className="border border-border px-2 py-1 text-center min-w-[2.5rem]">{renderInline(c, `c${ri}-${ci}`)}</td>)}</tr>
-            ))}
-          </tbody>
-        </table>,
+        // Grids typed with "|" are shown as matrices: square brackets, no inner lines, dimensions at lower right.
+        <span key={`t${i}`} className="block my-1" dir="ltr">
+          <bdi dir="ltr" className="inline-flex items-end align-middle max-w-full">
+            <span className="inline-flex border-x-2 border-current relative px-2 py-1 before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:border-x-[6px] before:border-current after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:border-x-[6px] after:border-current overflow-x-auto">
+              <table className="border-collapse text-center text-[0.95em]"><tbody>
+                {rows.map((r, ri) => <tr key={ri}>{r.map((c, ci) => <td key={ci} className="px-2 py-0.5 whitespace-nowrap">{renderInline(c, `c${ri}-${ci}`)}</td>)}</tr>)}
+              </tbody></table>
+            </span>
+            <sub className="text-[0.7em] leading-none ml-0.5">{rows.length}×{Math.max(...rows.map((r) => r.length))}</sub>
+          </bdi>
+        </span>,
       );
     } else {
       out.push(<span key={`l${i}`} className="block min-h-[1em]">{renderInline(lines[i], `l${i}`)}</span>);
