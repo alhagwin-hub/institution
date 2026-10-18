@@ -21,8 +21,10 @@ export const convertLinearMatrices = (s: string) =>
   });
 
 const tableToMatrix = (t: Element) => {
-  const rowTag = t.tagName.toLowerCase() === "table" ? "tr" : "mtr";
-  const cellTag = rowTag === "tr" ? "td,th" : "mtd";
+  const tag = t.tagName.toLowerCase();
+  // Word OMML matrix: <m:m> rows <m:mr>, cells <m:e>; MathML: mtable/mtr/mtd; HTML: table/tr/td
+  const rowTag = tag === "table" ? "tr" : tag === "m:m" ? "m\\:mr" : "mtr";
+  const cellTag = tag === "table" ? "td,th" : tag === "m:m" ? "m\\:e" : "mtd";
   const rows = Array.from(t.querySelectorAll(rowTag)).map((r) =>
     Array.from(r.querySelectorAll(cellTag)).map((c) => clean(normalizeMathText(c.textContent || ""))),
   ).filter((r) => r.length);
@@ -31,12 +33,12 @@ const tableToMatrix = (t: Element) => {
   return serializeMatrix(rows.map((r) => Array.from({ length: cols }, (_, i) => r[i] || "0")));
 };
 
-// Word HTML clipboard: tables / MathML mtable become matrix tokens, other text kept.
+// Word HTML clipboard: tables / MathML mtable / OMML m:m become matrix tokens, other text kept.
 export const htmlToMathText = (html: string): string | null => {
-  if (!/<(m:)?(mtable|table)\b/i.test(html)) return null;
+  if (!/<(m:)?(mtable|table|m)\b/i.test(html)) return null;
   const doc = new DOMParser().parseFromString(html, "text/html");
-  doc.querySelectorAll("mtable, table").forEach((t) => {
-    if (t.parentElement?.closest("mtable, table")) return;
+  doc.querySelectorAll("mtable, table, m\\:mtable, m\\:m").forEach((t) => {
+    if (t.parentElement?.closest("mtable, table, m\\:mtable, m\\:m")) return;
     t.replaceWith(doc.createTextNode(` ${tableToMatrix(t)} `));
   });
   doc.querySelectorAll("p, div, br, li").forEach((n) => n.after(doc.createTextNode("\n")));
