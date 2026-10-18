@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { TaskMediaViewer, TaskMediaUpload, VoiceRecorder } from "@/components/common/TaskMedia";
+import { MathText } from "@/components/common/MathText";
 
 type Quiz = {
   id: string;
@@ -269,14 +270,14 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
             </div>
           )}
 
-          {active?.description && <p className="text-xs text-muted-foreground">{active.description}</p>}
+          {active?.description && <div className="text-xs text-muted-foreground"><MathText text={active.description} /></div>}
           {loadingQuestions ? (
             <div className="flex justify-center p-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
           ) : (
             <div className="space-y-4">
               {(questions || []).map((q, i) => (
                 <div key={q.id} className="border border-border rounded-2xl p-4 space-y-2">
-                  <p className="text-sm font-bold">{i + 1}. {q.question}</p>
+                  <div className="text-sm font-bold flex gap-1"><span>{i + 1}.</span><MathText text={q.question} /></div>
                   {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} />}
                   {(q.question_type === "mcq" || q.question_type === "true_false") &&
                     (q.options.length ? q.options : ["صح", "خطأ"]).map((opt, oi) => (
@@ -288,7 +289,7 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
                           onChange={() => setAnswers({ ...answers, [q.id]: oi })}
                           className="w-4 h-4 accent-primary"
                         />
-                        {opt}
+                        <MathText text={opt} className="inline" />
                       </label>
                     ))}
 

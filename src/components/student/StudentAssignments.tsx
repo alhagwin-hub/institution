@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { TaskMediaViewer, VoiceRecorder } from "@/components/common/TaskMedia";
+import { MathText } from "@/components/common/MathText";
 
 type Assignment = {
   id: string;
@@ -284,7 +285,7 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
           )}
 
           {active?.description && (
-            <p className="text-xs text-muted-foreground whitespace-pre-wrap select-none">{active.description}</p>
+            <div className="text-xs text-muted-foreground select-none"><MathText text={active.description} /></div>
           )}
           {active?.media_url && <TaskMediaViewer path={active.media_url} kind={active.media_kind} />}
 

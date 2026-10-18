@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, type RefObject, useState } from "react";
+import { Fragment, type ReactNode, type RefObject, useRef, useState } from "react";
 import { Table2 } from "lucide-react";
 
 // Lightweight math markup stored as plain text:
@@ -100,7 +100,21 @@ export const MathToolbar = ({ target, allowTable = true }: { target: RefObject<F
           {mode === "table" && <span className="text-muted-foreground w-full">اكتب داخل الخانات بين علامات | بعد الإدراج.</span>}
         </div>
       )}
-      <p className="text-[10px] text-muted-foreground">المعاينة كما تظهر للطالبة تحت الخانة.</p>
+    </div>
+  );
+};
+
+// Textarea with the math toolbar above it and a live preview below.
+export const MathTextarea = ({ value, onChange, rows = 2, placeholder, className = "input-base" }: {
+  value: string; onChange: (v: string) => void; rows?: number; placeholder?: string; className?: string;
+}) => {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  const rich = /\[\[|\||[⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ]/.test(value);
+  return (
+    <div className="space-y-1.5 flex-1">
+      <MathToolbar target={ref} />
+      <textarea ref={ref} value={value} onChange={(e) => onChange(e.target.value)} rows={rows} placeholder={placeholder} className={className} />
+      {rich && <div className="text-sm rounded-xl border border-dashed border-border p-2"><MathText text={value} /></div>}
     </div>
   );
 };

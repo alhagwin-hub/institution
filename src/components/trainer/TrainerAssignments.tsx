@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { TaskMediaUpload, TaskMediaViewer } from "@/components/common/TaskMedia";
+import { MathTextarea } from "@/components/common/MathText";
 import type { MediaKind } from "@/lib/taskMedia";
 
 type SectionLite = { id: string; name: string; course_id: string; courses?: { title: string } | null };
@@ -172,7 +173,7 @@ const TrainerAssignments = ({ userId, sections }: { userId: string; sections: Se
               <input value={title} onChange={(e) => setTitle(e.target.value)} className="input-base" placeholder="واجب الوحدة الأولى" />
             </Field>
             <Field label="تفاصيل الواجب">
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4} className="input-base" placeholder="اكتب المطلوب من الطالب…" />
+              <MathTextarea value={description} onChange={setDescription} rows={4} placeholder="اكتب المطلوب من الطالب…" />
             </Field>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Field label="الشعبة">
