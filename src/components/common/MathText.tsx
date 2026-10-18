@@ -211,7 +211,7 @@ export const MathTextarea = ({ value, onChange, rows = 2, placeholder, className
   return (
     <div className="space-y-1.5 flex-1 min-w-0">
       <MathToolbar target={ref} />
-      <textarea ref={ref} value={value} onChange={(e) => onChange(e.target.value)} rows={rows} placeholder={placeholder} className={className} />
+      <textarea dir="auto" ref={ref} value={value} onChange={(e) => onChange(e.target.value)} rows={rows} placeholder={placeholder} className={className} />
       {rich && <div className="text-sm rounded-xl border border-dashed border-border p-2"><MathText text={value} /></div>}
     </div>
   );
