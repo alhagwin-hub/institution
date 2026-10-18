@@ -4,3 +4,4 @@
 - Live lectures now run on Zoom (Meeting SDK Client View + Server-to-Server OAuth via zoom-live/zoom-signature edge functions); attendance time comes from in-site heartbeats (zoom_heartbeat), recordings from Zoom cloud recording — Agora room is paused legacy.
 - Reuse MathTextarea for mathematical question and multiple-choice option editing so the stored notation and student rendering stay consistent.
 - Store matrices as inline plain-text tokens through mathMatrix helpers and render them in MathText so existing question and answer storage requires no schema changes.
+- Keep automatic quiz marks in owner-only quiz_grading_drafts; publish final marks into quiz_submissions only through the authorized approve_quiz_result RPC, using needs_review as the approval boundary.
