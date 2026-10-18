@@ -73,22 +73,6 @@ const renderInline = (line: string, key: string): ReactNode[] =>
         })}
       </Fragment>
     );
-  }).map((node) => node);
-
-const renderInlineOld = (line: string, key: string): ReactNode[] =>
-  line.split(/(\{\{matrix:[^{}\n]+\}\})/g).map((part, i) => {
-    const rows = parseMatrix(part);
-    if (!rows) return <Fragment key={`${key}-${i}`}>{renderMathInline(part, `${key}-${i}`)}</Fragment>;
-    return (
-      <bdi key={`${key}-${i}`} dir="ltr" className="inline-flex items-end align-middle mx-1 my-1 max-w-full">
-        <span className="inline-flex items-stretch">
-          <span aria-hidden className="w-1.5 shrink-0 border-y-2 border-l-2 border-current" /><table className="border-collapse text-center my-1"><tbody>
-            {rows.map((row, ri) => <tr key={ri}>{row.map((cell, ci) => <td key={ci} className="px-2 py-0.5 whitespace-nowrap">{renderMathInline(cell, `${key}-${i}-${ri}-${ci}`)}</td>)}</tr>)}
-          </tbody></table><span aria-hidden className="w-1.5 shrink-0 border-y-2 border-r-2 border-current" />
-        </span>
-        <sub className="text-[0.7em] leading-none ml-0.5">{rows.length}×{rows[0]?.length}</sub>
-      </bdi>
-    );
   });
 
 export const MathText = ({ text, className }: { text?: string | null; className?: string }) => {
