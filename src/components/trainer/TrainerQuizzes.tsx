@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { TaskMediaUpload, TaskMediaViewer } from "@/components/common/TaskMedia";
+import { MathText, MathTextarea } from "@/components/common/MathText";
 
 type SectionLite = { id: string; name: string; course_id: string; courses?: { title: string } | null };
 
@@ -447,7 +448,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
               <input value={title} onChange={(e) => setTitle(e.target.value)} className="input-base" placeholder="اختبار الوحدة الأولى" />
             </Field>
             <Field label="وصف مختصر (اختياري)">
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="input-base" />
+              <MathTextarea value={description} onChange={setDescription} rows={2} />
             </Field>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Field label="الشعبة">
@@ -520,10 +521,10 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
               {questions.map((q, qi) => (
                 <div key={q.id ?? `new-${qi}`} className="border border-border rounded-2xl p-4 space-y-3 bg-muted/20">
                   <div className="flex items-start gap-2">
-                    <input
+                    <MathTextarea
                       value={q.question}
-                      onChange={(e) => setQuestions(questions.map((x, i) => (i === qi ? { ...x, question: e.target.value } : x)))}
-                      className="input-base flex-1" placeholder={`السؤال ${qi + 1}`}
+                      onChange={(v) => setQuestions(questions.map((x, i) => (i === qi ? { ...x, question: v } : x)))}
+                      placeholder={`السؤال ${qi + 1}`}
                     />
                     {questions.length > 1 && (
                       <button onClick={() => setQuestions(questions.filter((_, i) => i !== qi))} className="p-2 rounded-lg text-destructive hover:bg-destructive/10">
@@ -859,7 +860,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
                 return (
                   <div key={q.id} className="space-y-1.5 border-b border-border/60 last:border-0 pb-2 last:pb-0">
                     <p className="text-[11px] font-bold">
-                      {idx + 1}. {q.question} <span className="text-muted-foreground">({q.points} درجة)</span>
+                      {idx + 1}. <MathText text={q.question} className="inline" /> <span className="text-muted-foreground">({q.points} درجة)</span>
                     </p>
                     <p className="text-[11px]">
                       <span className="text-muted-foreground">إجابة الطالب: </span>
