@@ -40,7 +40,7 @@ export const htmlToMathText = (html: string): string | null => {
     t.replaceWith(doc.createTextNode(` ${tableToMatrix(t)} `));
   });
   doc.querySelectorAll("p, div, br, li").forEach((n) => n.after(doc.createTextNode("\n")));
-  return (doc.body.textContent || "").replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
+  return (doc.body.textContent || "").replace(/[ \t]+/g, " ").split("\n").map((l) => l.trim()).filter(Boolean).join("\n");
 };
 
 export const installMathPaste = () => {
