@@ -297,7 +297,8 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
 
   const saveTemplateMut = useMutation({
     mutationFn: async () => {
-      const qs = questions.map(({ id: _id, ...rest }) => rest);
+      // templates are drafts: keep any question with text, even if its answer key is incomplete
+      const qs = questions.filter((q) => q.question.trim()).map(({ id: _id, ...rest }) => rest);
       const row = {
         id: crypto.randomUUID(),
         trainer_id: userId, kind, title: title.trim(),
