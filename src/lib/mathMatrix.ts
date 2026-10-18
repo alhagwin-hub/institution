@@ -1,5 +1,5 @@
 export const serializeMatrix = (cells: string[][]) =>
-  `{{matrix:${cells.map((row) => row.map((cell) => cell.trim() || "0").join(",")).join(";")}}`;
+  `{{matrix:${cells.map((row) => row.map((cell) => cell.trim() || "0").join(",")).join(";")}}}`;
 
 export const parseMatrix = (token: string): string[][] | null => {
   const match = token.match(/^\{\{matrix:([^{}\n]+)\}\}$/);
