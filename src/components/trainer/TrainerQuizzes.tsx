@@ -9,6 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { TaskMediaUpload, TaskMediaViewer } from "@/components/common/TaskMedia";
 import { MathText, MathTextarea } from "@/components/common/MathText";
+import { Button } from "@/components/ui/button";
+import { reviewSummary } from "@/lib/quizReview";
 
 type SectionLite = { id: string; name: string; course_id: string; courses?: { title: string } | null };
 
@@ -749,16 +751,16 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
   });
 
   const gradeMut = useMutation({
-    mutationFn: async ({ userId, score, m }: { userId: string; score: number; m: Record<string, boolean> }) => {
-      const { error } = await supabase
-        .from("quiz_submissions")
-        .update({ score, needs_review: false, marks: m })
-        .eq("quiz_id", quizId).eq("user_id", userId);
+    mutationFn: async ({ userId, m }: { userId: string; m: Record<string, boolean> }) => {
+      const { error } = await supabase.rpc("approve_quiz_result", { _quiz_id: quizId, _user_id: userId, _marks: m });
       if (error) throw error;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["quiz-results", quizId] });
-      toast.success("تم حفظ الدرجة");
+      qc.invalidateQueries({ queryKey: ["student-quiz-submissions"] });
+      qc.invalidateQueries({ queryKey: ["student-grades"] });
+      qc.invalidateQueries({ queryKey: ["trainer-grades"] });
+      toast.success("تم اعتماد النتيجة وإتاحتها للطالب");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -778,14 +780,17 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
   const { data, isLoading } = useQuery({
     queryKey: ["quiz-results", quizId],
     queryFn: async () => {
-      const [{ data: subs, error }, { data: assigns, error: e2 }, { data: violations, error: e3 }] = await Promise.all([
+      const [{ data: subs, error }, { data: assigns, error: e2 }, { data: violations, error: e3 }, { data: draftData, error: draftError }] = await Promise.all([
         supabase.from("quiz_submissions").select("user_id, score, total, submitted_at, needs_review, answers, marks").eq("quiz_id", quizId),
         supabase.from("quiz_assignments").select("user_id").eq("quiz_id", quizId),
         supabase.from("quiz_violations").select("user_id, count").eq("quiz_id", quizId),
+        supabase.rpc("get_quiz_grading_drafts", { _quiz_id: quizId }),
       ]);
       if (error) throw error;
       if (e2) throw e2;
       if (e3) throw e3;
+      if (draftError) throw draftError;
+      const drafts = (draftData ?? []) as unknown as { user_id: string; score: number; marks: Record<string, boolean> }[];
       const ids = Array.from(new Set([...(assigns || []).map((a) => a.user_id as string)]));
       let names = new Map<string, string>();
       if (ids.length) {
@@ -795,16 +800,17 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
       const violMap = new Map((violations || []).map((v) => [v.user_id as string, Number(v.count) || 0]));
       return (assigns || []).map((a) => {
         const sub = (subs || []).find((s) => s.user_id === a.user_id);
+        const draft = drafts.find((d) => d.user_id === a.user_id);
         return {
           user_id: a.user_id as string,
           name: names.get(a.user_id as string) || "متدرب",
-          score: sub ? Number(sub.score) : null,
+          score: sub ? Number(draft?.score ?? sub.score) : null,
           total: sub ? Number(sub.total) : null,
           submitted_at: sub?.submitted_at as string | undefined,
           violations: violMap.get(a.user_id as string) || 0,
           needs_review: !!sub?.needs_review,
           answers: (sub?.answers || {}) as Record<string, unknown>,
-          marks: ((sub as { marks?: unknown } | undefined)?.marks || {}) as Record<string, boolean>,
+          marks: (draft?.marks ?? sub?.marks ?? {}) as Record<string, boolean>,
         };
       });
     },
@@ -846,7 +852,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
                 <span className="text-[11px] font-bold px-2 py-1 rounded-full bg-muted text-muted-foreground">لم يؤدِّ الاختبار</span>
               ) : (
                 <span className={`text-[11px] font-bold px-2 py-1 rounded-full ${r.needs_review ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"}`}>
-                  {r.needs_review ? "بانتظار التصحيح" : `${r.score} / ${r.total}`}
+                  {r.needs_review ? `${r.score} / ${r.total} — بانتظار الاعتماد` : `${r.score} / ${r.total}`}
                 </span>
               )}
             </div>
@@ -866,10 +872,10 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
                     </p>
                     <p className="text-[11px]">
                       <span className="text-muted-foreground">إجابة الطالب: </span>
-                      <span className="font-semibold">{a.text || "لا توجد إجابة"}</span>
+                      <MathText text={a.text || "لا توجد إجابة"} className="font-semibold" />
                     </p>
                     {expected !== "" && (
-                      <p className="text-[11px] text-muted-foreground">الإجابة النموذجية: {expected}</p>
+                      <div className="text-[11px] text-muted-foreground">الإجابة النموذجية: <MathText text={expected} /></div>
                     )}
                     <div className="flex gap-2">
                       <button type="button" onClick={() => setMark(true)}
@@ -884,18 +890,17 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
               {(() => {
                 const m = marks[r.user_id] ?? r.marks;
                 const qs = allQuestions || [];
-                const done = qs.every((q) => typeof m[q.id] === "boolean");
-                const score = qs.reduce((t, q) => t + (m[q.id] ? q.points : 0), 0);
+                const { complete: done, score } = reviewSummary(qs, m);
                 return (
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] font-bold">الدرجة: {score} / {r.total}</span>
-                    <button
-                      onClick={() => gradeMut.mutate({ userId: r.user_id, score, m })}
+                    <Button type="button" size="sm"
+                      onClick={() => gradeMut.mutate({ userId: r.user_id, m })}
                       disabled={gradeMut.isPending || !done}
-                      className="gradient-primary text-white text-[11px] font-bold px-3 py-1.5 rounded-lg disabled:opacity-50"
+                      className="text-[11px] font-bold"
                     >
-                      حفظ التصحيح
-                    </button>
+                      {gradeMut.isPending ? "جارٍ الاعتماد…" : "اعتماد النتيجة"}
+                    </Button>
                     {!done && <span className="text-[10px] text-muted-foreground">صحّح كل الأسئلة أولًا</span>}
                   </div>
                 );
