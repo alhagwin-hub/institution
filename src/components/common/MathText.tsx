@@ -2,6 +2,7 @@ import { Fragment, type ReactNode, type RefObject, useRef, useState } from "reac
 import { Table2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { parseMatrix, serializeMatrix } from "@/lib/mathMatrix";
+import { splitMathRuns } from "@/lib/mathRuns";
 
 // Lightweight math markup stored as plain text:
 //   fraction  [[2/3]]   → stacked fraction
@@ -26,9 +27,8 @@ const renderPieces = (seg: string, key: string): ReactNode[] =>
 
 // Math runs (numbers, fractions, operators) are isolated left-to-right so
 // "ناتج = [[−3/4]] × [[−2/5]]" keeps its order inside an Arabic line.
-const MATH_RUN = /((?:\[\[[^\]]*\]\]|[0-9\u2070-\u209F\u00B2\u00B3\u00B9+\-−±×÷=<>().,%\s])*(?:\[\[[^\]]*\]\]|[0-9])(?:\[\[[^\]]*\]\]|[0-9\u2070-\u209F\u00B2\u00B3\u00B9+\-−±×÷=<>().,%\s])*)/g;
 const renderMathInline = (line: string, key: string): ReactNode[] =>
-  line.split(MATH_RUN).map((seg, i) => {
+  splitMathRuns(line).map((seg, i) => {
     if (!seg) return null;
     if (i % 2 === 1) {
       // A leading "=" belongs to the Arabic sentence ("ناتج = …"), so keep it outside the LTR run
