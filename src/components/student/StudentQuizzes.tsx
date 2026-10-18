@@ -277,8 +277,8 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
           ) : (
             <div className="space-y-4">
               {(questions || []).map((q, i) => (
-                <div key={q.id} className="border border-border rounded-2xl p-4 space-y-2">
-                  <div className="text-sm font-bold flex gap-1"><span>{i + 1}.</span><MathText text={q.question} /></div>
+                <div key={q.id} dir={/^[^A-Za-z\u0600-\u06FF]*[A-Za-z]/.test(q.question) ? "ltr" : "rtl"} className="border border-border rounded-2xl p-4 space-y-2">
+                  <div className="text-sm font-bold flex gap-1">{!/^\s*\d+\s*[.)\-]/.test(q.question) && <span>{i + 1}.</span>}<MathText text={q.question} /></div>
                   {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} />}
                   {(q.question_type === "mcq" || q.question_type === "true_false") &&
                     (q.options.length ? q.options : ["صح", "خطأ"]).map((opt, oi) => (
