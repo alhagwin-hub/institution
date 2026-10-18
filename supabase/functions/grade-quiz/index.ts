@@ -56,6 +56,11 @@ Deno.serve(async (req) => {
     }
     const key = Deno.env.get("LOVABLE_API_KEY");
     if (!key) throw new Error("خدمة التصحيح غير مهيأة");
+    const { data: pause } = await db.from("site_settings").select("value").eq("key", "quiz_ai_paused").maybeSingle();
+    if (pause?.value) {
+      await db.from("quiz_grading_drafts").update({ grading_status: "paused", grading_error: pause.value }).eq("submission_id", sub.id);
+      return response({ saved: true, gradingError: pause.value });
+    }
     const run = createLovableAiGatewayRunIdFetch();
     const provider = createOpenAI({ baseURL: "https://ai.gateway.lovable.dev/v1", apiKey: key,
       headers: { "Lovable-API-Key": key, "X-Lovable-AIG-SDK": "vercel-ai-sdk" }, fetch: run.fetch });
@@ -93,6 +98,7 @@ Deno.serve(async (req) => {
   } catch (error) {
     const code = APICallError.isInstance(error) ? error.statusCode ?? 500 : 500;
     const safe = code === 402 ? "تعذّر التصحيح: رصيد Lovable AI غير كافٍ، يلزم شحن الرصيد." : code === 403 ? "تعذّر التصحيح: خدمة Lovable AI غير مسموحة حاليًا، يلزم مراجعة إعدادات الخدمة." : "تعذّر التصحيح الآلي؛ الإجابات محفوظة ويمكن للمدرب مراجعتها وتصحيحها.";
+    if (code === 402 || code === 403) await db.from("site_settings").upsert({ key: "quiz_ai_paused", value: safe });
     await db.from("quiz_grading_drafts").update({ grading_status: code === 402 || code === 403 ? "paused" : "failed", grading_error: safe }).eq("submission_id", sub.id);
     // A grading failure never loses an already saved submission or publishes a fabricated grade.
     return response({ saved: true, gradingError: safe });
