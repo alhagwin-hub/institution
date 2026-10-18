@@ -1105,6 +1105,32 @@ export type Database = {
           },
         ]
       }
+      quiz_grading_drafts: {
+        Row: {
+          marks: Json
+          score: number
+          submission_id: string
+        }
+        Insert: {
+          marks?: Json
+          score?: number
+          submission_id: string
+        }
+        Update: {
+          marks?: Json
+          score?: number
+          submission_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "quiz_grading_drafts_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: true
+            referencedRelation: "quiz_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       quiz_questions: {
         Row: {
           correct_index: number | null
@@ -1883,6 +1909,10 @@ export type Database = {
       }
     }
     Functions: {
+      approve_quiz_result: {
+        Args: { _marks: Json; _quiz_id: string; _user_id: string }
+        Returns: undefined
+      }
       bump_assignment_violation: {
         Args: { _assignment_id: string }
         Returns: number
@@ -1893,6 +1923,7 @@ export type Database = {
         Returns: boolean
       }
       delete_section: { Args: { _section_id: string }; Returns: undefined }
+      get_quiz_grading_drafts: { Args: { _quiz_id: string }; Returns: Json }
       get_quiz_questions_for_student: {
         Args: { _quiz_id: string }
         Returns: {
