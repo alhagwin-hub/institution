@@ -38,19 +38,40 @@ const renderMathInline = (line: string, key: string): ReactNode[] =>
     return <Fragment key={`${key}-t${i}`}>{renderPieces(seg, `${key}-t${i}`)}</Fragment>;
   });
 
+// Inline pipe groups like |3|4|2| (or |1 2| for a row) render as matrices too,
+// even in the middle of a sentence — not only when the whole line starts with "|".
+const PIPE_GROUP = /((?:\|[^|\n]+)+\|)/g;
+const pipeToRows = (group: string): string[][] | null => {
+  const cells = group.split("|").map((c) => c.trim()).filter(Boolean);
+  if (!cells.length) return null;
+  if (cells.length === 1 && /\s/.test(cells[0])) return [cells[0].split(/\s+/)];
+  return cells.map((c) => [c]);
+};
+
+const MatrixView = ({ rows, k }: { rows: string[][]; k: string }) => (
+  <bdi key={k} dir="ltr" className="inline-flex items-end align-middle mx-1.5 my-1 max-w-full">
+    <span className="inline-flex items-stretch">
+      <span aria-hidden className="w-1.5 shrink-0 border-y-2 border-l-2 border-current" /><table className="border-collapse text-center my-1"><tbody>
+        {rows.map((row, ri) => <tr key={ri}>{row.map((cell, ci) => <td key={ci} className="px-2 py-0.5 whitespace-nowrap">{renderMathInline(cell, `${k}-${ri}-${ci}`)}</td>)}</tr>)}
+      </tbody></table><span aria-hidden className="w-1.5 shrink-0 border-y-2 border-r-2 border-current" />
+    </span>
+    <sub className="text-[0.7em] leading-none ml-0.5">{rows.length}×{rows[0]?.length}</sub>
+  </bdi>
+);
+
 const renderInline = (line: string, key: string): ReactNode[] =>
   line.split(/(\{\{matrix:[^{}\n]+\}\})/g).map((part, i) => {
     const rows = parseMatrix(part);
-    if (!rows) return <Fragment key={`${key}-${i}`}>{renderMathInline(part, `${key}-${i}`)}</Fragment>;
+    if (rows) return <MatrixView key={`${key}-${i}`} rows={rows} k={`${key}-${i}`} />;
     return (
-      <bdi key={`${key}-${i}`} dir="ltr" className="inline-flex items-end align-middle mx-1 my-1 max-w-full">
-        <span className="inline-flex items-stretch">
-          <span aria-hidden className="w-1.5 shrink-0 border-y-2 border-l-2 border-current" /><table className="border-collapse text-center my-1"><tbody>
-            {rows.map((row, ri) => <tr key={ri}>{row.map((cell, ci) => <td key={ci} className="px-2 py-0.5 whitespace-nowrap">{renderMathInline(cell, `${key}-${i}-${ri}-${ci}`)}</td>)}</tr>)}
-          </tbody></table><span aria-hidden className="w-1.5 shrink-0 border-y-2 border-r-2 border-current" />
-        </span>
-        <sub className="text-[0.7em] leading-none ml-0.5">{rows.length}×{rows[0]?.length}</sub>
-      </bdi>
+      <Fragment key={`${key}-${i}`}>
+        {part.split(PIPE_GROUP).map((seg, j) => {
+          const pipeRows = j % 2 === 1 ? pipeToRows(seg) : null;
+          return pipeRows
+            ? <MatrixView key={`${key}-${i}-${j}`} rows={pipeRows} k={`${key}-${i}-${j}`} />
+            : <Fragment key={`${key}-${i}-${j}`}>{renderMathInline(seg, `${key}-${i}-${j}`)}</Fragment>;
+        })}
+      </Fragment>
     );
   });
 
