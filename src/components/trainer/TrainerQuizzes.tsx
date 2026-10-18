@@ -185,7 +185,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
       question_type: q.question_type,
       options: opts,
       correct_index: q.question_type === "mcq" || q.question_type === "true_false" ? q.correct_index : null,
-      correct_text: q.question_type === "short_answer" ? q.correct_text.trim() : null,
+      correct_text: q.question_type === "short_answer" || q.question_type === "essay" ? q.correct_text.trim() : null,
       points: q.points || 1,
       sort_order: i + 1,
       media_url: q.media_url,
@@ -604,9 +604,9 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
                   )}
 
                   {q.question_type === "essay" && (
-                    <p className="text-[11px] text-muted-foreground">
-                      سؤال مقالي: يكتب المتدرب/ة إجابة طويلة، وتظهر لك في «النتائج والإجابات» لتصحيحها ووضع الدرجة يدويًا.
-                    </p>
+                    <Field label="الإجابة النموذجية أو معايير التصحيح (اختياري)">
+                      <MathTextarea value={q.correct_text} onChange={(v) => setQuestions(questions.map((x, i) => i === qi ? { ...x, correct_text: v } : x))} rows={3} />
+                    </Field>
                   )}
 
                   <div className="flex items-center gap-2">
@@ -720,7 +720,7 @@ const answerText = (raw: unknown, q: QRow) => {
 };
 
 const correctText = (q: QRow) => {
-  if (q.question_type === "short_answer") return q.correct_text || "";
+  if (q.question_type === "short_answer" || q.question_type === "essay") return q.correct_text || "";
   if (q.correct_index === null || q.correct_index === undefined) return "";
   return q.options[q.correct_index] ?? "";
 };
@@ -729,6 +729,15 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
   const qc = useQueryClient();
   const [marks, setMarks] = useState<Record<string, Record<string, boolean>>>({});
   const [openStudent, setOpenStudent] = useState<string | null>(null);
+  const autoGradeMut = useMutation({
+    mutationFn: async (userId: string) => {
+      const { data, error } = await supabase.functions.invoke("grade-quiz", { body: { quizId, userId } });
+      if (error) throw error;
+      if (data.gradingError) throw new Error(data.gradingError);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["quiz-results", quizId] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   const { data: allQuestions } = useQuery({
     queryKey: ["quiz-all-questions", quizId],
@@ -779,6 +788,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
 
   const { data, isLoading } = useQuery({
     queryKey: ["quiz-results", quizId],
+    refetchInterval: 10000,
     queryFn: async () => {
       const [{ data: subs, error }, { data: assigns, error: e2 }, { data: violations, error: e3 }, { data: draftData, error: draftError }] = await Promise.all([
         supabase.from("quiz_submissions").select("user_id, score, total, submitted_at, needs_review, answers, marks").eq("quiz_id", quizId),
@@ -790,7 +800,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
       if (e2) throw e2;
       if (e3) throw e3;
       if (draftError) throw draftError;
-      const drafts = (draftData ?? []) as unknown as { user_id: string; score: number; marks: Record<string, boolean> }[];
+      const drafts = (draftData ?? []) as unknown as { user_id: string; score: number; marks: Record<string, boolean>; feedback?: Record<string, string>; grading_status?: string; grading_error?: string }[];
       const ids = Array.from(new Set([...(assigns || []).map((a) => a.user_id as string)]));
       let names = new Map<string, string>();
       if (ids.length) {
@@ -811,6 +821,9 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
           needs_review: !!sub?.needs_review,
           answers: (sub?.answers || {}) as Record<string, unknown>,
           marks: (draft?.marks ?? sub?.marks ?? {}) as Record<string, boolean>,
+          feedback: draft?.feedback ?? {},
+          grading_status: draft?.grading_status,
+          grading_error: draft?.grading_error,
         };
       });
     },
@@ -860,6 +873,9 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
 
           {r.score !== null && openStudent === r.user_id && (
             <div className="rounded-xl border border-border bg-muted/20 p-3 space-y-3">
+              {r.grading_status === "processing" && <p className="text-xs text-muted-foreground">جارٍ التصحيح المبدئي…</p>}
+              {r.grading_error && <p className="text-xs text-destructive">{r.grading_error}</p>}
+              {r.needs_review && ["pending", "failed"].includes(r.grading_status ?? "") && <Button variant="outline" size="sm" disabled={autoGradeMut.isPending} onClick={() => autoGradeMut.mutate(r.user_id)}>تصحيح آلي مبدئي</Button>}
               {(allQuestions || []).map((q, idx) => {
                 const a = answerText(r.answers[q.id], q);
                 const expected = correctText(q);
@@ -877,6 +893,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
                     {expected !== "" && (
                       <div className="text-[11px] text-muted-foreground">الإجابة النموذجية: <MathText text={expected} /></div>
                     )}
+                    {r.feedback[q.id] && <p className="text-[11px] text-muted-foreground">ملاحظة التصحيح المبدئي: {r.feedback[q.id]}</p>}
                     <div className="flex gap-2">
                       <button type="button" onClick={() => setMark(true)}
                         className={`text-[11px] font-bold px-3 py-1 rounded-lg border ${cur === true ? "bg-green-600 text-white border-green-600" : "border-border hover:bg-muted"}`}>صح ✓</button>

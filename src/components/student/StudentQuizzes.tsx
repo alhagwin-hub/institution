@@ -64,7 +64,8 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
     queryKey: ["student-quiz-questions", active?.id],
     enabled: !!active,
     queryFn: async () => {
-      const { data, error } = await supabase.rpc("get_quiz_questions_for_student", { _quiz_id: active!.id });
+      if (!active) return [];
+      const { data, error } = await supabase.rpc("get_quiz_questions_for_student", { _quiz_id: active.id });
       if (error) throw error;
       return ((data || []) as unknown as { id: string; question: string; options: unknown; points: number; sort_order: number; media_url?: string | null; media_kind?: string | null; question_type?: string | null }[])
         .map((q) => ({ ...q, options: (q.options as string[]) || [], question_type: q.question_type || "mcq" })) as Question[];
@@ -88,18 +89,17 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
           media_kind: att.kind,
         };
       });
-      const { data, error } = await supabase.rpc("submit_quiz", {
-        _quiz_id: active!.id,
-        _answers: payload as unknown as Record<string, number>,
-      });
+      if (!active) throw new Error("لم يتم تحديد الاختبار");
+      const { data, error } = await supabase.functions.invoke("grade-quiz", { body: { quizId: active.id, answers: payload } });
       if (error) throw error;
-      return (data as unknown as { score: number; total: number }[])?.[0];
+      return data as { saved: boolean; gradingError?: string };
     },
     onSuccess: async (res) => {
       submittedRef.current = true;
       violationsRef.current = 0;
       qc.invalidateQueries({ queryKey: ["student-quiz-submissions", userId] });
-      void res; toast.success(tw(kind, "تم تسليم الاختبار — بانتظار اعتماد المدرب"));
+      toast.success(tw(kind, "تم تسليم الاختبار — بانتظار اعتماد المدرب"));
+      if (res.gradingError) toast.info(res.gradingError);
       await exitLock();
       setActive(null);
       setAnswers({});
