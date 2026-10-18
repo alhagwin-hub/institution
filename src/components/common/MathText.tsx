@@ -68,7 +68,7 @@ export const MathText = ({ text, className }: { text?: string | null; className?
       i--;
       out.push(
         // Grids typed with "|" are shown as matrices: square brackets, no inner lines, dimensions at lower right.
-        <span key={`t${i}`} className="block my-1" dir="ltr">
+        <span key={`t${i}`} className="block my-1">
           <bdi dir="ltr" className="inline-flex items-end align-middle max-w-full">
             <span className="inline-flex items-stretch">
               <span aria-hidden className="w-1.5 shrink-0 border-y-2 border-l-2 border-current" /><table className="border-collapse text-center text-[0.95em] my-1"><tbody>
