@@ -33,7 +33,9 @@ const renderMathInline = (line: string, key: string): ReactNode[] =>
     if (i % 2 === 1) {
       // A leading "=" belongs to the Arabic sentence ("ناتج = …"), so keep it outside the LTR run
       const lead = seg.match(/^[\s=]*/)?.[0] ?? "", trail = seg.match(/\s*$/)?.[0] ?? "";
-      return <Fragment key={`${key}-m${i}`}>{lead}<bdi dir="ltr" className="whitespace-nowrap">{renderPieces(seg.slice(lead.length).trimEnd(), `${key}-m${i}`)}</bdi>{trail}</Fragment>;
+      const body = seg.slice(lead.length).trimEnd();
+      const wrap = body.length > 24 || /[A-Za-z]{3,}\s+[A-Za-z]{3,}/.test(body);
+      return <Fragment key={`${key}-m${i}`}>{lead}<bdi dir="ltr" className={wrap ? "break-words" : "whitespace-nowrap"}>{renderPieces(body, `${key}-m${i}`)}</bdi>{trail}</Fragment>;
     }
     return <Fragment key={`${key}-t${i}`}>{renderPieces(seg, `${key}-t${i}`)}</Fragment>;
   });
