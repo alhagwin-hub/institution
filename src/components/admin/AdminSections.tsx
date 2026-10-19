@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { findSectionCandidates, sectionCandidateName, type SectionCandidate } from "@/lib/sectionCandidates";
+import { Button } from "@/components/ui/button";
 import {
   Plus, Pencil, Trash2, Loader2, Users, GraduationCap, ChevronDown, CalendarRange, UserPlus, X, Search,
 } from "lucide-react";
@@ -22,7 +24,7 @@ type Section = {
   end_date: string | null;
   notes: string | null;
 };
-type Profile = { user_id: string; full_name: string; phone: string | null };
+type Profile = SectionCandidate;
 
 const emptyForm = {
   name: "",
@@ -61,10 +63,11 @@ const AdminSections = () => {
 
   const { data: profiles } = useQuery({
     queryKey: ["all-profiles"],
+    refetchInterval: 10000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("profiles")
-        .select("user_id, full_name, phone")
+        .select("user_id, full_name, full_name_ar, full_name_en, phone")
         .order("full_name");
       if (error) throw error;
       return data as Profile[];
@@ -267,7 +270,7 @@ const AdminSections = () => {
                 <Users className="w-3.5 h-3.5" /> طلاب الشعبة
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${expanded === s.id ? "rotate-180" : ""}`} />
               </button>
-              {expanded === s.id && <SectionStudents sectionId={s.id} profiles={profiles || []} />}
+              {expanded === s.id && <SectionStudents sectionId={s.id} />}
             </div>
           ))}
         </div>
@@ -391,10 +394,35 @@ const TrainersManager = ({
   );
 };
 
-const SectionStudents = ({ sectionId, profiles }: { sectionId: string; profiles: Profile[] }) => {
+const SectionStudents = ({ sectionId }: { sectionId: string }) => {
   const qc = useQueryClient();
   const [q, setQ] = useState("");
   const [adding, setAdding] = useState(false);
+
+  const { data: candidates = [], error: candidateError, isLoading: candidatesLoading } = useQuery({
+    queryKey: ["section-student-candidates"],
+    refetchInterval: 10000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_student_candidates");
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  const { data: memberProfiles = [] } = useQuery({
+    queryKey: ["section-member-profiles", sectionId],
+    refetchInterval: 10000,
+    queryFn: async () => {
+      const { data: members, error: memberError } = await supabase.from("section_students").select("user_id").eq("section_id", sectionId);
+      if (memberError) throw memberError;
+      if (!members?.length) return [];
+      const { data, error } = await supabase.from("profiles")
+        .select("user_id, full_name, full_name_ar, full_name_en, phone")
+        .in("user_id", members.map((member) => member.user_id));
+      if (error) throw error;
+      return data || [];
+    },
+  });
 
   const { data: rows, isLoading } = useQuery({
     queryKey: ["section-students", sectionId],
@@ -413,6 +441,7 @@ const SectionStudents = ({ sectionId, profiles }: { sectionId: string; profiles:
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["section-students", sectionId] });
+      qc.invalidateQueries({ queryKey: ["section-member-profiles", sectionId] });
       toast.success("تمت إضافة الطالب للشعبة");
       setQ("");
     },
@@ -426,17 +455,13 @@ const SectionStudents = ({ sectionId, profiles }: { sectionId: string; profiles:
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["section-students", sectionId] });
+      qc.invalidateQueries({ queryKey: ["section-member-profiles", sectionId] });
       toast.success("تم إخراج الطالب من الشعبة");
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const inSection = new Set((rows || []).map((r) => r.user_id));
-  const candidates = q.trim()
-    ? profiles
-        .filter((p) => !inSection.has(p.user_id) && (p.full_name || "").toLowerCase().includes(q.trim().toLowerCase()))
-        .slice(0, 8)
-    : [];
+  const filteredCandidates = findSectionCandidates(candidates, (rows || []).map((row) => row.user_id), q);
 
   if (isLoading) {
     return <div className="flex justify-center p-6 border-t border-border bg-muted/30"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>;
@@ -448,10 +473,13 @@ const SectionStudents = ({ sectionId, profiles }: { sectionId: string; profiles:
         <p className="text-xs text-muted-foreground text-center py-2">لا يوجد طلاب في هذه الشعبة بعد</p>
       ) : (
         <div className="divide-y divide-border rounded-xl border border-border bg-card">
-          {rows!.map((r) => (
+          {(rows || []).map((r) => (
             <div key={r.id} className="flex items-center justify-between px-3 py-2">
               <span className="text-xs font-medium">
-                {profiles.find((p) => p.user_id === r.user_id)?.full_name || "متدرب"}
+                {(() => {
+                  const profile = memberProfiles.find((p) => p.user_id === r.user_id);
+                  return profile ? sectionCandidateName(profile) : "متدرب";
+                })()}
               </span>
               <button onClick={() => removeMut.mutate(r.id)} className="p-1 rounded-md text-destructive hover:bg-destructive/10">
                 <X className="w-3.5 h-3.5" />
@@ -470,16 +498,23 @@ const SectionStudents = ({ sectionId, profiles }: { sectionId: string; profiles:
         </button>
       ) : (
         <div className="space-y-2">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="اكتب اسم الطالب..." className="input-base" autoFocus />
-          {candidates.map((c) => (
-            <button
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="ابحث بالاسم العربي أو الإنجليزي أو الجوال" className="input-base" autoFocus />
+          {candidateError && <p role="alert" className="text-xs text-destructive">تعذر تحميل المسجلين، حاول مجددًا.</p>}
+          {candidatesLoading && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
+          {!candidatesLoading && !candidateError && filteredCandidates.length === 0 && <p className="text-xs text-muted-foreground">لا توجد نتائج</p>}
+          <div className="max-h-64 overflow-y-auto space-y-2">
+          {filteredCandidates.map((c) => (
+            <Button
               key={c.user_id}
               onClick={() => addMut.mutate(c.user_id)}
-              className="w-full text-right text-xs px-3 py-2 rounded-lg bg-card border border-border hover:border-primary"
+              disabled={addMut.isPending}
+              variant="outline"
+              className="w-full h-auto justify-start whitespace-normal text-right text-xs px-3 py-2"
             >
-              {c.full_name}
-            </button>
+              {sectionCandidateName(c)}{c.full_name_en ? ` / ${c.full_name_en}` : ""}{c.phone ? ` — ${c.phone}` : ""}
+            </Button>
           ))}
+          </div>
           <button onClick={() => { setAdding(false); setQ(""); }} className="text-[11px] text-muted-foreground hover:underline">
             إغلاق
           </button>

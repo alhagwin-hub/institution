@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import TrainerZoomReport from "@/components/trainer/TrainerZoomReport";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
+import { findSectionCandidates, sectionCandidateName } from "@/lib/sectionCandidates";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -210,8 +211,9 @@ const TrainerDashboard = () => {
 
   const addStudentMut = useMutation({
     mutationFn: async (studentId: string) => {
+      if (!current) throw new Error("اختر الشعبة أولًا");
       const { error } = await supabase
-        .from("section_students").insert({ section_id: current!.id, user_id: studentId });
+        .from("section_students").insert({ section_id: current.id, user_id: studentId });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -249,16 +251,11 @@ const TrainerDashboard = () => {
     onError: () => toast.error("تعذر تغيير البرنامج"),
   });
 
-  const availableCandidates = (candidates || []).filter(
-    (p) => !(students || []).some((s) => s.user_id === p.user_id)
+  const filteredCandidates = findSectionCandidates(
+    candidates || [],
+    (students || []).map((student) => student.user_id),
+    studentSearch,
   );
-  const normalizedStudentSearch = studentSearch.trim().toLocaleLowerCase("ar");
-  const filteredCandidates = availableCandidates.filter((student) => {
-    if (!normalizedStudentSearch) return true;
-    return [student.full_name_ar, student.full_name_en, student.full_name, student.phone]
-      .filter(Boolean)
-      .some((value) => value?.toLocaleLowerCase("ar").includes(normalizedStudentSearch));
-  });
 
   const { data: sessions } = useQuery({
     queryKey: ["trainer-section-sessions", current?.id],
@@ -691,18 +688,19 @@ const TrainerDashboard = () => {
                           <option value="">اختر طالبًا لإضافته…</option>
                           {filteredCandidates.map((p) => (
                             <option key={p.user_id} value={p.user_id}>
-                              {p.full_name_ar || p.full_name || "متدرب"}{p.full_name_en ? ` / ${p.full_name_en}` : ""}{p.phone ? ` — ${p.phone}` : ""}
+                              {sectionCandidateName(p)}{p.full_name_en ? ` / ${p.full_name_en}` : ""}{p.phone ? ` — ${p.phone}` : ""}
                             </option>
                           ))}
                         </select>
-                        <button
+                        <Button
                           onClick={() => pickStudent && addStudentMut.mutate(pickStudent)}
                           disabled={!pickStudent || addStudentMut.isPending}
-                          className="shrink-0 inline-flex items-center gap-1 gradient-primary text-white text-xs font-bold px-3 py-2 rounded-xl disabled:opacity-50"
+                          size="sm"
+                          className="shrink-0 gap-1 text-xs font-bold"
                         >
                           {addStudentMut.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
                           إضافة
-                        </button>
+                        </Button>
                       </div>
 
                       {!students || students.length === 0 ? (
@@ -712,7 +710,7 @@ const TrainerDashboard = () => {
                           {students.map((st) => (
                             <div key={st.user_id} className="py-2.5 flex items-center gap-2">
                               <div className="flex-1 min-w-0">
-                                <p className="text-xs font-bold text-card-foreground">{st.full_name || "متدرب"}</p>
+                                <p className="text-xs font-bold text-card-foreground">{sectionCandidateName(st)}</p>
                                 <ProgramEditor
                                   initial={st.enrolled_course_title || ""}
                                   pending={setCourseMut.isPending}
