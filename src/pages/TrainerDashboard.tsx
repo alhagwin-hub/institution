@@ -17,7 +17,6 @@ import TrainerRecordings from "@/components/trainer/TrainerRecordings";
 import TrainerLiveAttendance from "@/components/trainer/TrainerLiveAttendance";
 import { NotebookPen, Award, BookMarked } from "lucide-react";
 import { toast } from "sonner";
-import TrainerZoomReport from "@/components/trainer/TrainerZoomReport";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
 import { findSectionCandidates, sectionCandidateName } from "@/lib/sectionCandidates";
@@ -119,16 +118,21 @@ const TrainerDashboard = () => {
   const [sectionToDelete, setSectionToDelete] = useState<Section | null>(null);
   const [editingSection, setEditingSection] = useState<Section | null>(null);
 
-  // Trainer just left the Zoom lecture → end it so students stop seeing "live"
-  useEffect(() => {
-    if (!ready) return;
-    const params = new URLSearchParams(window.location.search);
-    const sid = params.get("endLive");
-    if (!sid) return;
-    window.history.replaceState(null, "", window.location.pathname);
-    supabase.functions.invoke("zoom-live", { body: { section_id: sid, action: "end" } })
-      .then(() => { toast.success("تم إنهاء المحاضرة"); qc.invalidateQueries(); });
-  }, [ready]);
+  // Start a free Jitsi lecture: reuse the section's Jitsi room or create one, mark live, open it.
+  const startJitsi = async (sectionId: string) => {
+    const win = window.open("about:blank", "_blank");
+    const { data } = await supabase.from("course_sections").select("meet_url").eq("id", sectionId).maybeSingle();
+    let link = (data as { meet_url: string | null } | null)?.meet_url || "";
+    if (!/^https:\/\/meet\.jit\.si\//i.test(link)) {
+      const r = crypto.getRandomValues(new Uint32Array(2));
+      link = `https://meet.jit.si/BBF-${sectionId.slice(0, 8)}-${r[0].toString(36)}${r[1].toString(36)}`;
+    }
+    const { error } = await supabase.from("course_sections")
+      .update({ meet_url: link, meet_passcode: null, is_live: true } as never).eq("id", sectionId);
+    if (error) { win?.close(); toast.error("تعذر بدء المحاضرة"); return; }
+    if (win) win.location.href = link; else window.location.href = link;
+    qc.invalidateQueries();
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -540,13 +544,13 @@ const TrainerDashboard = () => {
                         </span>
                       </div>
                       <div className="mt-4 flex gap-2">
-                        <a href={`/zoom/${s.id}?host=1`} className="flex-1 text-center gradient-primary text-primary-foreground text-xs font-bold px-4 py-2.5 rounded-xl">
+                        <a href="#" onClick={(e) => { e.preventDefault(); startJitsi(s.id); }} className="flex-1 text-center gradient-primary text-primary-foreground text-xs font-bold px-4 py-2.5 rounded-xl">
                           {s.is_live ? "ادخل المحاضرة" : "ابدأ الآن"}
                         </a>
                         {s.is_live && (
                           <button onClick={async () => {
                             if (!confirm("إنهاء المحاضرة لجميع الطلاب؟")) return;
-                            const { error } = await supabase.functions.invoke("zoom-live", { body: { section_id: s.id, action: "end" } });
+                            const { error } = await supabase.from("course_sections").update({ is_live: false } as never).eq("id", s.id);
                             if (error) return toast.error("تعذر إنهاء المحاضرة");
                             toast.success("تم إنهاء المحاضرة");
                             qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
@@ -558,7 +562,6 @@ const TrainerDashboard = () => {
                     </motion.div>
                   ))}
                 </div>
-                <TrainerZoomReport sections={(sections ?? []).map((x) => ({ id: x.id, name: x.name }))} />
               </section>
             )}
 
@@ -638,8 +641,8 @@ const TrainerDashboard = () => {
                           </Button>
                         </div>
                         <Link
-                          to={`/zoom/${s.id}?host=1`}
-                          onClick={(e) => e.stopPropagation()}
+                          to="#"
+                          onClick={(e) => { e.preventDefault(); e.stopPropagation(); startJitsi(s.id); }}
                           className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-red-600 text-white hover:bg-red-500 transition-colors"
                         >
                           <Radio className="w-3.5 h-3.5" /> ابدأ الآن

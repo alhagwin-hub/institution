@@ -18,8 +18,8 @@ const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sect
   };
 
   const save = async (value: string | null) => {
-    if (value && !/^https:\/\/(meet\.google\.com|.*zoom\.us|teams\.microsoft\.com|teams\.live\.com|meet\.jit\.si)\//i.test(value)) {
-      toast.error("ألصقي رابط اجتماع صحيح (Jitsi أو Google Meet أو Zoom أو Teams)");
+    if (value && !/^https:\/\/(meet\.google\.com|teams\.microsoft\.com|teams\.live\.com|meet\.jit\.si)\//i.test(value)) {
+      toast.error("ألصقي رابط اجتماع صحيح (Jitsi أو Google Meet أو Teams)");
       return;
     }
     setBusy(true);
@@ -35,10 +35,10 @@ const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sect
   return (
     <div className="mt-4 space-y-2">
       <label className="text-[11px] font-bold text-muted-foreground inline-flex items-center gap-1">
-        <Video className="w-3.5 h-3.5" /> رابط المحاضرة (Zoom أو Google Meet)
+        <Video className="w-3.5 h-3.5" /> رابط المحاضرة (Jitsi أو Google Meet أو Teams)
       </label>
       <input dir="ltr" value={url} onChange={(e) => setUrl(e.target.value.trim())}
-        placeholder="https://us05web.zoom.us/j/123456789?pwd=..."
+        placeholder="https://meet.jit.si/..."
         className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs" />
       {isZoom && (
         <input dir="ltr" value={pass} onChange={(e) => setPass(e.target.value)}
