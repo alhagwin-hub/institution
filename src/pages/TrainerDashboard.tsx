@@ -18,6 +18,7 @@ import TrainerLiveAttendance from "@/components/trainer/TrainerLiveAttendance";
 import { NotebookPen, Award, BookMarked } from "lucide-react";
 import { toast } from "sonner";
 import { withLectureConfig, getLectureName } from "@/lib/jitsi";
+import { getOrStartLecture } from "@/lib/lectureSession";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
 import { findSectionCandidates, sectionCandidateName } from "@/lib/sectionCandidates";
@@ -118,22 +119,40 @@ const TrainerDashboard = () => {
   const [sectionForm, setSectionForm] = useState({ ...emptySectionForm });
   const [sectionToDelete, setSectionToDelete] = useState<Section | null>(null);
   const [editingSection, setEditingSection] = useState<Section | null>(null);
+  const [openingLecture, setOpeningLecture] = useState<string | null>(null);
 
-  // Start a free Jitsi lecture: reuse the section's Jitsi room or create one, mark live, open it.
+  // Rejoin the saved active room; rotate only after the trainer explicitly ends it.
   const startJitsi = async (sectionId: string) => {
+    if (openingLecture) return;
+    setOpeningLecture(sectionId);
     const win = window.open("about:blank", "_blank");
-    const { data } = await supabase.from("course_sections").select("meet_url").eq("id", sectionId).maybeSingle();
-    let link = (data as { meet_url: string | null } | null)?.meet_url || "";
-    if (!/^https:\/\/meet\.jit\.si\//i.test(link)) {
-      const r = crypto.getRandomValues(new Uint32Array(2));
-      link = `https://meet.jit.si/BBF-${sectionId.slice(0, 8)}-${r[0].toString(36)}${r[1].toString(36)}`;
+    try {
+      const link = await getOrStartLecture({
+        read: async (id) => {
+          const { data, error } = await supabase.from("course_sections")
+            .select("meet_url,is_live").eq("id", id).single();
+          if (error) throw error;
+          return data;
+        },
+        activate: async (id, previousUrl, newUrl) => {
+          let query = supabase.from("course_sections")
+            .update({ meet_url: newUrl, meet_passcode: null, is_live: true })
+            .eq("id", id).eq("is_live", false);
+          query = previousUrl === null ? query.is("meet_url", null) : query.eq("meet_url", previousUrl);
+          const { data, error } = await query.select("id").maybeSingle();
+          if (error) throw error;
+          return Boolean(data);
+        },
+      }, sectionId);
+      const go = withLectureConfig(link, "trainer", await getLectureName(supabase));
+      if (win) win.location.href = go; else window.location.href = go;
+      qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
+    } catch (error) {
+      win?.close();
+      toast.error(error instanceof Error ? error.message : "تعذر فتح المحاضرة؛ حاول مرة أخرى");
+    } finally {
+      setOpeningLecture(null);
     }
-    const { error } = await supabase.from("course_sections")
-      .update({ meet_url: link, meet_passcode: null, is_live: true } as never).eq("id", sectionId);
-    if (error) { win?.close(); toast.error("تعذر بدء المحاضرة"); return; }
-    const go = withLectureConfig(link, "trainer", await getLectureName(supabase));
-    if (win) win.location.href = go; else window.location.href = go;
-    qc.invalidateQueries();
   };
 
   useEffect(() => {
@@ -546,19 +565,20 @@ const TrainerDashboard = () => {
                         </span>
                       </div>
                       <div className="mt-4 flex gap-2">
-                        <a href="#" onClick={(e) => { e.preventDefault(); startJitsi(s.id); }} className="flex-1 text-center gradient-primary text-primary-foreground text-xs font-bold px-4 py-2.5 rounded-xl">
+                        <Button disabled={openingLecture !== null} onClick={() => startJitsi(s.id)} className="flex-1 text-xs">
+                          {openingLecture === s.id && <Loader2 className="h-4 w-4 animate-spin" />}
                           {s.is_live ? "ادخل المحاضرة" : "ابدأ الآن"}
-                        </a>
+                        </Button>
                         {s.is_live && (
-                          <button onClick={async () => {
-                            if (!confirm("إنهاء المحاضرة لجميع الطلاب؟")) return;
+                          <Button variant="outline" onClick={async () => {
+                            if (!confirm("إنهاء المحاضرة في الموقع؟ الدخول التالي سيبدأ غرفة جديدة؛ أغلق الغرفة الحالية من داخل الاجتماع أيضًا.")) return;
                             const { error } = await supabase.from("course_sections").update({ is_live: false } as never).eq("id", s.id);
                             if (error) return toast.error("تعذر إنهاء المحاضرة");
                             toast.success("تم إنهاء المحاضرة");
                             qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
-                          }} className="border border-destructive text-destructive text-xs font-bold px-3 py-2.5 rounded-xl">
+                          }} className="border-destructive text-destructive text-xs">
                             إنهاء
-                          </button>
+                          </Button>
                         )}
                       </div>
                     </motion.div>
