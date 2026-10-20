@@ -347,6 +347,17 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
                       />
                     </div>
                   )}
+
+                  {q.question_type === "speaking" && (
+                    <div className="space-y-1 pt-1">
+                      <p className="text-[11px] text-muted-foreground">سجّلي إجابتك صوتيًا ثم اضغطي حفظ التسجيل</p>
+                      <VoiceRecorder
+                        folder={`quiz-answers/${q.id}`}
+                        value={attachments[q.id]?.kind === "audio" ? attachments[q.id]?.url ?? null : null}
+                        onChange={(path) => setAttachments({ ...attachments, [q.id]: { url: path, kind: path ? "audio" : null } })}
+                      />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

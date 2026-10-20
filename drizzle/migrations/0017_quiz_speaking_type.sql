@@ -1,0 +1,2 @@
+ALTER TABLE public.quiz_questions DROP CONSTRAINT quiz_questions_type_check;
+ALTER TABLE public.quiz_questions ADD CONSTRAINT quiz_questions_type_check CHECK (question_type = ANY (ARRAY['mcq','true_false','short_answer','essay','passage','speaking']));
