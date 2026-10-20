@@ -3,7 +3,7 @@ const TRAINER_TOOLBAR = ["microphone", "desktop", "chat", "raisehand", "particip
 // Students may only toggle their own mic (and leave).
 const STUDENT_TOOLBAR = ["microphone", "hangup"];
 
-export const withLectureConfig = (url: string, role: "trainer" | "student" = "student") => {
+export const withLectureConfig = (url: string, role: "trainer" | "student" = "student", name?: string | null) => {
   const TOOLBAR = role === "trainer" ? TRAINER_TOOLBAR : STUDENT_TOOLBAR;
   if (!/^https:\/\/meet\.jit\.si\//i.test(url)) return url;
   const base = url.split("#")[0];
@@ -11,8 +11,20 @@ export const withLectureConfig = (url: string, role: "trainer" | "student" = "st
     "config.startWithVideoMuted=true",
     "config.startAudioOnly=true",
     `config.toolbarButtons=${encodeURIComponent(JSON.stringify(TOOLBAR))}`,
-    "config.prejoinConfig.hideDisplayName=false",
+    "config.prejoinConfig.enabled=true",
+    "config.readOnlyName=true",
+    `config.subject=${encodeURIComponent(JSON.stringify("الانضمام للمحاضرة"))}`,
+    `config.localSubject=${encodeURIComponent(JSON.stringify("الانضمام للمحاضرة"))}`,
+    ...(name ? [`userInfo.displayName=${encodeURIComponent(JSON.stringify(name))}`] : []),
     ...(role === "student" ? ["config.disableRemoteMute=true", "config.remoteVideoMenu.disabled=true", "config.disableSelfViewSettings=true", "interfaceConfig.SETTINGS_SECTIONS=[]"] : []),
   ].join("&");
   return `${base}#${cfg}`;
+};
+
+// Site profile name used as the fixed, read-only name inside the lecture.
+export const getLectureName = async (supabase: any): Promise<string | null> => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data } = await supabase.from("profiles").select("full_name, full_name_ar").eq("user_id", user.id).maybeSingle();
+  return (data?.full_name_ar || data?.full_name || "").trim() || null;
 };

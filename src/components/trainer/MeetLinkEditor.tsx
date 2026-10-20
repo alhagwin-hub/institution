@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Video, ExternalLink } from "lucide-react";
-import { withLectureConfig } from "@/lib/jitsi";
+import { withLectureConfig, getLectureName } from "@/lib/jitsi";
 import { supabase } from "@/integrations/supabase/client";
 
 const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sectionId: string; initial: string | null; initialPasscode?: string | null; onSaved: () => void }) => {
@@ -55,7 +55,7 @@ const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sect
         </button>
         {initial && (
           <>
-            <a href={withLectureConfig(initial, "trainer")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 border border-border text-xs font-bold px-3 py-2.5 rounded-xl">
+            <a href={initial} onClick={async (e) => { e.preventDefault(); window.open(withLectureConfig(initial, "trainer", await getLectureName(supabase)), "_blank"); }} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 border border-border text-xs font-bold px-3 py-2.5 rounded-xl">
               <ExternalLink className="w-3.5 h-3.5" /> فتح
             </a>
             <button disabled={busy} onClick={() => save(null)} className="border border-destructive text-destructive text-xs font-bold px-3 py-2.5 rounded-xl">
