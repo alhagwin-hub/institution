@@ -17,6 +17,7 @@ import TrainerRecordings from "@/components/trainer/TrainerRecordings";
 import TrainerLiveAttendance from "@/components/trainer/TrainerLiveAttendance";
 import { NotebookPen, Award, BookMarked } from "lucide-react";
 import { toast } from "sonner";
+import { withLectureConfig } from "@/lib/jitsi";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
 import { findSectionCandidates, sectionCandidateName } from "@/lib/sectionCandidates";
@@ -130,7 +131,8 @@ const TrainerDashboard = () => {
     const { error } = await supabase.from("course_sections")
       .update({ meet_url: link, meet_passcode: null, is_live: true } as never).eq("id", sectionId);
     if (error) { win?.close(); toast.error("تعذر بدء المحاضرة"); return; }
-    if (win) win.location.href = link; else window.location.href = link;
+    const go = withLectureConfig(link);
+    if (win) win.location.href = go; else window.location.href = go;
     qc.invalidateQueries();
   };
 
