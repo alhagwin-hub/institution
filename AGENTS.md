@@ -11,3 +11,4 @@
 - Section-assignment candidate lists use the authorized get_student_candidates RPC and shared sectionCandidates search helpers; this keeps visitor eligibility, role exclusions, and Arabic name matching consistent across admin and trainer views.
 - Private student media uses same-origin service-worker forwarding through private-media with fresh session headers, preserved Range headers and no cache per authenticated Storage request; prevent non-owner students from signing URLs so membership revocation affects new reads.
 - Login history accepts only validated sessions and derives identity from the token; anonymous client-reported failed attempts are not recorded.
+- Public news-page settings expose only the singleton row id=1; unused about-stack image records remain admin-readable only, because public pages do not consume them.
