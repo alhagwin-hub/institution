@@ -355,7 +355,7 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
             <button
               onClick={() => {
                 if (!allAnswered) {
-                  const missing = (questions || []).map((q, i) => {
+                  const missing = answerable.map((q, i) => {
                     const a = answers[q.id];
                     const ok = typeof a === "number" || (typeof a === "string" && a.trim() !== "") || !!attachments[q.id]?.url;
                     return ok ? null : i + 1;
