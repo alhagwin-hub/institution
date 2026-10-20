@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { CalendarDays, Clock, MapPin, Users, Layers, CheckCircle2, Radio, GraduationCap } from "lucide-react";
 import { Link } from "react-router-dom";
+import { withLectureConfig } from "@/lib/jitsi";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -176,7 +177,7 @@ const StudentSections = ({ userId }: { userId: string }) => {
                     onClick={async () => {
                       const { data, error } = await (supabase as any).rpc("join_meet", { _section_id: current.id });
                       if (error || !data) { alert(lang === "en" ? "Could not open the lecture" : "تعذر فتح المحاضرة، حاول مرة أخرى"); return; }
-                      window.location.href = data as string;
+                      window.location.href = withLectureConfig(data as string);
                     }}
                     className="mt-3 inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors"
                   >

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Video, ExternalLink } from "lucide-react";
+import { withLectureConfig } from "@/lib/jitsi";
 import { supabase } from "@/integrations/supabase/client";
 
 const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sectionId: string; initial: string | null; initialPasscode?: string | null; onSaved: () => void }) => {
@@ -19,7 +20,7 @@ const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sect
 
   const save = async (value: string | null) => {
     if (value && !/^https:\/\/(meet\.google\.com|teams\.microsoft\.com|teams\.live\.com|meet\.jit\.si)\//i.test(value)) {
-      toast.error("ألصقي رابط اجتماع صحيح (Jitsi أو Google Meet أو Teams)");
+      toast.error("ألصقي رابط اجتماع صحيح ");
       return;
     }
     setBusy(true);
@@ -35,7 +36,7 @@ const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sect
   return (
     <div className="mt-4 space-y-2">
       <label className="text-[11px] font-bold text-muted-foreground inline-flex items-center gap-1">
-        <Video className="w-3.5 h-3.5" /> رابط المحاضرة (Jitsi أو Google Meet أو Teams)
+        <Video className="w-3.5 h-3.5" /> رابط المحاضرة 
       </label>
       <input dir="ltr" value={url} onChange={(e) => setUrl(e.target.value.trim())}
         placeholder="https://meet.jit.si/..."
@@ -46,7 +47,7 @@ const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sect
           className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs" />
       )}
       <button type="button" disabled={busy} onClick={makeJitsi} className="w-full border border-primary text-primary text-xs font-bold px-4 py-2.5 rounded-xl disabled:opacity-50">
-        إنشاء غرفة Jitsi مجانية للشعبة
+        إنشاء غرفة محاضرة مجانية للشعبة
       </button>
       <div className="flex gap-2">
         <button disabled={busy || !url} onClick={() => save(url)} className="flex-1 gradient-primary text-primary-foreground text-xs font-bold px-4 py-2.5 rounded-xl disabled:opacity-50">
@@ -54,7 +55,7 @@ const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sect
         </button>
         {initial && (
           <>
-            <a href={initial} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 border border-border text-xs font-bold px-3 py-2.5 rounded-xl">
+            <a href={withLectureConfig(initial)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 border border-border text-xs font-bold px-3 py-2.5 rounded-xl">
               <ExternalLink className="w-3.5 h-3.5" /> فتح
             </a>
             <button disabled={busy} onClick={() => save(null)} className="border border-destructive text-destructive text-xs font-bold px-3 py-2.5 rounded-xl">
