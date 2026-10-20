@@ -127,6 +127,13 @@
       "when": 1792525598310,
       "tag": "0017_quiz_speaking_type",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1792536311914,
+      "tag": "0018_skip_reading_passages_in_quiz_approval",
+      "breakpoints": true
     }
   ]
 }
