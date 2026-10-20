@@ -5,7 +5,7 @@
 - Reuse MathTextarea for mathematical question and multiple-choice option editing so the stored notation and student rendering stay consistent.
 - Use mathRuns to isolate complete expressions including Latin variables and superscripts left-to-right, preventing preview order from differing from the stored equation.
 - Store matrices as inline plain-text tokens through mathMatrix helpers and render them in MathText so existing question and answer storage requires no schema changes.
-- Keep automatic quiz marks in owner-only quiz_grading_drafts; publish final marks into quiz_submissions only through the authorized approve_quiz_result RPC, using needs_review as the approval boundary.
+- Keep automatic quiz marks in owner-only quiz_grading_drafts; publish final marks into quiz_submissions only through the authorized approve_quiz_result RPC, using needs_review as the approval boundary. Exclude reading passage rows from approval validation and scoring because they are context, not answerable questions.
 - Grade open quiz answers through the authenticated grade-quiz function using server-loaded submissions and references; save only drafts, and retain unavailable-media answers for trainer review rather than inventing marks.
 - Verify actual task-media ownership through the service-role-gated quiz_grading_attachment_owned helper before signing student answer images for grading; saved answer paths are still untrusted.
 - Section-assignment candidate lists use the authorized get_student_candidates RPC and shared sectionCandidates search helpers; this keeps visitor eligibility, role exclusions, and Arabic name matching consistent across admin and trainer views.
