@@ -2,6 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 
+// jsdom's browser Headers implementation filters Range in this VM fixture.
+class TestHeaders {
+  private values = new Map<string, string>();
+  constructor(init: Record<string, string> = {}) { for (const [k, v] of Object.entries(init)) this.set(k, v); }
+  set(k: string, v: string) { this.values.set(k.toLowerCase(), v); }
+  get(k: string) { return this.values.get(k.toLowerCase()) ?? null; }
+  has(k: string) { return this.values.has(k.toLowerCase()); }
+  [Symbol.iterator]() { return this.values.entries(); }
+}
+
 const source = readFileSync("public/private-media-worker.js", "utf8");
 async function requestMedia(session: unknown, range?: string) {
   const listeners: Record<string, Function> = {};
@@ -14,7 +24,7 @@ async function requestMedia(session: unknown, range?: string) {
   }
   runInNewContext(source, { self: { location: { origin: "https://app.test" },
     clients: { get: async () => client }, addEventListener: (name: string, cb: Function) => { listeners[name] = cb; } },
-    URL, Response, Headers, MessageChannel: Channel, setTimeout, clearTimeout, fetch });
+    URL, Response, Headers: TestHeaders, MessageChannel: Channel, setTimeout, clearTimeout, fetch });
   listeners.fetch({ clientId: "app", request: { url: "https://app.test/private-media/lecture-recordings/trainer/file.mp4", method: "GET", headers: { get: (name: string) => name === "range" ? range ?? null : null } },
     respondWith: (response: Promise<Response>) => { result = response; } });
   return { response: await result!, fetch };
