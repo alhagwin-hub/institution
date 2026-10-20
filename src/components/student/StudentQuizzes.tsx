@@ -335,8 +335,19 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
           )}
           <DialogFooter>
             <button
-              onClick={() => submitMut.mutate()}
-              disabled={submitMut.isPending || !allAnswered}
+              onClick={() => {
+                if (!allAnswered) {
+                  const missing = (questions || []).map((q, i) => {
+                    const a = answers[q.id];
+                    const ok = typeof a === "number" || (typeof a === "string" && a.trim() !== "") || !!attachments[q.id]?.url;
+                    return ok ? null : i + 1;
+                  }).filter(Boolean);
+                  toast.error(`يرجى الإجابة عن الأسئلة: ${missing.join("، ")}`);
+                  return;
+                }
+                submitMut.mutate();
+              }}
+              disabled={submitMut.isPending}
               className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
             >
               {submitMut.isPending ? "جارٍ التسليم…" : tw(kind, "تسليم الاختبار")}
