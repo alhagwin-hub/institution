@@ -25,7 +25,8 @@ self.addEventListener("fetch", event => {
     const headers = new Headers({ Authorization: `Bearer ${session.token}`, apikey: session.key });
     const range = event.request.headers.get("range");
     if (range) headers.set("range", range);
-    const result = await fetch(`${session.base}/storage/v1/object/authenticated/${parts.join("/")}`, {
+    const path = parts.slice(1).map(decodeURIComponent).join("/");
+    const result = await fetch(`${session.base}/functions/v1/private-media?bucket=${parts[0]}&path=${encodeURIComponent(path)}`, {
       method: event.request.method, headers, cache: "no-store", redirect: "error",
     });
     const output = new Headers();

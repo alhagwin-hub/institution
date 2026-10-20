@@ -38,7 +38,7 @@ describe("private media forwarding", () => {
   it("forwards each range request with session auth and disables caching", async () => {
     const { response, fetch } = await requestMedia({ token: "test-token", key: "public-key", base: "https://storage.test" }, "bytes=0-3");
     const [url, options] = fetch.mock.calls[0];
-    expect(url).toBe("https://storage.test/storage/v1/object/authenticated/lecture-recordings/trainer/file.mp4");
+    expect(url).toBe("https://storage.test/functions/v1/private-media?bucket=lecture-recordings&path=trainer%2Ffile.mp4");
     expect(options.headers.get("Authorization")).toBe("Bearer test-token");
     expect(options.headers.get("range")).toBe("bytes=0-3");
     expect(options.cache).toBe("no-store");
