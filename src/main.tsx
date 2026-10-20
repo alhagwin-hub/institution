@@ -28,6 +28,7 @@ if (isPreviewHost || isInIframe) {
   // always get the latest build without doing a hard refresh.
   let reloaded = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (navigator.serviceWorker.controller?.scriptURL.endsWith("/private-media-worker.js")) return;
     if (reloaded) return;
     reloaded = true;
     window.location.reload();

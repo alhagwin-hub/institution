@@ -5,7 +5,13 @@ self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith("/private-media/")) return;
   event.respondWith((async () => {
-    const client = await self.clients.get(event.clientId);
+    let client = event.clientId ? await self.clients.get(event.clientId) : null;
+    // Opening a document in a new tab has no source client ID. Request auth
+    // from an existing same-origin app tab, never put credentials in the URL.
+    if (!client && event.request.mode === "navigate") {
+      const tabs = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      client = tabs.find(tab => new URL(tab.url).origin === self.location.origin && !new URL(tab.url).pathname.startsWith("/private-media/"));
+    }
     if (!client) return new Response("Please open this file from the signed-in app", { status: 401 });
     const channel = new MessageChannel();
     const session = await new Promise(resolve => {
