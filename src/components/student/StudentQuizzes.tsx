@@ -142,8 +142,15 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
       }
     };
 
+    // Only count a real departure (tab/app hidden for >1.5s). Mobile keyboards
+    // fire blur/fullscreen-exit while typing, which must not count.
+    let lastAt = 0;
+    let hideTimer: ReturnType<typeof setTimeout> | null = null;
     const registerViolation = async () => {
       if (submittedRef.current || !active) return;
+      const now = Date.now();
+      if (now - lastAt < 5000) return;
+      lastAt = now;
       const next = violationsRef.current + 1;
       violationsRef.current = next;
       const { error } = await supabase.rpc("bump_quiz_violation", { _quiz_id: active.id });
@@ -152,18 +159,13 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
       toast.error(tw(kind, `تحذير ${next}: تم تسجيل خروجك من صفحة الاختبار`));
     };
 
-    const onVisibility = () => { if (document.hidden) registerViolation(); };
-    const onBlur = () => registerViolation();
-    const onFsChange = () => {
-      if (!document.fullscreenElement && !submittedRef.current) {
-        registerViolation();
-        setTimeout(() => {
-          if (!submittedRef.current && !document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(() => {});
-          }
-        }, 300);
-      }
+    const onVisibility = () => {
+      if (document.hidden) {
+        hideTimer = setTimeout(() => { if (document.hidden) registerViolation(); }, 1500);
+      } else if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
     };
+    const onBlur = () => { /* ignored: mobile keyboard triggers blur */ };
+    const onFsChange = () => { /* ignored: mobile keyboard exits fullscreen */ };
     const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
 
     document.addEventListener("copy", block);
