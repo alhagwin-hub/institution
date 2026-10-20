@@ -11,7 +11,7 @@ export const withLectureConfig = (url: string, role: "trainer" | "student" = "st
     "config.startWithVideoMuted=true",
     "config.startAudioOnly=true",
     `config.toolbarButtons=${encodeURIComponent(JSON.stringify(TOOLBAR))}`,
-    "config.prejoinConfig.enabled=true",
+    "config.prejoinConfig.enabled=false",
     "config.readOnlyName=true",
     `config.subject=${encodeURIComponent(JSON.stringify("الانضمام للمحاضرة"))}`,
     `config.localSubject=${encodeURIComponent(JSON.stringify("الانضمام للمحاضرة"))}`,
