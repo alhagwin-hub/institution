@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
   try {
     const { data: questions, error } = await db.from("quiz_questions").select("id,question,question_type,correct_text,points,media_url,media_kind").eq("quiz_id", quizId);
     if (error) throw error;
-    const open = (questions ?? []).filter(q => !["mcq", "true_false"].includes(q.question_type));
+    const open = (questions ?? []).filter(q => !["mcq", "true_false", "passage"].includes(q.question_type));
     if (!open.length) {
       await db.from("quiz_grading_drafts").update({ grading_status: "completed" }).eq("submission_id", sub.id);
       return response({ saved: true });
