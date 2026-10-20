@@ -118,16 +118,21 @@ const TrainerDashboard = () => {
   const [sectionToDelete, setSectionToDelete] = useState<Section | null>(null);
   const [editingSection, setEditingSection] = useState<Section | null>(null);
 
-  // Trainer just left the Zoom lecture → end it so students stop seeing "live"
-  useEffect(() => {
-    if (!ready) return;
-    const params = new URLSearchParams(window.location.search);
-    const sid = params.get("endLive");
-    if (!sid) return;
-    window.history.replaceState(null, "", window.location.pathname);
-    supabase.functions.invoke("zoom-live", { body: { section_id: sid, action: "end" } })
-      .then(() => { toast.success("تم إنهاء المحاضرة"); qc.invalidateQueries(); });
-  }, [ready]);
+  // Start a free Jitsi lecture: reuse the section's Jitsi room or create one, mark live, open it.
+  const startJitsi = async (sectionId: string) => {
+    const win = window.open("about:blank", "_blank");
+    const { data } = await supabase.from("course_sections").select("meet_url").eq("id", sectionId).maybeSingle();
+    let link = (data as { meet_url: string | null } | null)?.meet_url || "";
+    if (!/^https:\/\/meet\.jit\.si\//i.test(link)) {
+      const r = crypto.getRandomValues(new Uint32Array(2));
+      link = `https://meet.jit.si/BBF-${sectionId.slice(0, 8)}-${r[0].toString(36)}${r[1].toString(36)}`;
+    }
+    const { error } = await supabase.from("course_sections")
+      .update({ meet_url: link, meet_passcode: null, is_live: true } as never).eq("id", sectionId);
+    if (error) { win?.close(); toast.error("تعذر بدء المحاضرة"); return; }
+    if (win) win.location.href = link; else window.location.href = link;
+    qc.invalidateQueries();
+  };
 
   useEffect(() => {
     let mounted = true;
