@@ -51,6 +51,7 @@ export default defineConfig(({ mode }) => ({
         ],
       },
       workbox: {
+        importScripts: ["/private-media-worker.js"],
         clientsClaim: true,
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         skipWaiting: true,

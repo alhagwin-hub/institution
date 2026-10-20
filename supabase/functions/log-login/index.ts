@@ -31,6 +31,7 @@ Deno.serve(async (req) => {
         email = (data.user.email ?? email).toLowerCase();
       }
     }
+    if (!userId) return new Response(JSON.stringify({ ok: false }), { status: 401, headers: corsHeaders });
     if (!email || !/^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i.test(email)) return new Response(JSON.stringify({ ok: false }), { status: 400, headers: corsHeaders });
 
     const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() ||
