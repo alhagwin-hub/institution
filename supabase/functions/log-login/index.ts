@@ -8,17 +8,13 @@ const corsHeaders = {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  if (req.method !== "POST") return new Response(null, { status: 405, headers: corsHeaders });
   try {
     const url = Deno.env.get("SUPABASE_URL")!;
     const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const body = await req.json().catch(() => ({}));
-    let email = String(body.email ?? "").trim().toLowerCase().slice(0, 200);
+    let email = "";
     const portal = ["student", "admin"].includes(String(body.portal)) ? String(body.portal) : null;
-    const rawErr = String(body.error ?? "").toLowerCase();
-    const errorMsg = rawErr.includes("confirm") ? "email_not_confirmed"
-      : rawErr.includes("rate") || rawErr.includes("too many") ? "rate_limited"
-      : rawErr.includes("role") || rawErr.includes("permission") ? "not_allowed"
-      : "invalid_credentials";
 
     // Success is only recorded when a valid session token accompanies the request.
     let userId: string | null = null;
@@ -28,7 +24,7 @@ Deno.serve(async (req) => {
       const { data } = await admin.auth.getUser(token);
       if (data?.user) {
         userId = data.user.id;
-        email = (data.user.email ?? email).toLowerCase();
+        email = (data.user.email ?? "").toLowerCase();
       }
     }
     if (!userId) return new Response(JSON.stringify({ ok: false }), { status: 401, headers: corsHeaders });
@@ -39,11 +35,11 @@ Deno.serve(async (req) => {
     await admin.from("login_events").insert({
       email,
       user_id: userId,
-      success: !!userId,
+      success: true,
       portal,
       ip,
       user_agent: (req.headers.get("user-agent") ?? "").slice(0, 300),
-      error: userId ? null : errorMsg,
+      error: null,
     });
     return new Response(JSON.stringify({ ok: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
   } catch (e) {
