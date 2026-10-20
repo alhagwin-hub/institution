@@ -15,7 +15,7 @@ async function requestMedia(session: unknown, range?: string) {
   runInNewContext(source, { self: { location: { origin: "https://app.test" },
     clients: { get: async () => client }, addEventListener: (name: string, cb: Function) => { listeners[name] = cb; } },
     URL, Response, Headers, MessageChannel: Channel, setTimeout, clearTimeout, fetch });
-  listeners.fetch({ clientId: "app", request: { url: "https://app.test/private-media/lecture-recordings/trainer/file.mp4", method: "GET", headers: new Headers(range ? { range } : {}) },
+  listeners.fetch({ clientId: "app", request: { url: "https://app.test/private-media/lecture-recordings/trainer/file.mp4", method: "GET", headers: { get: (name: string) => name === "range" ? range ?? null : null } },
     respondWith: (response: Promise<Response>) => { result = response; } });
   return { response: await result!, fetch };
 }
