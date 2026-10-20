@@ -21,11 +21,12 @@ type Quiz = {
   section_id: string | null;
   duration_minutes: number | null;
   due_at: string | null;
+  starts_at?: string | null;
   is_published: boolean;
   created_at: string;
 };
 
-type QType = "mcq" | "true_false" | "short_answer" | "essay";
+type QType = "mcq" | "true_false" | "short_answer" | "essay" | "passage";
 
 type QuestionDraft = {
   id?: string;
@@ -44,6 +45,7 @@ const TYPE_LABELS: Record<QType, string> = {
   true_false: "صح / خطأ",
   short_answer: "إجابة قصيرة (تصحيح آلي)",
   essay: "سؤال مقالي (تصحيح المدرب/ة)",
+  passage: "قطعة قراءة (تُبنى عليها الأسئلة التالية)",
 };
 
 const emptyQuestion = (): QuestionDraft => ({
@@ -87,6 +89,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
   const [sectionId, setSectionId] = useState("");
   const [duration, setDuration] = useState("");
   const [dueAt, setDueAt] = useState("");
+  const [startsAt, setStartsAt] = useState("");
   const [publish, setPublish] = useState(true);
   const [questions, setQuestions] = useState<QuestionDraft[]>([emptyQuestion()]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -96,7 +99,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
   const resetForm = () => {
     setEditingId(null);
     setTitle(""); setDescription(""); setSectionId(sections[0]?.id || "");
-    setDuration(""); setDueAt(""); setPublish(true);
+    setDuration(""); setDueAt(""); setStartsAt(""); setPublish(true);
     setQuestions([emptyQuestion()]); setSelected([]);
     setInitialSelected([]); setInitialQuestionIds([]);
   };
@@ -117,6 +120,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
       setSectionId(quiz.section_id || "");
       setDuration(quiz.duration_minutes ? String(quiz.duration_minutes) : "");
       setDueAt(toLocalInput(quiz.due_at));
+      setStartsAt(toLocalInput(quiz.starts_at));
       setPublish(quiz.is_published);
       const drafts: QuestionDraft[] = (qs || []).map((row) => {
         const opts = Array.isArray(row.options) ? (row.options as unknown[]).map((o) => String(o)) : [];
@@ -186,7 +190,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
       options: opts,
       correct_index: q.question_type === "mcq" || q.question_type === "true_false" ? q.correct_index : null,
       correct_text: q.question_type === "short_answer" || q.question_type === "essay" ? q.correct_text.trim() : null,
-      points: q.points || 1,
+      points: q.question_type === "passage" ? 0 : q.points || 1,
       sort_order: i + 1,
       media_url: q.media_url,
       media_kind: q.media_kind,
@@ -202,6 +206,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
         title: title.trim(),
         description: description.trim() || null,
         duration_minutes: duration ? Number(duration) : null,
+        starts_at: startsAt ? new Date(startsAt).toISOString() : null,
         due_at: dueAt ? new Date(dueAt).toISOString() : null,
         is_published: publish,
       };
@@ -410,9 +415,14 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
               </div>
               <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
                 {q.duration_minutes && <span>المدة: {q.duration_minutes} دقيقة</span>}
+                {q.starts_at && (
+                  <span className="inline-flex items-center gap-1">
+                    <CalendarDays className="w-3.5 h-3.5" /> يبدأ: {new Date(q.starts_at).toLocaleString("ar", { dateStyle: "short", timeStyle: "short" })}
+                  </span>
+                )}
                 {q.due_at && (
                   <span className="inline-flex items-center gap-1">
-                    <CalendarDays className="w-3.5 h-3.5" /> {new Date(q.due_at).toLocaleDateString("ar")}
+                    <CalendarDays className="w-3.5 h-3.5" /> آخر موعد: {new Date(q.due_at).toLocaleString("ar", { dateStyle: "short", timeStyle: "short" })}
                   </span>
                 )}
               </div>
@@ -453,7 +463,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
             <Field label="وصف مختصر (اختياري)">
               <MathTextarea value={description} onChange={setDescription} rows={2} />
             </Field>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Field label="الشعبة">
                 <select value={sectionId} onChange={(e) => { setSectionId(e.target.value); setSelected([]); }} className="input-base">
                   <option value="">اختر الشعبة</option>
@@ -464,6 +474,9 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
               </Field>
               <Field label="المدة (دقيقة)">
                 <input type="number" min={1} value={duration} onChange={(e) => setDuration(e.target.value)} className="input-base" />
+              </Field>
+              <Field label="تاريخ ووقت البداية">
+                <input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)} className="input-base" />
               </Field>
               <Field label="آخر موعد">
                 <input type="datetime-local" value={dueAt} onChange={(e) => setDueAt(e.target.value)} className="input-base" />
@@ -527,7 +540,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
                     <MathTextarea
                       value={q.question}
                       onChange={(v) => setQuestions(questions.map((x, i) => (i === qi ? { ...x, question: v } : x)))}
-                      placeholder={`السؤال ${qi + 1}`}
+                      placeholder={q.question_type === "passage" ? "نص القطعة" : `السؤال ${qi + 1}`}
                     />
                     {questions.length > 1 && (
                       <button onClick={() => setQuestions(questions.filter((_, i) => i !== qi))} className="p-2 rounded-lg text-destructive hover:bg-destructive/10">
@@ -610,6 +623,9 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
                     </Field>
                   )}
 
+                  {q.question_type === "passage" ? (
+                    <p className="text-[11px] text-muted-foreground">اكتب/ي نص القطعة في الخانة أعلاه، ثم أضف/أضيفي الأسئلة المتعلقة بها بعدها مباشرة. القطعة لا تُحتسب لها درجة.</p>
+                  ) : (
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-muted-foreground">الدرجة</span>
                     <input
@@ -618,6 +634,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
                       className="input-base w-24"
                     />
                   </div>
+                  )}
                   <TaskMediaUpload
                     folder="quiz"
                     value={q.media_url}
@@ -753,7 +770,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
         .select("id, question, points, sort_order, question_type, options, correct_index, correct_text")
         .eq("quiz_id", quizId).order("sort_order");
       if (error) throw error;
-      return (data || []).map((r) => ({
+      return (data || []).filter((r) => r.question_type !== "passage").map((r) => ({
         id: r.id as string,
         question: r.question as string,
         points: Number(r.points) || 0,

@@ -13,6 +13,7 @@ type Quiz = {
   description: string | null;
   duration_minutes: number | null;
   due_at: string | null;
+  starts_at?: string | null;
 };
 
 type Question = {
@@ -40,7 +41,7 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
     queryFn: async () => {
       const { data, error } = await supabase
         .from("quizzes")
-        .select("id, title, description, duration_minutes, due_at")
+        .select("id, title, description, duration_minutes, due_at, starts_at")
         .eq("is_published", true)
         .eq("kind", kind)
         .order("created_at", { ascending: false });
@@ -200,9 +201,12 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
   if (!quizzes || quizzes.length === 0) return null;
 
   const subMap = new Map((submissions || []).map((s) => [s.quiz_id, s]));
+  const answerable = (questions || []).filter((q) => q.question_type !== "passage");
+  const numOf = new Map(answerable.map((q, i) => [q.id, i + 1]));
+  const fmt = (iso: string) => new Date(iso).toLocaleString("ar", { dateStyle: "short", timeStyle: "short" });
   const allAnswered =
-    !!questions && questions.length > 0 &&
-    questions.every((q) => {
+    answerable.length > 0 &&
+    answerable.every((q) => {
       const a = answers[q.id];
       if (typeof a === "number") return true;
       if (typeof a === "string" && a.trim() !== "") return true;
@@ -217,6 +221,7 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {quizzes.map((q) => {
           const sub = subMap.get(q.id);
+          const notYet = !!q.starts_at && new Date(q.starts_at).getTime() > Date.now();
           return (
             <div key={q.id} className="card-modern p-4 flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl gradient-primary flex items-center justify-center shrink-0">
@@ -226,9 +231,14 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
                 <p className="font-bold text-sm text-card-foreground line-clamp-1">{q.title}</p>
                 <div className="flex flex-wrap items-center gap-2 mt-1 text-[10px] text-muted-foreground">
                   {q.duration_minutes && <span>{q.duration_minutes} دقيقة</span>}
+                  {q.starts_at && (
+                    <span className="inline-flex items-center gap-1">
+                      <CalendarDays className="w-3 h-3" /> يبدأ: {fmt(q.starts_at)}
+                    </span>
+                  )}
                   {q.due_at && (
                     <span className="inline-flex items-center gap-1">
-                      <CalendarDays className="w-3 h-3" /> {new Date(q.due_at).toLocaleDateString("ar")}
+                      <CalendarDays className="w-3 h-3" /> آخر موعد: {fmt(q.due_at)}
                     </span>
                   )}
                 </div>
@@ -237,6 +247,8 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
                 <span className="shrink-0 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-green-100 text-green-700">
                   <CheckCircle2 className="w-3.5 h-3.5" /> {sub.needs_review ? "بانتظار اعتماد المدرب" : `${sub.score} / ${sub.total}`}
                 </span>
+              ) : notYet ? (
+                <span className="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full bg-muted text-muted-foreground">لم يبدأ بعد</span>
               ) : (
                 <button
                   onClick={() => startQuiz(q)}
@@ -278,9 +290,15 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
             <div className="flex justify-center p-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
           ) : (
             <div className="space-y-4">
-              {(questions || []).map((q, i) => (
+              {(questions || []).map((q) => q.question_type === "passage" ? (
+                <div key={q.id} dir={/^[^A-Za-z\u0600-\u06FF]*[A-Za-z]/.test(q.question) ? "ltr" : "rtl"} className="rounded-2xl p-4 space-y-2 bg-muted/50 border border-primary/30">
+                  <p className="text-[11px] font-bold text-primary">اقرئي القطعة التالية ثم أجيبي عن الأسئلة</p>
+                  <div className="text-sm leading-7 whitespace-pre-wrap"><MathText text={q.question} /></div>
+                  {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} />}
+                </div>
+              ) : (
                 <div key={q.id} dir={/^[^A-Za-z\u0600-\u06FF]*[A-Za-z]/.test(q.question) ? "ltr" : "rtl"} className="border border-border rounded-2xl p-4 space-y-2">
-                  <div className="text-sm font-bold flex gap-1">{!/^\s*\d+\s*[.)\-]/.test(q.question) && <span>{i + 1}.</span>}<MathText text={q.question} /></div>
+                  <div className="text-sm font-bold flex gap-1">{!/^\s*\d+\s*[.)\-]/.test(q.question) && <span>{numOf.get(q.id)}.</span>}<MathText text={q.question} /></div>
                   {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} />}
                   {(q.question_type === "mcq" || q.question_type === "true_false") &&
                     (q.options.length ? q.options : ["صح", "خطأ"]).map((opt, oi) => (
@@ -337,7 +355,7 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
             <button
               onClick={() => {
                 if (!allAnswered) {
-                  const missing = (questions || []).map((q, i) => {
+                  const missing = answerable.map((q, i) => {
                     const a = answers[q.id];
                     const ok = typeof a === "number" || (typeof a === "string" && a.trim() !== "") || !!attachments[q.id]?.url;
                     return ok ? null : i + 1;
