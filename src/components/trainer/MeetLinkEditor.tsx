@@ -9,9 +9,17 @@ const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sect
   const [busy, setBusy] = useState(false);
   const isZoom = /zoom\.us\//i.test(url);
 
+  const makeJitsi = () => {
+    const rand = crypto.getRandomValues(new Uint32Array(2));
+    const room = `BBF-${sectionId.slice(0, 8)}-${rand[0].toString(36)}${rand[1].toString(36)}`;
+    const link = `https://meet.jit.si/${room}`;
+    setUrl(link);
+    save(link);
+  };
+
   const save = async (value: string | null) => {
-    if (value && !/^https:\/\/(meet\.google\.com|.*zoom\.us|teams\.microsoft\.com|teams\.live\.com)\//i.test(value)) {
-      toast.error("ألصقي رابط اجتماع صحيح يبدأ بـ https://meet.google.com/ أو رابط زوم");
+    if (value && !/^https:\/\/(meet\.google\.com|.*zoom\.us|teams\.microsoft\.com|teams\.live\.com|meet\.jit\.si)\//i.test(value)) {
+      toast.error("ألصقي رابط اجتماع صحيح (Jitsi أو Google Meet أو Zoom أو Teams)");
       return;
     }
     setBusy(true);
@@ -37,6 +45,9 @@ const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sect
           placeholder="رمز المرور (Passcode) للاجتماع"
           className="w-full rounded-xl border border-border bg-background px-3 py-2 text-xs" />
       )}
+      <button type="button" disabled={busy} onClick={makeJitsi} className="w-full border border-primary text-primary text-xs font-bold px-4 py-2.5 rounded-xl disabled:opacity-50">
+        إنشاء غرفة Jitsi مجانية للشعبة
+      </button>
       <div className="flex gap-2">
         <button disabled={busy || !url} onClick={() => save(url)} className="flex-1 gradient-primary text-primary-foreground text-xs font-bold px-4 py-2.5 rounded-xl disabled:opacity-50">
           حفظ وإظهار للطلاب
