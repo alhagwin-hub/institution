@@ -1,7 +1,7 @@
 // Audio + screen-share only lecture: camera starts off and its button is removed.
 const TRAINER_TOOLBAR = ["microphone", "desktop", "chat", "raisehand", "participants-pane", "tileview", "fullscreen", "settings", "hangup"];
-// Students may only toggle their own mic (and leave).
-const STUDENT_TOOLBAR = ["microphone", "hangup"];
+// Students can toggle their own mic, use lecture chat, and leave.
+const STUDENT_TOOLBAR = ["microphone", "chat", "hangup"];
 
 export const withLectureConfig = (url: string, role: "trainer" | "student" = "student", name?: string | null) => {
   const TOOLBAR = role === "trainer" ? TRAINER_TOOLBAR : STUDENT_TOOLBAR;
