@@ -26,7 +26,7 @@ type Quiz = {
   created_at: string;
 };
 
-type QType = "mcq" | "true_false" | "short_answer" | "essay" | "passage";
+type QType = "mcq" | "true_false" | "short_answer" | "essay" | "passage" | "speaking";
 
 type QuestionDraft = {
   id?: string;
@@ -46,6 +46,7 @@ const TYPE_LABELS: Record<QType, string> = {
   short_answer: "إجابة قصيرة (تصحيح آلي)",
   essay: "سؤال مقالي (تصحيح المدرب/ة)",
   passage: "قطعة قراءة (تُبنى عليها الأسئلة التالية)",
+  speaking: "محادثة Speaking (إجابة بتسجيل صوتي)",
 };
 
 const emptyQuestion = (): QuestionDraft => ({
