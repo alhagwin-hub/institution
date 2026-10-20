@@ -1328,6 +1328,7 @@ export type Database = {
           is_published: boolean
           kind: string
           section_id: string | null
+          starts_at: string | null
           title: string
           trainer_id: string
           updated_at: string
@@ -1342,6 +1343,7 @@ export type Database = {
           is_published?: boolean
           kind?: string
           section_id?: string | null
+          starts_at?: string | null
           title: string
           trainer_id: string
           updated_at?: string
@@ -1356,6 +1358,7 @@ export type Database = {
           is_published?: boolean
           kind?: string
           section_id?: string | null
+          starts_at?: string | null
           title?: string
           trainer_id?: string
           updated_at?: string
