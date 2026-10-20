@@ -131,7 +131,7 @@ const TrainerDashboard = () => {
     const { error } = await supabase.from("course_sections")
       .update({ meet_url: link, meet_passcode: null, is_live: true } as never).eq("id", sectionId);
     if (error) { win?.close(); toast.error("تعذر بدء المحاضرة"); return; }
-    const go = withLectureConfig(link);
+    const go = withLectureConfig(link, "trainer");
     if (win) win.location.href = go; else window.location.href = go;
     qc.invalidateQueries();
   };

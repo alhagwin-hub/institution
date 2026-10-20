@@ -55,7 +55,7 @@ const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sect
         </button>
         {initial && (
           <>
-            <a href={withLectureConfig(initial)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 border border-border text-xs font-bold px-3 py-2.5 rounded-xl">
+            <a href={withLectureConfig(initial, "trainer")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 border border-border text-xs font-bold px-3 py-2.5 rounded-xl">
               <ExternalLink className="w-3.5 h-3.5" /> فتح
             </a>
             <button disabled={busy} onClick={() => save(null)} className="border border-destructive text-destructive text-xs font-bold px-3 py-2.5 rounded-xl">
