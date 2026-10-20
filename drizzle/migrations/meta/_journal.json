@@ -92,6 +92,13 @@
       "when": 1792423700637,
       "tag": "0012_allow_all_registered_section_candidates",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1792466851304,
+      "tag": "0013_verify_quiz_grading_attachment_owner",
+      "breakpoints": true
     }
   ]
 }

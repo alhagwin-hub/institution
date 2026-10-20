@@ -1997,6 +1997,10 @@ export type Database = {
         Returns: boolean
       }
       join_meet: { Args: { _section_id: string }; Returns: string }
+      quiz_grading_attachment_owned: {
+        Args: { _owner_id: string; _path: string }
+        Returns: boolean
+      }
       reset_quiz_attempt: {
         Args: { _quiz_id: string; _user_id: string }
         Returns: undefined
