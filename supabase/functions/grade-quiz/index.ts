@@ -4,6 +4,7 @@ import { createOpenAI } from "npm:@ai-sdk/openai@3";
 import { streamText, Output, APICallError } from "npm:ai@6";
 import { z } from "npm:zod@4";
 import { requireAuth } from "../_shared/auth.ts";
+import { signAnswerImage } from "./attachment.ts";
 import { createLovableAiGatewayRunIdFetch, getLovableAiGatewayResponseHeaders } from "../_shared/run-id.ts";
 
 const bodySchema = z.object({
@@ -69,11 +70,15 @@ Deno.serve(async (req) => {
       const raw = sub.answers[q.id];
       const text = typeof raw === "string" ? raw : typeof raw?.text === "string" ? raw.text : "";
       content.push({ type: "text", text: JSON.stringify({ questionId: q.id, question: q.question, reference: q.correct_text, answer: text }) });
-      for (const media of [{ path: q.media_url, kind: q.media_kind }, { path: raw?.media_url, kind: raw?.media_kind }]) {
+      for (const media of [{ path: q.media_url, kind: q.media_kind, answer: false }, { path: raw?.media_url, kind: raw?.media_kind, answer: true }]) {
         if (!media.path) continue;
-        if (media.kind === "image" && !/^https?:/.test(media.path)) {
-          const { data: link } = await db.storage.from("task-media").createSignedUrl(media.path, 120);
-          if (link?.signedUrl) content.push({ type: "image", image: new URL(link.signedUrl) });
+        if (media.kind === "image" && typeof media.path === "string" && !/^https?:/.test(media.path)) {
+          // Question media is referenced by the server-loaded, authorized quiz.
+          // Student media must additionally belong to the submission's student.
+          const signedUrl = media.answer
+            ? await signAnswerImage(db, media.path, userId)
+            : (await db.storage.from("task-media").createSignedUrl(media.path, 120)).data?.signedUrl;
+          if (signedUrl) content.push({ type: "image", image: new URL(signedUrl) });
           else content.push({ type: "text", text: "Attachment unavailable; if necessary for evaluation return correct:null." });
         } else content.push({ type: "text", text: "Audio/video or external attachment unavailable for evaluation. If necessary return correct:null; do not guess." });
       }
