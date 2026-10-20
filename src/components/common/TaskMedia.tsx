@@ -18,7 +18,8 @@ export const TaskMediaViewer = ({
   useEffect(() => {
     let alive = true;
     if (!path) { setUrl(null); return; }
-    getTaskMediaUrl(path).then((u) => { if (alive) setUrl(u); });
+    setUrl(null);
+    getTaskMediaUrl(path).then((u) => { if (alive) setUrl(u); }).catch(() => { if (alive) toast.error("تعذّر فتح المرفق المحمي"); });
     return () => { alive = false; };
   }, [path]);
 

@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getPrivateMediaUrl } from "./privateMedia";
 
 export const TASK_MEDIA_BUCKET = "task-media";
 
@@ -28,9 +29,5 @@ export const uploadTaskMedia = async (file: Blob, folder: string, fileName?: str
 export const getTaskMediaUrl = async (path: string) => {
   if (!path) return null;
   if (/^https?:\/\//.test(path)) return path;
-  const { data, error } = await supabase.storage
-    .from(TASK_MEDIA_BUCKET)
-    .createSignedUrl(path, 60 * 60 * 6);
-  if (error) return null;
-  return data?.signedUrl ?? null;
+  return getPrivateMediaUrl(TASK_MEDIA_BUCKET, path);
 };

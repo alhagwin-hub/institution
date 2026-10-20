@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Video, Paperclip, Play, Infinity as InfinityIcon, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { getPrivateMediaUrl } from "@/lib/privateMedia";
 
 type Rec = {
   id: string;
@@ -46,15 +47,15 @@ const StudentRecordings = ({ userId }: { userId: string }) => {
 
   const open = async (rec: Rec) => {
     setLoadingId(rec.id);
-    const { data, error } = await supabase.storage
-      .from("lecture-recordings")
-      .createSignedUrl(rec.storage_path, 60 * 10);
-    setLoadingId(null);
-    if (error || !data) {
+    try {
+      const url = await getPrivateMediaUrl("lecture-recordings", rec.storage_path);
+      if (!url) throw new Error("unavailable");
+      setPlaying({ url, title: rec.title });
+    } catch {
       toast.error("تعذّر فتح المحاضرة");
-      return;
+    } finally {
+      setLoadingId(null);
     }
-    setPlaying({ url: data.signedUrl, title: rec.title, rec } as any);
   };
 
   return (
@@ -72,14 +73,7 @@ const StudentRecordings = ({ userId }: { userId: string }) => {
         {playing && (
           <div className="space-y-2">
             <p className="text-xs font-bold">{playing.title}</p>
-            <video src={playing.url} controls autoPlay onError={async (e) => {
-              // Short-lived link expired mid-playback: re-check access and resume
-              const v = e.currentTarget; const t = v.currentTime; const rec = (playing as any).rec;
-              if (!rec) return;
-              const { data } = await supabase.storage.from("lecture-recordings").createSignedUrl(rec.storage_path, 60 * 10);
-              if (!data) { toast.error("انتهت صلاحية الوصول للتسجيل"); return; }
-              v.src = data.signedUrl; v.currentTime = t; v.play().catch(() => {});
-            }} className="w-full rounded-xl bg-black" />
+            <video src={playing.url} controls autoPlay onError={() => toast.error("تعذّر تشغيل التسجيل أو انتهت صلاحية الوصول إليه")} className="w-full rounded-xl bg-muted" />
           </div>
         )}
 

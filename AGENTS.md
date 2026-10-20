@@ -9,3 +9,5 @@
 - Grade open quiz answers through the authenticated grade-quiz function using server-loaded submissions and references; save only drafts, and retain unavailable-media answers for trainer review rather than inventing marks.
 - Verify actual task-media ownership through the service-role-gated quiz_grading_attachment_owned helper before signing student answer images for grading; saved answer paths are still untrusted.
 - Section-assignment candidate lists use the authorized get_student_candidates RPC and shared sectionCandidates search helpers; this keeps visitor eligibility, role exclusions, and Arabic name matching consistent across admin and trainer views.
+- Private student media uses same-origin service-worker forwarding through private-media with fresh session headers, preserved Range headers and no cache per authenticated Storage request; prevent non-owner students from signing URLs so membership revocation affects new reads.
+- Login history accepts only validated sessions and derives identity from the token; anonymous client-reported failed attempts are not recorded.

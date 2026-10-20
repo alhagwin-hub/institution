@@ -99,6 +99,13 @@
       "when": 1792466851304,
       "tag": "0013_verify_quiz_grading_attachment_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1792467197286,
+      "tag": "0014_require_authenticated_private_media_reads",
+      "breakpoints": true
     }
   ]
 }
