@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Loader2, Paperclip, Upload, X, Mic, Square } from "lucide-react";
 import { toast } from "sonner";
 import { getTaskMediaUrl, mediaKindOf, uploadTaskMedia, type MediaKind } from "@/lib/taskMedia";
+import { allowExamSystemPicker, endExamSystemPicker } from "@/lib/examFocus";
 import { Button } from "@/components/ui/button";
 
 const ExamReadingFile = lazy(() => import("./ExamReadingFile"));
