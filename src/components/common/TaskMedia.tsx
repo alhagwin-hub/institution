@@ -218,7 +218,7 @@ export const VoiceRecorder = ({
           <button
             type="button"
             disabled={busy}
-            onClick={() => { allowExamSystemPicker(); fileRef.current?.click(); }}
+            onClick={() => { allowExamSystemPicker(60_000); fileRef.current?.click(); }}
             className="inline-flex items-center gap-2 border border-border text-xs font-bold px-4 py-2 rounded-xl hover:bg-muted disabled:opacity-50"
           >
             <Upload className="w-3.5 h-3.5" /> رفع ملف صوتي
@@ -234,6 +234,7 @@ export const VoiceRecorder = ({
           type="file"
           accept="audio/*"
           className="hidden"
+          onCancel={endExamSystemPicker}
           onChange={(e) => {
             endExamSystemPicker();
             const f = e.target.files?.[0];
