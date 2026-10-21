@@ -22,8 +22,6 @@ type Question = {
   question_type?: string | null;
 };
 
-const MAX_VIOLATIONS = 2;
-
 const tw = (kind: string, s: string) => kind === "assignment"
   ? s.replace(/الاختبارات/g, "الواجبات").replace(/اختبارات/g, "واجبات").replace(/الاختبار/g, "الواجب").replace(/اختبار/g, "واجب")
   : s;
@@ -182,6 +180,7 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
     window.addEventListener("beforeunload", onBeforeUnload);
 
     return () => {
+      if (hideTimer) clearTimeout(hideTimer);
       document.removeEventListener("copy", block);
       document.removeEventListener("cut", block);
       document.removeEventListener("paste", block);
@@ -294,12 +293,12 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
                 <div key={q.id} dir={/^[^A-Za-z\u0600-\u06FF]*[A-Za-z]/.test(q.question) ? "ltr" : "rtl"} className="rounded-2xl p-4 space-y-2 bg-muted/50 border border-primary/30">
                   <p className="text-[11px] font-bold text-primary">اقرئي القطعة التالية ثم أجيبي عن الأسئلة</p>
                   <div className="text-sm leading-7 whitespace-pre-wrap"><MathText text={q.question} /></div>
-                  {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} />}
+                  {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} stayInExam />}
                 </div>
               ) : (
                 <div key={q.id} dir={/^[^A-Za-z\u0600-\u06FF]*[A-Za-z]/.test(q.question) ? "ltr" : "rtl"} className="border border-border rounded-2xl p-4 space-y-2">
                   <div className="text-sm font-bold flex gap-1">{!/^\s*\d+\s*[.)\-]/.test(q.question) && <span>{numOf.get(q.id)}.</span>}<MathText text={q.question} /></div>
-                  {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} />}
+                  {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} stayInExam />}
                   {(q.question_type === "mcq" || q.question_type === "true_false") &&
                     (q.options.length ? q.options : ["صح", "خطأ"]).map((opt, oi) => (
                       <label key={oi} className="flex items-center gap-2 text-xs cursor-pointer">
