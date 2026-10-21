@@ -134,6 +134,13 @@
       "when": 1792536311914,
       "tag": "0018_skip_reading_passages_in_quiz_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1792589870094,
+      "tag": "0019_quiz_media_student_read",
+      "breakpoints": true
     }
   ]
 }
