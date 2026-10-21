@@ -213,10 +213,36 @@ export const VoiceRecorder = ({
             {busy ? "جارٍ الحفظ…" : value ? "إعادة التسجيل" : "تسجيل صوتي"}
           </button>
         )}
+        {allowFileUpload && !recording && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => { allowExamSystemPicker(); fileRef.current?.click(); }}
+            className="inline-flex items-center gap-2 border border-border text-xs font-bold px-4 py-2 rounded-xl hover:bg-muted disabled:opacity-50"
+          >
+            <Upload className="w-3.5 h-3.5" /> رفع ملف صوتي
+          </button>
+        )}
         {value && !recording && (
           <button type="button" onClick={() => onChange(null)} className="text-[11px] font-bold text-destructive">حذف التسجيل</button>
         )}
       </div>
+      {allowFileUpload && (
+        <input
+          ref={fileRef}
+          type="file"
+          accept="audio/*"
+          className="hidden"
+          onChange={(e) => {
+            endExamSystemPicker();
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (!f) return;
+            if (!f.type.startsWith("audio/") && !/\.(m4a|mp3|wav|aac|ogg|webm|caf|amr)$/i.test(f.name)) { toast.error("اختاري ملفًا صوتيًا"); return; }
+            void save(f, f.name);
+          }}
+        />
+      )}
     </div>
   );
 };
