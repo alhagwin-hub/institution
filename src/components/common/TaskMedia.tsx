@@ -118,46 +118,78 @@ export const TaskMediaUpload = ({
   );
 };
 
+const RECORDING_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/aac", "audio/ogg;codecs=opus"];
+
+/** Explain why the browser refused the microphone, in the student's terms. */
+export const microphoneErrorMessage = (error: unknown) => {
+  const name = (error as { name?: string })?.name;
+  if (name === "NotAllowedError" || name === "SecurityError") {
+    return "المتصفح رفض استخدام الميكروفون. اسمحي للموقع باستخدام الميكروفون من إعدادات المتصفح (رمز القفل بجانب العنوان) ثم أعيدي المحاولة، أو ارفعي ملفًا صوتيًا.";
+  }
+  if (name === "NotFoundError" || name === "OverconstrainedError") return "لم يُعثر على ميكروفون في هذا الجهاز. يمكنك رفع ملف صوتي بدلًا من ذلك.";
+  if (name === "NotReadableError" || name === "AbortError") return "الميكروفون مستخدم في تطبيق آخر. أغلقي التطبيق الآخر ثم أعيدي المحاولة.";
+  if (name === "unsupported") return "هذا المتصفح لا يدعم التسجيل. افتحي الموقع في Safari أو Chrome مباشرة (وليس من داخل واتساب أو سناب)، أو ارفعي ملفًا صوتيًا.";
+  return "تعذّر بدء التسجيل. أعيدي المحاولة أو ارفعي ملفًا صوتيًا.";
+};
+
 /** Voice recorder for speaking tasks — returns the uploaded storage path */
 export const VoiceRecorder = ({
   folder,
   value,
   onChange,
+  allowFileUpload = false,
 }: {
   folder: string;
   value: string | null;
   onChange: (path: string | null) => void;
+  allowFileUpload?: boolean;
 }) => {
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
   const recRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
+  // The recorder finishes asynchronously; always report to the latest parent state.
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  const save = async (blob: Blob, name: string) => {
+    setBusy(true);
+    try {
+      const path = await uploadTaskMedia(blob, folder, name);
+      onChangeRef.current(path);
+      toast.success("تم حفظ التسجيل الصوتي");
+    } catch (e) {
+      toast.error((e as Error).message || "تعذّر حفظ التسجيل");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const start = async () => {
     try {
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        throw Object.assign(new Error("unsupported"), { name: "unsupported" });
+      }
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const rec = new MediaRecorder(stream);
+      const mimeType = RECORDING_TYPES.find((t) => MediaRecorder.isTypeSupported?.(t));
+      const rec = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
       chunksRef.current = [];
       rec.ondataavailable = (e) => { if (e.data.size > 0) chunksRef.current.push(e.data); };
-      rec.onstop = async () => {
+      rec.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunksRef.current, { type: "audio/webm" });
-        setBusy(true);
-        try {
-          const path = await uploadTaskMedia(blob, folder, "recording.webm");
-          onChange(path);
-          toast.success("تم حفظ التسجيل الصوتي");
-        } catch (e) {
-          toast.error((e as Error).message);
-        } finally {
-          setBusy(false);
-        }
+        const type = (rec.mimeType || mimeType || "audio/webm").split(";")[0];
+        const blob = new Blob(chunksRef.current, { type });
+        if (!blob.size) { toast.error("التسجيل فارغ، أعيدي المحاولة"); return; }
+        const ext = type.includes("mp4") || type.includes("aac") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+        void save(blob, `recording.${ext}`);
       };
-      rec.start();
+      rec.start(1000);
       recRef.current = rec;
       setRecording(true);
-    } catch {
-      toast.error("تعذّر الوصول إلى الميكروفون");
+    } catch (e) {
+      console.error("voice recording failed", e);
+      toast.error(microphoneErrorMessage(e), { duration: 10000 });
     }
   };
 
