@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { TaskMediaViewer, TaskMediaUpload, VoiceRecorder } from "@/components/common/TaskMedia";
+import { isExamSystemPickerActive } from "@/lib/examFocus";
 import { MathText } from "@/components/common/MathText";
 
 type Quiz = {
@@ -160,7 +161,8 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
 
     const onVisibility = () => {
       if (document.hidden) {
-        hideTimer = setTimeout(() => { if (document.hidden) registerViolation(); }, 1500);
+        if (isExamSystemPickerActive()) return;
+        hideTimer = setTimeout(() => { if (document.hidden && !isExamSystemPickerActive()) registerViolation(); }, 1500);
       } else if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
     };
     const onBlur = () => { /* ignored: mobile keyboard triggers blur */ };
@@ -349,8 +351,9 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
 
                   {q.question_type === "speaking" && (
                     <div className="space-y-1 pt-1">
-                      <p className="text-[11px] text-muted-foreground">سجّلي إجابتك صوتيًا ثم اضغطي حفظ التسجيل</p>
+                      <p className="text-[11px] text-muted-foreground">اضغطي «تسجيل صوتي» واسمحي باستخدام الميكروفون، ثم «إيقاف التسجيل» ليُحفظ. أو ارفعي ملفًا صوتيًا مسجّلًا.</p>
                       <VoiceRecorder
+                        allowFileUpload
                         folder={`quiz-answers/${q.id}`}
                         value={attachments[q.id]?.kind === "audio" ? attachments[q.id]?.url ?? null : null}
                         onChange={(path) => setAttachments({ ...attachments, [q.id]: { url: path, kind: path ? "audio" : null } })}

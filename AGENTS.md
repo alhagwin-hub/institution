@@ -7,6 +7,7 @@
 - Store matrices as inline plain-text tokens through mathMatrix helpers and render them in MathText so existing question and answer storage requires no schema changes.
 - Keep automatic quiz marks in owner-only quiz_grading_drafts; publish final marks into quiz_submissions only through the authorized approve_quiz_result RPC, using needs_review as the approval boundary. Exclude reading passage rows from approval validation and scoring because they are context, not answerable questions.
 - Student question and passage files open through the lazy in-exam PDF/DOCX reader, never external tabs; this avoids false departure violations without exempting genuine tab/app departures.
+- Microphone prompts and audio file pickers mark a short examFocus window so their page hiding is not counted as an exam departure; the window ends when the picker closes.
 - Grade open quiz answers through the authenticated grade-quiz function using server-loaded submissions and references; save only drafts, and retain unavailable-media answers for trainer review rather than inventing marks.
 - Verify actual task-media ownership through the service-role-gated quiz_grading_attachment_owned helper before signing student answer images for grading; saved answer paths are still untrusted.
 - Storage read policies for quiz question media go through the security-definer can_read_quiz_media helper, because students cannot select quiz_questions directly (correct answers stay hidden).
