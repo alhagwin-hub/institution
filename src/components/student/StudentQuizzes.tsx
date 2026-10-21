@@ -159,12 +159,9 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
       toast.error(tw(kind, `تحذير ${next}: تم تسجيل خروجك من صفحة الاختبار`));
     };
 
-    const onVisibility = () => {
-      if (document.hidden) {
-        if (isExamSystemPickerActive()) return;
-        hideTimer = setTimeout(() => { if (document.hidden && !isExamSystemPickerActive()) registerViolation(); }, 1500);
-      } else if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
-    };
+    // Departure warnings disabled by owner request: leaving the page is no longer counted.
+    void registerViolation; void isExamSystemPickerActive;
+    const onVisibility = () => { /* no departure warnings */ };
     const onBlur = () => { /* ignored: mobile keyboard triggers blur */ };
     const onFsChange = () => { /* ignored: mobile keyboard exits fullscreen */ };
     const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };

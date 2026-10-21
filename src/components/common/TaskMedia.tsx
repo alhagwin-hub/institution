@@ -234,7 +234,7 @@ export const VoiceRecorder = ({
           type="file"
           accept="audio/*"
           className="hidden"
-          onCancel={endExamSystemPicker}
+          {...({ onCancel: endExamSystemPicker } as Record<string, unknown>)}
           onChange={(e) => {
             endExamSystemPicker();
             const f = e.target.files?.[0];
