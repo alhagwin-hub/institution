@@ -1,22 +1,29 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Loader2, Paperclip, Upload, X, Mic, Square } from "lucide-react";
 import { toast } from "sonner";
 import { getTaskMediaUrl, mediaKindOf, uploadTaskMedia, type MediaKind } from "@/lib/taskMedia";
+import { Button } from "@/components/ui/button";
+
+const ExamReadingFile = lazy(() => import("./ExamReadingFile"));
 
 /** Read-only viewer: resolves a stored path into a playable/visible element */
 export const TaskMediaViewer = ({
   path,
   kind,
   className = "",
+  stayInExam = false,
 }: {
   path?: string | null;
   kind?: string | null;
   className?: string;
+  stayInExam?: boolean;
 }) => {
   const [url, setUrl] = useState<string | null>(null);
+  const [readingOpen, setReadingOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
+    setReadingOpen(false);
     if (!path) { setUrl(null); return; }
     setUrl(null);
     getTaskMediaUrl(path).then((u) => { if (alive) setUrl(u); }).catch(() => { if (alive) toast.error("تعذّر فتح المرفق المحمي"); });
@@ -30,6 +37,14 @@ export const TaskMediaViewer = ({
   if (k === "image") return <img src={url} alt="مرفق" className={`rounded-xl max-h-64 w-auto ${className}`} />;
   if (k === "audio") return <audio src={url} controls className={`w-full ${className}`} />;
   if (k === "video") return <video src={url} controls className={`rounded-xl w-full max-h-72 ${className}`} />;
+  if (stayInExam) return <div className="space-y-2 min-w-0">
+    <Button type="button" variant="link" size="sm" onClick={() => setReadingOpen((open) => !open)} aria-expanded={readingOpen}>
+      <Paperclip /> {readingOpen ? "إغلاق المرفق" : "فتح المرفق"}
+    </Button>
+    {readingOpen && <Suspense fallback={<Loader2 className="size-4 animate-spin text-muted-foreground" />}>
+      <ExamReadingFile url={url} path={path} />
+    </Suspense>}
+  </div>;
   return (
     <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary underline">
       <Paperclip className="w-3.5 h-3.5" /> فتح المرفق
