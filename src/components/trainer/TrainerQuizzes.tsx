@@ -44,9 +44,9 @@ const TYPE_LABELS: Record<QType, string> = {
   mcq: "اختيار من متعدد",
   true_false: "صح / خطأ",
   short_answer: "إجابة قصيرة (تصحيح آلي)",
+  speaking: "التحدث — Speaking (إجابة بتسجيل صوتي)",
   essay: "سؤال مقالي (تصحيح المدرب/ة)",
   passage: "قطعة قراءة (تُبنى عليها الأسئلة التالية)",
-  speaking: "محادثة Speaking (إجابة بتسجيل صوتي)",
 };
 
 const emptyQuestion = (): QuestionDraft => ({
@@ -551,6 +551,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
                   </div>
                   <Field label="نوع السؤال">
                     <select
+                      aria-label={`نوع السؤال ${qi + 1}`}
                       value={q.question_type}
                       onChange={(e) =>
                         setQuestions(questions.map((x, i) =>
