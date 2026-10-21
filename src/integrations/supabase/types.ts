@@ -1930,6 +1930,10 @@ export type Database = {
         Returns: number
       }
       bump_quiz_violation: { Args: { _quiz_id: string }; Returns: number }
+      can_read_quiz_media: {
+        Args: { _path: string; _user_id: string }
+        Returns: boolean
+      }
       can_view_notification: {
         Args: { _notification_id: string; _user_id: string }
         Returns: boolean
