@@ -111,9 +111,16 @@ export const TaskMediaUpload = ({
       <input
         ref={inputRef}
         type="file"
-        accept="image/*,audio/*,video/*,.pdf,.doc,.docx"
+        accept="image/*,audio/*,video/*,.pdf,.docx"
         className="hidden"
-        onChange={(e) => { const f = e.target.files?.[0]; if (f) pick(f); e.target.value = ""; }}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (!f) return;
+          // Students read files inside the exam, which supports PDF and DOCX only.
+          if (/\.doc$/i.test(f.name)) { toast.error("صيغة .doc القديمة غير مدعومة. احفظي الملف بصيغة PDF أو DOCX ثم ارفعيه."); return; }
+          pick(f);
+        }}
       />
     </div>
   );
