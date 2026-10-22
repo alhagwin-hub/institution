@@ -58,20 +58,22 @@ const Index = () => {
       <Navbar />
 
       {/* Hero */}
-      <FinancialHero
-        title={
-          <>
-            {siteName.split(" ").slice(0, -1).join(" ")}{" "}
-            <span className="text-primary">
-              {siteName.split(" ").slice(-1)}
-            </span>
-          </>
-        }
+      <GlassPrismHero
+        headline={siteName}
+        eyebrow={siteTagline}
         description={t("home.hero.description")}
-        buttonText={t("home.hero.button")}
-        buttonLink="/courses"
-        imageUrl1={heroImg1}
-        imageUrl2={heroImg2}
+        accent={accent}
+        fontFamily="Tajawal, ui-sans-serif, system-ui, sans-serif"
+        fontWeight={700}
+        scrollHint={{ rotate: "مرّر لتدوير المنشور", back: "مرّر للأعلى" }}
+        actions={
+          <Link
+            to="/courses"
+            className="inline-flex h-11 items-center rounded-full bg-foreground px-6 text-[15px] font-bold text-background outline-none transition-transform active:scale-[.97] focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {t("home.hero.button")}
+          </Link>
+        }
       />
 
       {/* Services */}
