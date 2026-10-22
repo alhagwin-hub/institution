@@ -24,12 +24,30 @@ export const TaskMediaViewer = ({
 
   useEffect(() => {
     let alive = true;
+    let objectUrl: string | null = null;
     setReadingOpen(false);
     if (!path) { setUrl(null); return; }
     setUrl(null);
-    getTaskMediaUrl(path).then((u) => { if (alive) setUrl(u); }).catch(() => { if (alive) toast.error("تعذّر فتح المرفق المحمي"); });
-    return () => { alive = false; };
-  }, [path]);
+    (async () => {
+      const u = await getTaskMediaUrl(path);
+      if (!alive || !u) return;
+      // Audio players on phones (especially iPhone) fail on streamed protected files;
+      // load the whole recording first and play it from memory on every device.
+      if (kind === "audio" && !/^https?:\/\//.test(path)) {
+        try {
+          const res = await fetch(u, { cache: "no-store" });
+          if (!res.ok) throw new Error(String(res.status));
+          const blob = await res.blob();
+          if (!alive) return;
+          objectUrl = URL.createObjectURL(blob);
+          setUrl(objectUrl);
+          return;
+        } catch { /* fall back to the direct address */ }
+      }
+      if (alive) setUrl(u);
+    })().catch(() => { if (alive) toast.error("تعذّر فتح المرفق المحمي"); });
+    return () => { alive = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [path, kind]);
 
   if (!path) return null;
   if (!url) return <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />;
@@ -160,11 +178,15 @@ export const VoiceRecorder = ({
   // The recorder finishes asynchronously; always report to the latest parent state.
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  // Play a fresh recording straight from the device so the student hears it at once.
+  const [local, setLocal] = useState<{ path: string; url: string } | null>(null);
+  useEffect(() => () => { if (local) URL.revokeObjectURL(local.url); }, [local]);
 
   const save = async (blob: Blob, name: string) => {
     setBusy(true);
     try {
       const path = await uploadTaskMedia(blob, folder, name);
+      setLocal({ path, url: URL.createObjectURL(blob) });
       onChangeRef.current(path);
       toast.success("تم حفظ التسجيل الصوتي");
     } catch (e) {
@@ -209,7 +231,9 @@ export const VoiceRecorder = ({
 
   return (
     <div className="space-y-2">
-      {value && <TaskMediaViewer path={value} kind="audio" />}
+      {value && (local?.path === value
+        ? <audio src={local.url} controls preload="auto" className="w-full" />
+        : <TaskMediaViewer path={value} kind="audio" />)}
       <div className="flex items-center gap-2">
         {recording ? (
           <button type="button" onClick={stop} className="inline-flex items-center gap-2 bg-destructive text-white text-xs font-bold px-4 py-2 rounded-xl">
