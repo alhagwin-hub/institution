@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { TaskMediaUpload, TaskMediaViewer } from "@/components/common/TaskMedia";
 import { MathText, MathTextarea } from "@/components/common/MathText";
 import { Button } from "@/components/ui/button";
-import { reviewSummary } from "@/lib/quizReview";
+import { reviewSummary, markScore, type QuizMark } from "@/lib/quizReview";
 
 type SectionLite = { id: string; name: string; course_id: string; courses?: { title: string } | null };
 
@@ -752,7 +752,7 @@ const correctText = (q: QRow) => {
 
 export const QuizResults = ({ quizId }: { quizId: string }) => {
   const qc = useQueryClient();
-  const [marks, setMarks] = useState<Record<string, Record<string, boolean>>>({});
+  const [marks, setMarks] = useState<Record<string, Record<string, QuizMark>>>({});
   const [openStudent, setOpenStudent] = useState<string | null>(null);
   const autoGradeMut = useMutation({
     mutationFn: async (userId: string) => {
@@ -785,7 +785,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
   });
 
   const gradeMut = useMutation({
-    mutationFn: async ({ userId, m }: { userId: string; m: Record<string, boolean> }) => {
+    mutationFn: async ({ userId, m }: { userId: string; m: Record<string, QuizMark> }) => {
       const { error } = await supabase.rpc("approve_quiz_result", { _quiz_id: quizId, _user_id: userId, _marks: m });
       if (error) throw error;
     },
@@ -800,7 +800,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
   });
 
   const approveAllMut = useMutation({
-    mutationFn: async (rows: { user_id: string; marks: Record<string, boolean> }[]) => {
+    mutationFn: async (rows: { user_id: string; marks: Record<string, QuizMark> }[]) => {
       let ok = 0;
       for (const r of rows) {
         const { error } = await supabase.rpc("approve_quiz_result", { _quiz_id: quizId, _user_id: r.user_id, _marks: r.marks });
@@ -844,7 +844,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
       if (e2) throw e2;
       if (e3) throw e3;
       if (draftError) throw draftError;
-      const drafts = (draftData ?? []) as unknown as { user_id: string; score: number; marks: Record<string, boolean>; feedback?: Record<string, string>; grading_status?: string; grading_error?: string }[];
+      const drafts = (draftData ?? []) as unknown as { user_id: string; score: number; marks: Record<string, QuizMark>; feedback?: Record<string, string>; grading_status?: string; grading_error?: string }[];
       const ids = Array.from(new Set([...(assigns || []).map((a) => a.user_id as string)]));
       let names = new Map<string, string>();
       if (ids.length) {
@@ -864,7 +864,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
           violations: violMap.get(a.user_id as string) || 0,
           needs_review: !!sub?.needs_review,
           answers: (sub?.answers || {}) as Record<string, unknown>,
-          marks: (draft?.marks ?? sub?.marks ?? {}) as Record<string, boolean>,
+          marks: (draft?.marks ?? sub?.marks ?? {}) as Record<string, QuizMark>,
           feedback: draft?.feedback ?? {},
           grading_status: draft?.grading_status,
           grading_error: draft?.grading_error,
@@ -877,7 +877,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
   if (!data || data.length === 0) return <p className="text-xs text-muted-foreground text-center py-6">لم يتم إسناد الاختبار لأي طالب</p>;
 
   const pendingRows = data.filter((r) => r.needs_review);
-  const readyRows = pendingRows.filter((r) => (allQuestions ?? []).length > 0 && (allQuestions ?? []).every((q) => typeof r.marks[q.id] === "boolean"));
+  const readyRows = pendingRows.filter((r) => reviewSummary(allQuestions ?? [], marks[r.user_id] ?? r.marks).complete);
   return (
     <div className="divide-y divide-border">
       {pendingRows.length > 0 && (
@@ -887,7 +887,7 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
             {readyRows.length < pendingRows.length && " — الباقي فيه أسئلة غير مصححة، صححيها أولًا"}
           </span>
           <Button size="sm" disabled={!readyRows.length || approveAllMut.isPending}
-            onClick={() => { if (confirm(`اعتماد نتائج ${readyRows.length} طالبة كما هي وإظهارها لهن؟`)) approveAllMut.mutate(readyRows.map((r) => ({ user_id: r.user_id, marks: r.marks }))); }}>
+            onClick={() => { if (confirm(`اعتماد نتائج ${readyRows.length} طالبة كما هي وإظهارها لهن؟`)) approveAllMut.mutate(readyRows.map((r) => ({ user_id: r.user_id, marks: marks[r.user_id] ?? r.marks }))); }}>
             {approveAllMut.isPending && <Loader2 className="w-4 h-4 animate-spin ms-1" />}اعتماد الكل
           </Button>
         </div>
@@ -938,7 +938,12 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
                 const a = answerText(r.answers[q.id], q);
                 const expected = correctText(q);
                 const cur = (marks[r.user_id] ?? r.marks)[q.id];
-                const setMark = (v: boolean) => setMarks({ ...marks, [r.user_id]: { ...(marks[r.user_id] ?? r.marks), [q.id]: v } });
+                const setMark = (v: QuizMark | undefined) => setMarks((previous) => {
+                  const next = { ...(previous[r.user_id] ?? r.marks) };
+                  if (v === undefined) delete next[q.id]; else next[q.id] = v;
+                  return { ...previous, [r.user_id]: next };
+                });
+                const numericScore = markScore(cur, q.points);
                 return (
                   <div key={q.id} className="space-y-1.5 border-b border-border/60 last:border-0 pb-2 last:pb-0">
                     <p className="text-[11px] font-bold">
@@ -952,11 +957,18 @@ export const QuizResults = ({ quizId }: { quizId: string }) => {
                       <div className="text-[11px] text-muted-foreground">الإجابة النموذجية: <MathText text={expected} /></div>
                     )}
                     {r.feedback[q.id] && <p className="text-[11px] text-muted-foreground">ملاحظة التصحيح المبدئي: {r.feedback[q.id]}</p>}
-                    <div className="flex gap-2">
-                      <button type="button" onClick={() => setMark(true)}
-                        className={`text-[11px] font-bold px-3 py-1 rounded-lg border ${cur === true ? "bg-green-600 text-white border-green-600" : "border-border hover:bg-muted"}`}>صح ✓</button>
-                      <button type="button" onClick={() => setMark(false)}
-                        className={`text-[11px] font-bold px-3 py-1 rounded-lg border ${cur === false ? "bg-destructive text-destructive-foreground border-destructive" : "border-border hover:bg-muted"}`}>خطأ ✗</button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="flex items-center gap-2 text-xs">
+                        الدرجة
+                        <input type="number" min={0} max={q.points} step="any"
+                          aria-label={`درجة السؤال ${idx + 1}`} value={typeof cur === "number" ? cur : numericScore ?? ""}
+                          onChange={(event) => setMark(event.target.value === "" ? undefined : event.target.valueAsNumber)}
+                          className="input-base w-24" />
+                        <span className="text-muted-foreground">/ {q.points}</span>
+                      </label>
+                      <Button type="button" size="sm" variant={numericScore === q.points ? "default" : "outline"} onClick={() => setMark(true)}>صح ✓</Button>
+                      <Button type="button" size="sm" variant={numericScore === 0 ? "destructive" : "outline"} onClick={() => setMark(false)}>خطأ ✗</Button>
+                      {cur !== undefined && numericScore === undefined && <span className="text-xs text-destructive">أدخل درجة من 0 إلى {q.points}</span>}
                     </div>
                     {a.media_url && <TaskMediaViewer path={a.media_url} kind={a.media_kind} />}
                   </div>

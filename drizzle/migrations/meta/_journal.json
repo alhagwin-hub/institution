@@ -141,6 +141,13 @@
       "when": 1792589870094,
       "tag": "0019_quiz_media_student_read",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1792676595938,
+      "tag": "0020_quiz_partial_question_grades",
+      "breakpoints": true
     }
   ]
 }
