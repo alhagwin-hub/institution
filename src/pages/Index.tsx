@@ -2,16 +2,16 @@ import Seo from "@/components/Seo";
 import { Link } from "react-router-dom";
 import { Award, GraduationCap, Languages, Briefcase, Star, CheckCircle, Quote, User, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
+import { useMemo } from "react";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
-import { FinancialHero } from "@/components/ui/hero-section";
+import { GlassPrismHero } from "@/components/ui/glass-prism-hero";
 import InteractiveCoursesSelector from "@/components/ui/interactive-courses-selector";
 import { useCategories, useCourses, useSiteSettings } from "@/hooks/useCoursesData";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import heroInstitute from "@/assets/hero-institute.jpg";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 
