@@ -24,12 +24,30 @@ export const TaskMediaViewer = ({
 
   useEffect(() => {
     let alive = true;
+    let objectUrl: string | null = null;
     setReadingOpen(false);
     if (!path) { setUrl(null); return; }
     setUrl(null);
-    getTaskMediaUrl(path).then((u) => { if (alive) setUrl(u); }).catch(() => { if (alive) toast.error("تعذّر فتح المرفق المحمي"); });
-    return () => { alive = false; };
-  }, [path]);
+    (async () => {
+      const u = await getTaskMediaUrl(path);
+      if (!alive || !u) return;
+      // Audio players on phones (especially iPhone) fail on streamed protected files;
+      // load the whole recording first and play it from memory on every device.
+      if (kind === "audio" && !/^https?:\/\//.test(path)) {
+        try {
+          const res = await fetch(u, { cache: "no-store" });
+          if (!res.ok) throw new Error(String(res.status));
+          const blob = await res.blob();
+          if (!alive) return;
+          objectUrl = URL.createObjectURL(blob);
+          setUrl(objectUrl);
+          return;
+        } catch { /* fall back to the direct address */ }
+      }
+      if (alive) setUrl(u);
+    })().catch(() => { if (alive) toast.error("تعذّر فتح المرفق المحمي"); });
+    return () => { alive = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [path, kind]);
 
   if (!path) return null;
   if (!url) return <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />;
