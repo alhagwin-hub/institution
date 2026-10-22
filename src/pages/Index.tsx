@@ -40,9 +40,10 @@ const Index = () => {
   void courses; void categories;
   const siteName = settings.site_name || "معهد بناء المستقبل المشرق";
   const siteTagline = settings.site_tagline || "استثمر في مستقبلك";
-  void siteTagline;
-  const heroImg1 = settings.hero_image_1 || heroInstitute;
-  const heroImg2 = settings.hero_image_2 || heroInstitute;
+  const accent = useMemo(() => {
+    const v = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
+    return v ? `hsl(${v})` : "#0891b2";
+  }, [settings]);
 
   return (
   <PageTransition>
