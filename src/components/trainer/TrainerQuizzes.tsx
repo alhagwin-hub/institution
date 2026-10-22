@@ -648,6 +648,11 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
                   />
                 </div>
               ))}
+              {questions.some((q) => q.question_type !== "passage") && (
+                <p className="text-[11px] font-bold text-primary bg-primary/5 border border-primary/20 rounded-lg px-3 py-1.5 w-fit">
+                  مجموع درجات الاختبار: {questions.filter((q) => q.question_type !== "passage").reduce((sum, q) => sum + (q.points || 1), 0)} درجة
+                </p>
+              )}
             </div>
 
             <label className="flex items-center gap-2 text-xs font-semibold">
