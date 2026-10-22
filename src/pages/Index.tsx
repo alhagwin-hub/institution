@@ -2,16 +2,16 @@ import Seo from "@/components/Seo";
 import { Link } from "react-router-dom";
 import { Award, GraduationCap, Languages, Briefcase, Star, CheckCircle, Quote, User, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
+import { useMemo } from "react";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageTransition, { staggerContainer, fadeUp } from "@/components/PageTransition";
-import { FinancialHero } from "@/components/ui/hero-section";
+import { GlassPrismHero } from "@/components/ui/glass-prism-hero";
 import InteractiveCoursesSelector from "@/components/ui/interactive-courses-selector";
 import { useCategories, useCourses, useSiteSettings } from "@/hooks/useCoursesData";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import heroInstitute from "@/assets/hero-institute.jpg";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 
@@ -40,9 +40,10 @@ const Index = () => {
   void courses; void categories;
   const siteName = settings.site_name || "معهد بناء المستقبل المشرق";
   const siteTagline = settings.site_tagline || "استثمر في مستقبلك";
-  void siteTagline;
-  const heroImg1 = settings.hero_image_1 || heroInstitute;
-  const heroImg2 = settings.hero_image_2 || heroInstitute;
+  const accent = useMemo(() => {
+    const v = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
+    return v ? `hsl(${v})` : "#0891b2";
+  }, [settings]);
 
   return (
   <PageTransition>
@@ -57,20 +58,22 @@ const Index = () => {
       <Navbar />
 
       {/* Hero */}
-      <FinancialHero
-        title={
-          <>
-            {siteName.split(" ").slice(0, -1).join(" ")}{" "}
-            <span className="text-primary">
-              {siteName.split(" ").slice(-1)}
-            </span>
-          </>
-        }
+      <GlassPrismHero
+        headline={siteName}
+        eyebrow={siteTagline}
         description={t("home.hero.description")}
-        buttonText={t("home.hero.button")}
-        buttonLink="/courses"
-        imageUrl1={heroImg1}
-        imageUrl2={heroImg2}
+        accent={accent}
+        fontFamily="Tajawal, ui-sans-serif, system-ui, sans-serif"
+        fontWeight={700}
+        scrollHint={{ rotate: "مرّر لتدوير المنشور", back: "مرّر للأعلى" }}
+        actions={
+          <Link
+            to="/courses"
+            className="inline-flex h-11 items-center rounded-full bg-foreground px-6 text-[15px] font-bold text-background outline-none transition-transform active:scale-[.97] focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {t("home.hero.button")}
+          </Link>
+        }
       />
 
       {/* Services */}
