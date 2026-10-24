@@ -148,6 +148,13 @@
       "when": 1792676595938,
       "tag": "0020_quiz_partial_question_grades",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1792870283539,
+      "tag": "0021_snapshot_enrollment_charge_and_protect_payment_fields",
+      "breakpoints": true
     }
   ]
 }
