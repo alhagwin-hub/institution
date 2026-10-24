@@ -16,3 +16,4 @@
 - Login history accepts only validated sessions and derives identity from the token; anonymous client-reported failed attempts are not recorded.
 - Public news-page settings expose only the singleton row id=1; unused about-stack image records remain admin-readable only, because public pages do not consume them.
 - Quiz review marks accept legacy booleans or bounded numeric question scores; validate both in the shared summary and approval RPC to preserve old results and support partial credit.
+- Payment checkout uses an immutable server-owned SAR charge snapshot, never paid_amount; shared paymentRules validate amounts and settled status across providers, and fixed-link fallback is disabled to avoid mismatched charges.
