@@ -1,3 +1,4 @@
+import { settledTotal } from "../../supabase/functions/_shared/paymentRules";
 import logo from "@/assets/logo.png";
 
 const safeLogo = (u?: string) => {
@@ -64,7 +65,7 @@ export const paymentMethod = (r: PaymentRow) => {
   if (provider === "paymob" || r.paymob_transaction_id) return "Paymob — باي موب";
   if (provider === "tabby" || r.tabby_payment_id) return "تابي — ادفع لاحقًا (Tabby — Pay Later)";
   if (r.payment_status && ["paid", "captured", "authorized"].includes(r.payment_status))
-    return "تابي (Tabby)";
+    return "غير محدد";
   return "—";
 };
 
@@ -119,14 +120,11 @@ const openPrint = (html: string) => {
 };
 
 export const printPaymentsReport = (rows: PaymentRow[], filterLabel: string, logoSrc?: string) => {
-  const total = rows.reduce((s, r) => {
-    const n = parseFloat(String(r.paid_amount || "").replace(/[^\d.]/g, ""));
-    return s + (isNaN(n) ? 0 : n);
-  }, 0);
+  const total = settledTotal(rows);
 
   const body = `
   <h1>تقرير حالات الدفع</h1>
-  <div class="meta">التصنيف: ${esc(filterLabel)} — عدد السجلات: ${rows.length} — إجمالي المبالغ المسجّلة: ${total.toLocaleString("ar-SA")} ر.س</div>
+  <div class="meta">التصنيف: ${esc(filterLabel)} — عدد السجلات: ${rows.length} — إجمالي المبالغ المحصّلة: ${total.toLocaleString("ar-SA")} ر.س</div>
   <table>
     <thead><tr>
       <th>#</th><th>اسم الطالبة</th><th>رقم الهوية</th><th>الجوال</th>

@@ -2,6 +2,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { verifyPaymobHmac } from "./hmac.ts";
 
+import { matchesCharge } from "../_shared/paymentRules.ts";
+
 type JsonRecord = Record<string, unknown>;
 
 const json = (body: unknown, status = 200) =>
@@ -85,7 +87,7 @@ Deno.serve(async (req) => {
   const supabase = createClient(serviceUrl, serviceKey);
   const { data: existing, error: readError } = await supabase
     .from("enrollment_forms")
-    .select("id, paymob_transaction_id")
+    .select("id, paymob_transaction_id, paymob_order_id, expected_amount_cents, payment_status")
     .eq("id", enrollmentId)
     .maybeSingle();
 
@@ -102,12 +104,19 @@ Deno.serve(async (req) => {
     return json({ error: "transaction_mismatch" }, 409);
   }
 
+  if (!existing.paymob_order_id || existing.paymob_order_id !== paymobOrderId) return json({ error: "order_mismatch" }, 409);
+  if (!matchesCharge(existing.expected_amount_cents, amountCents, object.currency)) {
+    safeLog("warn", "amount_currency_mismatch", { enrollment_id: enrollmentId });
+    return json({ error: "amount_currency_mismatch" }, 422);
+  }
   const status = paymentStatus(object);
+  // An older pending/failure notification must not undo settlement or a refund.
+  if (["paid", "refunded", "voided"].includes(existing.payment_status ?? "") && ["pending", "failed"].includes(status)) return json({ ok: true });
   const { error: updateError } = await supabase
     .from("enrollment_forms")
     .update({
       payment_status: status,
-      paid_amount: (amountCents / 100).toFixed(2),
+      ...(status === "paid" ? { paid_amount: (amountCents / 100).toFixed(2) } : {}),
       payment_provider: "paymob",
       paymob_transaction_id: transactionId,
       paymob_order_id: paymobOrderId,

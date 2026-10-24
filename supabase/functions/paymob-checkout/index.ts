@@ -1,6 +1,8 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
+import { amountCents } from '../_shared/paymentRules.ts'
+
 const BASE = 'https://ksa.paymob.com'
 
 function json(data: unknown, status = 200) {
@@ -72,21 +74,26 @@ Deno.serve(async (req) => {
   const admin = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const { data: form, error: fErr } = await admin
     .from('enrollment_forms')
-    .select('id, user_id, paid_amount, payment_status, course_id, full_name_en, full_name_ar, email, phone')
+    .select('id, user_id, paid_amount, payment_status, expected_amount_cents, course_id, full_name_en, full_name_ar, email, phone')
     .eq('id', enrollmentId)
     .single()
   if (fErr || !form) return json({ error: 'enrollment not found' }, 404)
   if (form.user_id !== user.id) return json({ error: 'forbidden' }, 403)
   if (form.payment_status === 'paid') return json({ error: 'already paid' }, 409)
 
-  let amountStr = (form.paid_amount ?? '').replace(/[^0-9.]/g, '')
-  if (!amountStr && form.course_id) {
+  let charge = form.expected_amount_cents ? Number(form.expected_amount_cents) : null
+  if (!charge && form.course_id) {
     const { data: course } = await admin.from('courses').select('price').eq('id', form.course_id).single()
-    amountStr = (course?.price ?? '').replace(/[^0-9.]/g, '')
+    charge = amountCents(course?.price)
+    if (charge) {
+      const { error } = await admin.from('enrollment_forms').update({ expected_amount_cents: charge }).eq('id', form.id).is('expected_amount_cents', null)
+      if (error) return json({ error: 'charge save failed' }, 500)
+      const { data: saved } = await admin.from('enrollment_forms').select('expected_amount_cents').eq('id', form.id).single()
+      charge = Number(saved?.expected_amount_cents) || null
+    }
   }
-  const amount = Number(amountStr)
-  if (!amount || amount <= 0) return json({ error: 'amount not available' }, 400)
-  const amountCents = Math.round(amount * 100)
+  if (!charge || !Number.isSafeInteger(charge) || charge <= 0) return json({ error: 'amount not available' }, 400)
+  const amountCentsValue = charge
 
   const paymentMethods: (number | string)[] = []
   if (integrationId) paymentMethods.push(Number(integrationId))
@@ -107,7 +114,7 @@ Deno.serve(async (req) => {
   const specialReference = `${form.id}-${Date.now()}`
 
   const buildBody = (methods: (number | string)[]) => ({
-    amount: amountCents,
+    amount: amountCentsValue,
     currency: 'SAR',
     payment_methods: methods,
     special_reference: specialReference,
@@ -131,7 +138,7 @@ Deno.serve(async (req) => {
     items: [
       {
         name: 'Course Enrollment',
-        amount: amountCents,
+        amount: amountCentsValue,
         quantity: 1,
       },
     ],
@@ -161,9 +168,10 @@ Deno.serve(async (req) => {
       return json({ error: 'payment init failed' }, 502)
     }
 
-    await admin.from('enrollment_forms')
+    const { error: saveError } = await admin.from('enrollment_forms')
       .update({ payment_provider: 'paymob', paymob_order_id: intentionOrderId })
       .eq('id', form.id)
+    if (saveError) return json({ error: 'payment reference save failed' }, 500)
 
     const checkoutUrl = `${BASE}/unifiedcheckout/?publicKey=${encodeURIComponent(publicKey)}&clientSecret=${encodeURIComponent(clientSecret)}`
 
