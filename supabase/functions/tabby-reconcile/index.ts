@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { requireAdmin } from "../_shared/auth.ts";
-import { captureTabbyPayment } from "../_shared/tabbyCapture.ts";
+import { settleTabbyPayment } from "../_shared/tabbySettlement.ts";
 
 const TABBY_PAYMENTS_API = "https://api.tabby.ai/api/v2/payments";
 
@@ -59,34 +59,13 @@ Deno.serve(async (req) => {
       continue;
     }
 
-    let status = String(payment?.status ?? "UNKNOWN").toUpperCase();
-    const amount = payment?.amount ? String(payment.amount) : null;
-    let captured = false;
-
-    if (status === "AUTHORIZED" && amount) {
-      const cap = await captureTabbyPayment(paymentId, amount, SECRET_KEY);
-      captured = cap.ok;
-      if (cap.ok) status = "CLOSED";
-    } else if (status === "CLOSED") {
-      captured = true;
+    try {
+      const result = await settleTabbyPayment(supabase, payment, paymentId, SECRET_KEY);
+      results.push({ id: row.id, ...result });
+    } catch {
+      results.push({ id: row.id, error: "payment requires review" });
     }
 
-    const paymentStatus =
-      status === "AUTHORIZED" || status === "CLOSED"
-        ? "paid"
-        : status === "REJECTED"
-        ? "failed"
-        : status === "EXPIRED"
-        ? "cancelled"
-        : "pending";
-
-    if (paymentStatus !== row.payment_status) {
-      const update: Record<string, unknown> = { payment_status: paymentStatus };
-      if (paymentStatus === "paid" && amount) update.paid_amount = amount;
-      await supabase.from("enrollment_forms").update(update).eq("id", row.id);
-    }
-
-    results.push({ id: row.id, tabby_status: status, payment_status: paymentStatus, captured });
   }
 
   return json({ ok: true, checked: results.length, results });

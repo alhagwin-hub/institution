@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
   const [firstName, ...rest] = (form.full_name_en || form.full_name_ar || 'Student').trim().split(/\s+/)
   const lastName = rest.join(' ') || 'BBF'
 
-  const redirectUrl = `https://bbf.edu.sa/payment/result?course=${form.course_id ?? ''}`
+  const redirectUrl = `https://bbf.edu.sa/payment/result?course=${form.course_id ?? ''}&enrollment=${form.id}`
   const webhookUrl = 'https://hfnwxpqnhznbkvnhiihq.supabase.co/functions/v1/paymob-webhook'
 
   // Paymob rejects a special_reference that was already used, so each attempt gets a unique
