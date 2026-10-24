@@ -22,15 +22,17 @@ export async function settleTabbyPayment(db: any, payment: any, paymentId: strin
     if (capture.ok) status = "CLOSED";
   }
   const paymentStatus = tabbyStatus(status);
-  if (!(["paid", "refunded"].includes(row.payment_status) && paymentStatus === "pending")) {
+  const retainSettlement = row.payment_status === "refunded" ||
+    (row.payment_status === "paid" && ["pending", "failed", "cancelled"].includes(paymentStatus));
+  if (!retainSettlement) {
     const { error: updateError } = await db.from("enrollment_forms").update({
       payment_status: paymentStatus,
       payment_provider: "tabby",
       webhook_received_at: new Date().toISOString(),
       ...(paymentStatus === "paid" ? { paid_amount: (Number(cents) / 100).toFixed(2) } : {}),
-    }).eq("id", row.id).eq("tabby_payment_id", paymentId);
+    }).eq("id", row.id).eq("tabby_payment_id", paymentId).eq("payment_status", row.payment_status ?? "pending");
     if (updateError) throw new Error("payment update failed");
   }
-  return { payment_id: paymentId, enrollment_id: row.id, payment_status: paymentStatus,
+  return { payment_id: paymentId, enrollment_id: row.id, payment_status: retainSettlement ? row.payment_status : paymentStatus,
     tabby_status: status, captured, amount: payment.amount, rejection_reason: payment.rejection_reason ?? null };
 }

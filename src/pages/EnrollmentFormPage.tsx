@@ -279,13 +279,13 @@ const EnrollmentFormPage = () => {
                     <TabbyPayButton
                       onClick={() => payWithTabby()}
                       loading={tabbyLoading}
-                      disabled={!enrollmentId}
+                      disabled={!enrollmentId || loading}
                       className="w-full"
                     />
                     <TabbySnippet price={course?.price} variant="card" className="w-full text-right" />
                   </div>
                   <Button
-                    disabled={loading || !enrollmentId}
+                    disabled={loading || tabbyLoading || !enrollmentId}
                     onClick={goPay}
                     className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 inline-flex items-center justify-center gap-2 w-full md:w-auto md:min-w-[16rem]"
                   >

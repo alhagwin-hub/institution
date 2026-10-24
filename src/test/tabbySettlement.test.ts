@@ -42,4 +42,10 @@ describe("verified Tabby settlement", () => {
     await expect(settleTabbyPayment(f.db, payment, "payment", "test")).rejects.toThrow();
     expect(f.update).not.toHaveBeenCalled();
   });
+  it("delayed failures cannot undo settled receipts", async () => {
+    const f = fixture("paid");
+    const result = await settleTabbyPayment(f.db, {...payment,status:"REJECTED"}, "payment", "test");
+    expect(result.payment_status).toBe("paid");
+    expect(f.update).not.toHaveBeenCalled();
+  });
 });

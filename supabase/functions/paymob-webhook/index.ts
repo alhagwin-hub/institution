@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
     safeLog("warn", "order_not_found", { transaction_id: transactionId, order_id: paymobOrderId, enrollment_id: enrollmentId });
     return json({ error: "unknown_order" }, 404);
   }
-  if (existing.paymob_transaction_id && existing.paymob_transaction_id !== transactionId) {
+  if (["paid", "refunded", "voided"].includes(existing.payment_status ?? "") && existing.paymob_transaction_id && existing.paymob_transaction_id !== transactionId) {
     safeLog("warn", "transaction_mismatch", { transaction_id: transactionId, order_id: paymobOrderId, enrollment_id: enrollmentId });
     return json({ error: "transaction_mismatch" }, 409);
   }
@@ -110,6 +110,7 @@ Deno.serve(async (req) => {
     return json({ error: "amount_currency_mismatch" }, 422);
   }
   const status = paymentStatus(object);
+  if (["refunded", "voided"].includes(existing.payment_status ?? "") && status !== existing.payment_status) return json({ ok: true });
   // An older pending/failure notification must not undo settlement or a refund.
   if (["paid", "refunded", "voided"].includes(existing.payment_status ?? "") && ["pending", "failed"].includes(status)) return json({ ok: true });
   const { error: updateError } = await supabase
@@ -122,7 +123,9 @@ Deno.serve(async (req) => {
       paymob_order_id: paymobOrderId,
       webhook_received_at: new Date().toISOString(),
     })
-    .eq("id", enrollmentId);
+    .eq("id", enrollmentId)
+    .eq("paymob_order_id", paymobOrderId)
+    .eq("payment_status", existing.payment_status ?? "pending");
 
   if (updateError) {
     safeLog("error", "order_update_failed", { transaction_id: transactionId, order_id: paymobOrderId, enrollment_id: enrollmentId });
