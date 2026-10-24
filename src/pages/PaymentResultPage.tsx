@@ -22,6 +22,7 @@ const PaymentResultPage = () => {
   const redirectStatus = params.get("status");
   const courseId = params.get("course");
   const paymobHmac = params.get("hmac");
+  const enrollmentId = params.get("enrollment");
   const paymobOrder = params.get("order");
   const paymobTransaction = params.get("id");
   const isPaymob = !!(paymobHmac || paymobOrder || paymobTransaction);
@@ -65,7 +66,10 @@ const PaymentResultPage = () => {
         .from("enrollment_forms")
         .select("payment_status")
         .eq("user_id", user.id);
-      if (courseId) query = query.eq("course_id", courseId);
+      if (enrollmentId) query = query.eq("id", enrollmentId);
+      else if (paymobTransaction) query = query.eq("paymob_transaction_id", paymobTransaction);
+      else if (paymobOrder) query = query.eq("paymob_order_id", paymobOrder);
+      else return;
       const { data: enrollments, error } = await query
         .order("created_at", { ascending: false })
         .limit(1);
@@ -89,10 +93,10 @@ const PaymentResultPage = () => {
       clearInterval(interval);
       clearTimeout(timeout);
     };
-  }, [isPaymob, paymentId, courseId]);
+  }, [isPaymob, paymentId, courseId, enrollmentId, paymobTransaction, paymobOrder]);
 
   const status = verified?.tabby_status;
-  const isPaid = status === "AUTHORIZED" || status === "CLOSED" || paymobStatus === "paid";
+  const isPaid = verified?.payment_status === "paid" || paymobStatus === "paid";
   const isCancelled =
     status === "EXPIRED" ||
     (!status && !isPaymob && redirectStatus === "cancel") ||
@@ -122,7 +126,7 @@ const PaymentResultPage = () => {
         title: t("pay.confirmed.title"),
         message: t("pay.confirmed.msg"),
       }
-    : isPaymobPending
+    : (isPaymobPending || verified?.payment_status === "pending")
     ? {
         icon: AlertCircle,
         spin: false,

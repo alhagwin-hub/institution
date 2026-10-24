@@ -3,6 +3,8 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { requireAuth } from "../_shared/auth.ts";
 import { parseAmount, buildOrderHistory } from "./orderHistory.ts";
 
+import { amountCents } from "../_shared/paymentRules.ts";
+
 const TABBY_API = "https://api.tabby.ai/api/v2/checkout";
 
 // Place of business where the courses are taught (overridable via site_settings)
@@ -49,7 +51,7 @@ Deno.serve(async (req) => {
     const { data: enrollment, error: enrErr } = await supabase
       .from("enrollment_forms")
       .select(
-        "id, user_id, full_name_ar, full_name_en, email, phone, course_title, course_id, date_of_birth, national_id, nationality, education_level, program_start_date, created_at",
+        "id, user_id, full_name_ar, full_name_en, email, phone, course_title, course_id, payment_status, expected_amount_cents, date_of_birth, national_id, nationality, education_level, program_start_date, created_at",
       )
       .eq("id", enrollmentId)
       .maybeSingle();
@@ -72,6 +74,10 @@ Deno.serve(async (req) => {
       }
     }
 
+    if (["paid", "captured"].includes(enrollment.payment_status ?? "")) {
+      return new Response(JSON.stringify({ error: "already paid" }), { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
     // Fetch course price
     let amount = "0.00";
     let courseImage: string | null = null;
@@ -82,13 +88,14 @@ Deno.serve(async (req) => {
         .eq("id", enrollment.course_id)
         .maybeSingle();
       courseImage = course?.image_url ?? null;
-      const rawPrice = String(course?.price ?? "0")
-        // Arabic-Indic digits → ASCII
-        .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-        // Persian digits → ASCII
-        .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
-      const priceNum = parseFloat(rawPrice.replace(/[^\d.]/g, ""));
-      if (!isNaN(priceNum) && priceNum > 0) amount = priceNum.toFixed(2);
+      let cents = enrollment.expected_amount_cents ? Number(enrollment.expected_amount_cents) : amountCents(course?.price);
+      if (cents && !enrollment.expected_amount_cents) {
+        const { error } = await supabase.from("enrollment_forms").update({ expected_amount_cents: cents }).eq("id", enrollment.id).is("expected_amount_cents", null);
+        if (error) throw new Error("charge snapshot save failed");
+        const { data: saved } = await supabase.from("enrollment_forms").select("expected_amount_cents").eq("id", enrollment.id).single();
+        cents = Number(saved?.expected_amount_cents) || null;
+      }
+      if (cents) amount = (cents / 100).toFixed(2);
     }
 
     if (parseFloat(amount) <= 0) {
@@ -341,12 +348,13 @@ Deno.serve(async (req) => {
     const qrCode =
       data?.configuration?.available_products?.installments?.[0]?.qr_code ?? null;
 
+    if (!paymentId) throw new Error("missing payment reference");
     if (paymentId) {
       const { error: updErr } = await supabase
         .from("enrollment_forms")
-        .update({ tabby_payment_id: paymentId })
+        .update({ tabby_payment_id: paymentId, payment_provider: "tabby" })
         .eq("id", enrollment.id);
-      if (updErr) console.error("Failed to store tabby_payment_id", updErr);
+      if (updErr) throw new Error("payment reference save failed");
     }
 
     return new Response(JSON.stringify({ web_url: webUrl, payment_id: paymentId, session_id: sessionId, qr_code: qrCode }), {

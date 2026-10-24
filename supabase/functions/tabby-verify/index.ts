@@ -1,7 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { requireAuth } from "../_shared/auth.ts";
-import { captureTabbyPayment } from "../_shared/tabbyCapture.ts";
+import { settleTabbyPayment } from "../_shared/tabbySettlement.ts";
 
 const TABBY_PAYMENTS_API = "https://api.tabby.ai/api/v2/payments";
 
@@ -52,52 +52,9 @@ Deno.serve(async (req) => {
       return json({ error: "Unable to verify payment" }, 502);
     }
 
-    let status: string = String(data?.status ?? "UNKNOWN").toUpperCase();
-    const enrollmentId: string | undefined = data?.order?.reference_id;
-    const paidAmount: string | null = data?.amount ? String(data.amount) : null;
+    const result = await settleTabbyPayment(supabase, data, paymentId, SECRET_KEY);
+    return json(result);
 
-    if (!isAdmin && enrollmentId !== owned!.id) {
-      return json({ error: "forbidden" }, 403);
-    }
-
-    // Tabby only settles money after an explicit capture of an AUTHORIZED payment.
-    let captured = false;
-    if (status === "AUTHORIZED" && paidAmount) {
-      const cap = await captureTabbyPayment(paymentId, paidAmount, SECRET_KEY);
-      captured = cap.ok;
-      if (cap.ok) status = "CLOSED";
-    } else if (status === "CLOSED") {
-      captured = true;
-    }
-
-    // Map Tabby payment status → internal payment status
-    const paymentStatus =
-      status === "AUTHORIZED" || status === "CLOSED"
-        ? "paid"
-        : status === "REJECTED"
-        ? "failed"
-        : status === "EXPIRED"
-        ? "cancelled"
-        : "pending";
-
-    if (enrollmentId) {
-      const update: Record<string, unknown> = {
-        payment_status: paymentStatus,
-        tabby_payment_id: paymentId,
-      };
-      if (paymentStatus === "paid" && paidAmount) update.paid_amount = paidAmount;
-      await supabase.from("enrollment_forms").update(update).eq("id", enrollmentId);
-    }
-
-    return json({
-      payment_id: paymentId,
-      tabby_status: status,
-      payment_status: paymentStatus,
-      captured,
-      rejection_reason: data?.rejection_reason ?? null,
-      amount: data?.amount ?? null,
-      enrollment_id: enrollmentId ?? null,
-    });
   } catch (e) {
     console.error("tabby-verify error", e);
     return json({ error: "Unexpected error" }, 500);

@@ -15,6 +15,7 @@ import { EnrollmentTermsAgreementDialog } from "@/components/EnrollmentTermsDial
 import TabbyPayButton from "@/components/TabbyPayButton";
 import TabbySnippet from "@/components/TabbySnippet";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Button } from "@/components/ui/button";
 import { z } from "zod";
 
 const initial = {
@@ -174,31 +175,21 @@ const EnrollmentFormPage = () => {
   };
 
   const goPay = async () => {
-    if (enrollmentId) {
-      setLoading(true);
+    if (!enrollmentId || loading) return;
+    setLoading(true);
+    try {
       const { data, error } = await supabase.functions.invoke("paymob-checkout", {
         body: { enrollment_id: enrollmentId },
       });
-      setLoading(false);
-      const url = !error ? (data?.checkout_url || data?.iframe_url) : null;
-      if (url) {
-        window.location.href = url;
-        return;
-      }
-      if (error && !course?.manual_payment_url) {
+      if (error || !data?.checkout_url) {
         toast.error(t("enroll.err.paymentInitFailed"));
         return;
       }
-      if (error) {
-        toast.error(t("enroll.err.paymentInitFallback"));
-      }
-    }
-    if (course?.manual_payment_url) {
-      // Same-tab navigation: a popup opened after an awaited call is blocked by browsers.
-      window.location.href = course.manual_payment_url;
-    } else {
-      toast.info(t("enroll.info.willContactForPayment"));
-      navigate(`/courses/${id}`);
+      window.location.href = data.checkout_url;
+    } catch {
+      toast.error(t("enroll.err.paymentInitFailed"));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -288,17 +279,18 @@ const EnrollmentFormPage = () => {
                     <TabbyPayButton
                       onClick={() => payWithTabby()}
                       loading={tabbyLoading}
-                      disabled={!enrollmentId}
+                      disabled={!enrollmentId || loading}
                       className="w-full"
                     />
                     <TabbySnippet price={course?.price} variant="card" className="w-full text-right" />
                   </div>
-                  <button
+                  <Button
+                    disabled={loading || tabbyLoading || !enrollmentId}
                     onClick={goPay}
                     className="gradient-primary text-white px-7 py-3 rounded-xl font-bold text-sm hover:opacity-90 inline-flex items-center justify-center gap-2 w-full md:w-auto md:min-w-[16rem]"
                   >
-                    {t("enroll.continuePayment")} <ArrowLeft className="w-3.5 h-3.5" />
-                  </button>
+                    {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ArrowLeft className="w-3.5 h-3.5" />} {t("enroll.continuePayment")}
+                  </Button>
                 </div>
               </div>
             ) : (

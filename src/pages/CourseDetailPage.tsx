@@ -140,7 +140,7 @@ const CourseDetailPage = () => {
       };
     }
     const effective = verified?.tabby_status;
-    if (effective === "AUTHORIZED" || effective === "CLOSED" || (!effective && paymentStatus === "success")) {
+    if (verified?.payment_status === "paid") {
       return {
         icon: CheckCircle,
         className: "bg-emerald-50 border-emerald-200 text-emerald-800",
@@ -149,6 +149,9 @@ const CourseDetailPage = () => {
           ? t("courses.payment.confirmed.message")
           : t("courses.payment.received.message"),
       };
+    }
+    if (verified?.payment_status === "pending" || (!effective && paymentStatus === "success")) {
+      return { icon: AlertCircle, className: "bg-muted border-border text-foreground", title: t("pay.pending.title"), message: t("pay.pending.msg") };
     }
     if (effective === "EXPIRED" || (!effective && paymentStatus === "cancel")) {
       return {

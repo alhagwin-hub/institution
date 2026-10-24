@@ -510,6 +510,7 @@ export type Database = {
           date_of_birth: string | null
           education_level: string | null
           email: string | null
+          expected_amount_cents: number | null
           full_name_ar: string | null
           full_name_en: string | null
           id: string
@@ -534,6 +535,7 @@ export type Database = {
           date_of_birth?: string | null
           education_level?: string | null
           email?: string | null
+          expected_amount_cents?: number | null
           full_name_ar?: string | null
           full_name_en?: string | null
           id?: string
@@ -558,6 +560,7 @@ export type Database = {
           date_of_birth?: string | null
           education_level?: string | null
           email?: string | null
+          expected_amount_cents?: number | null
           full_name_ar?: string | null
           full_name_en?: string | null
           id?: string

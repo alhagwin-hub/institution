@@ -13,6 +13,10 @@ import {
   type PaymentRow as Payment,
 } from "@/lib/paymentReport";
 import { useInstituteInfo } from "@/hooks/useInstituteInfo";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { amountCents } from "../../../supabase/functions/_shared/paymentRules";
 
 const STATUSES = [
   "all",
@@ -32,17 +36,22 @@ const AdminPayments = () => {
   const info = useInstituteInfo();
   const [filter, setFilter] = useState<(typeof STATUSES)[number]>("all");
   const [registering, setRegistering] = useState(false);
+  const [receipt, setReceipt] = useState<Payment | null>(null);
+  const [receiptAmount, setReceiptAmount] = useState("");
 
   const confirmManualPayment = useMutation({
-    mutationFn: async (payment: Payment) => {
+    mutationFn: async ({ payment, amount }: { payment: Payment; amount: string }) => {
+      const cents = amountCents(amount);
+      if (!cents) throw new Error("أدخل المبلغ الفعلي الموجود في الإيصال");
       const { error } = await supabase
         .from("enrollment_forms")
-        .update({ payment_status: "paid" })
+        .update({ payment_status: "paid", paid_amount: (cents / 100).toFixed(2), webhook_received_at: new Date().toISOString() })
         .eq("id", payment.id);
       if (error) throw error;
     },
     onSuccess: () => {
       toast.success("تم اعتماد الإيصال وتحديث الحالة إلى مدفوع");
+      setReceipt(null);
       refetch();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -77,7 +86,9 @@ const AdminPayments = () => {
         toast.error("تعذر تحصيل المدفوعات المعلقة");
       } else {
         const checked = (data as { checked?: number })?.checked ?? 0;
-        toast.success(`تمت مراجعة ${checked} عملية وتحصيل المعتمدة منها`);
+        const failures = (data?.results ?? []).filter((r: { error?: string; tabby_status?: string }) => r.error || r.tabby_status === "AUTHORIZED").length;
+        if (failures) toast.warning(`تمت مراجعة ${checked} عملية؛ ${failures} تحتاج متابعة ولم يُؤكد تحصيلها`);
+        else toast.success(`تمت مراجعة ${checked} عملية`);
         refetch();
       }
     } catch {
@@ -228,15 +239,15 @@ const AdminPayments = () => {
                     <td className="p-3">
                       <div className="flex items-center gap-2 flex-wrap min-w-[170px]">
                         {st === "pending" && (
-                          <button
-                            onClick={() => confirmManualPayment.mutate(p)}
+                          <Button
+                            onClick={() => { setReceipt(p); setReceiptAmount(""); }}
                             disabled={confirmManualPayment.isPending}
                             title="اعتماد الإيصال وتغيير الحالة إلى مدفوع"
                             className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
                           >
                             {confirmManualPayment.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <BadgeCheck className="w-3.5 h-3.5" />}
                             اعتماد الإيصال
-                          </button>
+                          </Button>
                         )}
                         <button
                           onClick={() => {
@@ -259,6 +270,17 @@ const AdminPayments = () => {
           </table>
         </div>
       )}
+      <Dialog open={!!receipt} onOpenChange={(open) => { if (!open) setReceipt(null); }}>
+        <DialogContent dir="rtl">
+          <DialogHeader><DialogTitle>اعتماد الإيصال</DialogTitle></DialogHeader>
+          <p className="text-sm">{receipt?.full_name_ar} — {receipt?.course_title}</p>
+          <label htmlFor="receipt-amount" className="text-sm font-semibold">المبلغ الفعلي في الإيصال (ريال سعودي)</label>
+          <Input id="receipt-amount" inputMode="decimal" value={receiptAmount} onChange={e => setReceiptAmount(e.target.value)} />
+          <Button disabled={confirmManualPayment.isPending || !amountCents(receiptAmount)} onClick={() => {
+            if (receipt) confirmManualPayment.mutate({ payment: receipt, amount: receiptAmount });
+          }}>اعتماد المبلغ والإيصال</Button>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
