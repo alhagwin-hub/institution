@@ -16,7 +16,8 @@ export const withLectureConfig = (url: string, role: "trainer" | "student" = "st
     `config.subject=${encodeURIComponent(JSON.stringify("الانضمام للمحاضرة"))}`,
     `config.localSubject=${encodeURIComponent(JSON.stringify("الانضمام للمحاضرة"))}`,
     ...(name ? [`userInfo.displayName=${encodeURIComponent(JSON.stringify(name))}`] : []),
-    ...(role === "student" ? ["config.disableRemoteMute=true", "config.remoteVideoMenu.disabled=true", "config.disableSelfViewSettings=true", "interfaceConfig.SETTINGS_SECTIONS=[]"] : []),
+    // Students join muted so many open mics don't cause echo/noise over the trainer.
+    ...(role === "student" ? ["config.startWithAudioMuted=true", "config.disableRemoteMute=true", "config.remoteVideoMenu.disabled=true", "config.disableSelfViewSettings=true", "interfaceConfig.SETTINGS_SECTIONS=[]"] : []),
   ].join("&");
   return `${base}#${cfg}`;
 };

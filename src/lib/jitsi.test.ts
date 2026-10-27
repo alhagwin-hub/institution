@@ -17,3 +17,12 @@ describe("lecture toolbar", () => {
     expect(toolbarFor("student")).not.toContain("desktop");
   });
 });
+describe("lecture audio", () => {
+  const frag = (role: "trainer" | "student") => new URLSearchParams(withLectureConfig("https://meet.jit.si/BBF-test", role).split("#")[1]);
+  it("students join with their mic muted", () => {
+    expect(frag("student").get("config.startWithAudioMuted")).toBe("true");
+  });
+  it("trainer joins with mic on", () => {
+    expect(frag("trainer").get("config.startWithAudioMuted")).toBeNull();
+  });
+});
