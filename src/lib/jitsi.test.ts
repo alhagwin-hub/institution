@@ -26,3 +26,9 @@ describe("lecture audio", () => {
     expect(frag("trainer").get("config.startWithAudioMuted")).toBeNull();
   });
 });
+
+describe("join screen", () => {
+  const frag = (role: "trainer" | "student") => new URLSearchParams(withLectureConfig("https://meet.jit.si/BBF-test", role).split("#")[1]);
+  it("students see the join screen", () => expect(frag("student").get("config.prejoinConfig.enabled")).toBe("true"));
+  it("trainers skip the join screen", () => expect(frag("trainer").get("config.prejoinConfig.enabled")).toBe("false"));
+});
