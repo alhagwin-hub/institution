@@ -8,6 +8,9 @@ export const withLectureConfig = (url: string, role: "trainer" | "student" = "st
   if (!/^https:\/\/meet\.jit\.si\//i.test(url)) return url;
   const base = url.split("#")[0];
   const cfg = [
+    // Keep mobile users in the browser instead of opening an uninstalled app.
+    "config.disableDeepLinking=true",
+    "config.deeplinking.disabled=true",
     "config.startWithVideoMuted=true",
     // Do not use startAudioOnly: it blocks receiving the trainer screen share.
     `config.toolbarButtons=${encodeURIComponent(JSON.stringify(TOOLBAR))}`,

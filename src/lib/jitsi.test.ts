@@ -32,3 +32,13 @@ describe("join screen", () => {
   it("students see the join screen", () => expect(frag("student").get("config.prejoinConfig.enabled")).toBe("true"));
   it("trainers skip the join screen", () => expect(frag("trainer").get("config.prejoinConfig.enabled")).toBe("false"));
 });
+
+describe("mobile browser entry", () => {
+  it.each(["student", "trainer"] as const)("keeps %s in the browser without changing the active room", (role) => {
+    const url = withLectureConfig("https://meet.jit.si/BBF-existing-room", role);
+    const fragment = new URLSearchParams(url.split("#")[1]);
+    expect(url.split("#")[0]).toBe("https://meet.jit.si/BBF-existing-room");
+    expect(fragment.get("config.disableDeepLinking")).toBe("true");
+    expect(fragment.get("config.deeplinking.disabled")).toBe("true");
+  });
+});
