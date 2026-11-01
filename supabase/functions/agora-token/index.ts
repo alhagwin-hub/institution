@@ -19,8 +19,8 @@ const makeToken = (channel: string, account: string, publisher = true) => {
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  // Temporary kill switch: live lectures are paused by admin request. Set to false to re-enable.
-  const LIVE_PAUSED = true;
+  // Kill switch: set to true to pause live lectures for everyone.
+  const LIVE_PAUSED = false;
   if (LIVE_PAUSED) return json({ error: "البث المباشر متوقف مؤقتًا. تواصل مع الإدارة." }, 503);
   try {
     if (!Deno.env.get("AGORA_APP_ID") || !Deno.env.get("AGORA_APP_CERTIFICATE")) {
