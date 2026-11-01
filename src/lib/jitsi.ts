@@ -9,7 +9,8 @@ export const withLectureConfig = (url: string, role: "trainer" | "student" = "st
   const base = url.split("#")[0];
   const cfg = [
     "config.startWithVideoMuted=true",
-    "config.startAudioOnly=true",
+    // Do not use startAudioOnly: it blocks receiving the trainer screen share.
+    "config.disableAudioOnly=true",
     `config.toolbarButtons=${encodeURIComponent(JSON.stringify(TOOLBAR))}`,
     // Students get the join screen: its click lets the phone play lecture audio.
     `config.prejoinConfig.enabled=${role === "student"}`,
