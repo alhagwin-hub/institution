@@ -17,6 +17,17 @@ export const withLectureConfig = (url: string, role: "trainer" | "student" = "st
     // Students get the join screen: its click lets the phone play lecture audio.
     `config.prejoinConfig.enabled=${role === "student"}`,
     "config.readOnlyName=true",
+    // Lighter media on weak/filtered networks: low screen-share frame rate and resolution, fewer streams.
+    "config.desktopSharingFrameRate.min=2",
+    "config.desktopSharingFrameRate.max=5",
+    "config.resolution=360",
+    "config.constraints.video.height.ideal=360",
+    "config.constraints.video.height.max=480",
+    "config.enableLayerSuspension=true",
+    "config.channelLastN=2",
+    "config.disableAudioLevels=true",
+    "config.enableNoisyMicDetection=false",
+    "config.p2p.enabled=false",
     `config.subject=${encodeURIComponent(JSON.stringify("الانضمام للمحاضرة"))}`,
     `config.localSubject=${encodeURIComponent(JSON.stringify("الانضمام للمحاضرة"))}`,
     ...(name ? [`userInfo.displayName=${encodeURIComponent(JSON.stringify(name))}`] : []),
