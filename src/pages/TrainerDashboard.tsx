@@ -749,7 +749,7 @@ const TrainerDashboard = () => {
                               </div>
                               <button
                                 onClick={() => {
-                                  if (window.confirm(`هل تريد إزالة ${st.full_name || "الطالب"} من الشعبة؟`)) removeStudentMut.mutate(st.user_id);
+                                  if (window.confirm(`هل تريد إزالة ${sectionCandidateName(st)} من الشعبة؟`)) removeStudentMut.mutate(st.user_id);
                                 }}
                                 disabled={removeStudentMut.isPending}
                                 title="إزالة من الشعبة"
