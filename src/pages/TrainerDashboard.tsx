@@ -748,7 +748,9 @@ const TrainerDashboard = () => {
                                 )}
                               </div>
                               <button
-                                onClick={() => removeStudentMut.mutate(st.user_id)}
+                                onClick={() => {
+                                  if (window.confirm(`هل تريد إزالة ${st.full_name || "الطالب"} من الشعبة؟`)) removeStudentMut.mutate(st.user_id);
+                                }}
                                 disabled={removeStudentMut.isPending}
                                 title="إزالة من الشعبة"
                                 className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors"
