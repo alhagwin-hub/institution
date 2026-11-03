@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
 
 // jsdom does not always provide crypto.randomUUID, which the uploader relies on.
 if (typeof crypto === "undefined" || typeof crypto.randomUUID !== "function") {
@@ -23,6 +23,8 @@ const SECTION = "22222222-2222-4222-8222-222222222222";
 const makeFile = (name: string, size = 10) => new File([new Uint8Array(size)], name, { type: "application/pdf" });
 
 describe("course material files", () => {
+  beforeEach(() => upload.mockClear());
+
   it("accepts a PDF worksheet", () => {
     expect(courseMaterialError(makeFile("worksheet.pdf"))).toBeNull();
   });
