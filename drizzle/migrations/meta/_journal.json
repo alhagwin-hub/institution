@@ -162,6 +162,13 @@
       "when": 1793123165044,
       "tag": "0022_backfill_enrollment_charge_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1793700556103,
+      "tag": "0023_course_material_attachments",
+      "breakpoints": true
     }
   ]
 }

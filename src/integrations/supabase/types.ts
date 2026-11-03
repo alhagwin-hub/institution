@@ -1644,6 +1644,8 @@ export type Database = {
           created_at: string
           day_date: string | null
           day_label: string | null
+          file_name: string | null
+          file_url: string | null
           id: string
           section_id: string
           sort_order: number
@@ -1656,6 +1658,8 @@ export type Database = {
           created_at?: string
           day_date?: string | null
           day_label?: string | null
+          file_name?: string | null
+          file_url?: string | null
           id?: string
           section_id: string
           sort_order?: number
@@ -1668,6 +1672,8 @@ export type Database = {
           created_at?: string
           day_date?: string | null
           day_label?: string | null
+          file_name?: string | null
+          file_url?: string | null
           id?: string
           section_id?: string
           sort_order?: number
@@ -1933,6 +1939,10 @@ export type Database = {
         Returns: number
       }
       bump_quiz_violation: { Args: { _quiz_id: string }; Returns: number }
+      can_read_course_material: {
+        Args: { _path: string; _user_id: string }
+        Returns: boolean
+      }
       can_read_quiz_media: {
         Args: { _path: string; _user_id: string }
         Returns: boolean
