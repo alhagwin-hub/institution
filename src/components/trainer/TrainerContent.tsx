@@ -4,6 +4,8 @@ import { Loader2, Plus, Trash2, CalendarRange, FileText, Megaphone, Star, Trendi
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { MaterialLink } from "@/components/MaterialLink";
+import { COURSE_MATERIAL_ACCEPT, courseMaterialError, uploadCourseMaterial } from "@/lib/courseMaterials";
 
 type SectionLite = { id: string; name: string; course_id: string; courses?: { title: string } | null };
 
@@ -32,19 +34,64 @@ const AddButton = ({ onClick, label }: { onClick: () => void; label: string }) =
   </button>
 );
 
+const FilePicker = ({
+  label,
+  attached,
+  busy,
+  onPick,
+}: {
+  label: string;
+  attached: string;
+  busy: boolean;
+  onPick: (file: File | null) => void;
+}) => (
+  <Field label={label}>
+    <input
+      type="file"
+      accept={COURSE_MATERIAL_ACCEPT}
+      className="input-base text-xs"
+      onChange={(e) => {
+        const file = e.target.files?.[0] ?? null;
+        e.target.value = "";
+        onPick(file);
+      }}
+    />
+    {busy && <p className="text-[11px] text-muted-foreground mt-1">جارٍ رفع الملف… لا تغلق الصفحة</p>}
+    {!busy && attached && <p className="text-[11px] font-bold text-primary mt-1">المرفق: {attached}</p>}
+  </Field>
+);
+
 const TrainerContent = ({ userId, sections }: { userId: string; sections: SectionLite[] }) => {
   const qc = useQueryClient();
   const [sectionId, setSectionId] = useState(sections[0]?.id || "");
   const active = sectionId || sections[0]?.id || "";
   const [dialog, setDialog] = useState<null | "plan" | "worksheet" | "announcement" | "highlight" | "progress">(null);
+  const [fileBusy, setFileBusy] = useState<"" | "plan" | "sheet">("");
 
-  const [plan, setPlan] = useState({ day_date: "", day_label: "", title: "", content: "" });
-  const [sheet, setSheet] = useState({ title: "", level: "", audience: "adults", source: "", description: "", file_url: "", link_url: "", audio_url: "" });
+  const [plan, setPlan] = useState({ day_date: "", day_label: "", title: "", content: "", file_url: "", file_name: "" });
+  const [sheet, setSheet] = useState({ title: "", level: "", audience: "adults", source: "", description: "", file_url: "", link_url: "", audio_url: "", file_path: "", file_name: "" });
   const [ann, setAnn] = useState({ title: "", body: "" });
   const [hl, setHl] = useState({ user_id: "", reason: "" });
   const [prog, setProg] = useState({ user_id: "", skill: SKILLS[0], percent: "50", note: "" });
 
   const invalidate = (key: string) => qc.invalidateQueries({ queryKey: [key, active] });
+
+  const attachFile = async (kind: "plan" | "sheet", file: File | null) => {
+    if (!file) return;
+    const problem = courseMaterialError(file);
+    if (problem) return toast.error(problem);
+    setFileBusy(kind);
+    try {
+      const { path, name } = await uploadCourseMaterial(file, active);
+      if (kind === "plan") setPlan((p) => ({ ...p, file_url: path, file_name: name }));
+      else setSheet((s) => ({ ...s, file_path: path, file_name: name }));
+      toast.success("تم رفع الملف");
+    } catch (e: any) {
+      toast.error(/size|exceed|large/i.test(e?.message ?? "") ? "حجم الملف أكبر من المسموح" : e?.message || "تعذّر رفع الملف");
+    } finally {
+      setFileBusy("");
+    }
+  };
 
   const { data: students } = useQuery({
     queryKey: ["content-students", active],
@@ -116,13 +163,15 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
           section_id: active, trainer_id: userId, title: plan.title.trim(),
           content: plan.content.trim() || null, day_date: plan.day_date || null,
           day_label: plan.day_label.trim() || null, sort_order: (planItems?.length || 0) + 1,
+          file_url: plan.file_url.trim() || null, file_name: plan.file_name.trim() || null,
         });
         if (error) throw error;
       } else if (kind === "worksheet") {
         const { error } = await supabase.from("worksheets").insert({
           created_by: userId, section_id: active, title: sheet.title.trim(), level: sheet.level.trim() || null,
           audience: sheet.audience, source: sheet.source.trim() || null, description: sheet.description.trim() || null,
-          file_url: sheet.file_url.trim() || null, link_url: sheet.link_url.trim() || null, audio_url: sheet.audio_url.trim() || null,
+          file_url: sheet.file_path.trim() || sheet.file_url.trim() || null,
+          link_url: sheet.link_url.trim() || null, audio_url: sheet.audio_url.trim() || null,
         });
         if (error) throw error;
       } else if (kind === "announcement") {
@@ -150,8 +199,8 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
       invalidate(map[kind as string]);
       toast.success("تم الحفظ");
       setDialog(null);
-      setPlan({ day_date: "", day_label: "", title: "", content: "" });
-      setSheet({ title: "", level: "", audience: "adults", source: "", description: "", file_url: "", link_url: "", audio_url: "" });
+      setPlan({ day_date: "", day_label: "", title: "", content: "", file_url: "", file_name: "" });
+      setSheet({ title: "", level: "", audience: "adults", source: "", description: "", file_url: "", link_url: "", audio_url: "", file_path: "", file_name: "" });
       setAnn({ title: "", body: "" });
       setHl({ user_id: "", reason: "" });
       setProg({ user_id: "", skill: SKILLS[0], percent: "50", note: "" });
@@ -204,6 +253,11 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
                     <div className="min-w-0">
                       <p className="text-xs font-bold">{p.day_label || (p.day_date ? new Date(p.day_date).toLocaleDateString("ar") : "يوم")} — {p.title}</p>
                       {p.content && <p className="text-[11px] text-muted-foreground whitespace-pre-wrap">{p.content}</p>}
+                      {p.file_url && (
+                        <div className="mt-1">
+                          <MaterialLink value={p.file_url} name={p.file_name || "فتح الملف"} />
+                        </div>
+                      )}
                     </div>
                     <DelBtn table="study_plan_items" id={p.id} />
                   </div>
@@ -223,7 +277,7 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
                         {[w.level, w.audience === "kids" ? "أطفال" : "كبار", w.source].filter(Boolean).join(" • ")}
                       </p>
                       <div className="flex gap-3 mt-1">
-                        {w.file_url && <a href={w.file_url} target="_blank" rel="noreferrer" className="text-[11px] font-bold text-primary underline">الملف</a>}
+                        {w.file_url && <MaterialLink value={w.file_url} label="الملف" />}
                         {w.link_url && <a href={w.link_url} target="_blank" rel="noreferrer" className="text-[11px] font-bold text-primary underline">الرابط</a>}
                         {w.audio_url && <audio controls src={w.audio_url} className="h-7" />}
                       </div>
@@ -309,6 +363,12 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
               </div>
               <Field label="العنوان"><input value={plan.title} onChange={(e) => setPlan({ ...plan, title: e.target.value })} className="input-base" /></Field>
               <Field label="محتوى الحصة"><textarea rows={4} value={plan.content} onChange={(e) => setPlan({ ...plan, content: e.target.value })} className="input-base" /></Field>
+              <FilePicker
+                label="إرفاق ملف (PDF، Word، صورة…)"
+                attached={plan.file_name}
+                busy={fileBusy === "plan"}
+                onPick={(file) => attachFile("plan", file)}
+              />
             </div>
           )}
 
@@ -326,7 +386,13 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
                 <Field label="المصدر"><input value={sheet.source} onChange={(e) => setSheet({ ...sheet, source: e.target.value })} className="input-base" placeholder="Headway" /></Field>
               </div>
               <Field label="الوصف"><textarea rows={2} value={sheet.description} onChange={(e) => setSheet({ ...sheet, description: e.target.value })} className="input-base" /></Field>
-              <Field label="رابط الملف"><input value={sheet.file_url} onChange={(e) => setSheet({ ...sheet, file_url: e.target.value })} className="input-base" dir="ltr" /></Field>
+              <FilePicker
+                label="رفع ملف الورقة (PDF، Word…)"
+                attached={sheet.file_name}
+                busy={fileBusy === "sheet"}
+                onPick={(file) => attachFile("sheet", file)}
+              />
+              <Field label="أو رابط ملف خارجي"><input value={sheet.file_url} onChange={(e) => setSheet({ ...sheet, file_url: e.target.value })} className="input-base" dir="ltr" /></Field>
               <Field label="رابط الموقع"><input value={sheet.link_url} onChange={(e) => setSheet({ ...sheet, link_url: e.target.value })} className="input-base" dir="ltr" /></Field>
               <Field label="رابط المقطع الصوتي"><input value={sheet.audio_url} onChange={(e) => setSheet({ ...sheet, audio_url: e.target.value })} className="input-base" dir="ltr" /></Field>
             </div>
@@ -375,10 +441,10 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
             <button onClick={() => setDialog(null)} className="px-4 py-2 rounded-lg border border-border text-sm">إلغاء</button>
             <button
               onClick={() => dialog && save.mutate(dialog)}
-              disabled={save.isPending}
+              disabled={save.isPending || !!fileBusy}
               className="px-4 py-2 rounded-lg gradient-primary text-white text-sm font-bold disabled:opacity-50"
             >
-              {save.isPending ? "جارٍ الحفظ…" : "حفظ"}
+              {save.isPending ? "جارٍ الحفظ…" : fileBusy ? "انتظر رفع الملف…" : "حفظ"}
             </button>
           </DialogFooter>
         </DialogContent>
