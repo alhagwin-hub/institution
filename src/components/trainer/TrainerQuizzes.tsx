@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
-  Loader2, Plus, Trash2, ClipboardList, Users, CalendarDays, Eye, EyeOff, BarChart3, X, Pencil, BookmarkPlus, Library,
+  Loader2, Plus, Trash2, ClipboardList, Users, CalendarDays, Eye, EyeOff, BarChart3, X, Pencil, BookmarkPlus, Library, FileUp,
 } from "lucide-react";
+import { parseQuizWordFile } from "@/lib/wordQuizImport";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -531,10 +532,36 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold text-muted-foreground">الأسئلة ({questions.length})</label>
-                <button onClick={() => setQuestions([...questions, emptyQuestion()])} className="text-[11px] font-bold text-primary inline-flex items-center gap-1">
-                  <Plus className="w-3.5 h-3.5" /> إضافة سؤال
-                </button>
+                <div className="flex items-center gap-3">
+                  <label className="text-[11px] font-bold text-primary inline-flex items-center gap-1 cursor-pointer">
+                    <FileUp className="w-3.5 h-3.5" /> استيراد من وورد
+                    <input
+                      type="file"
+                      accept=".docx"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (!file) return;
+                        try {
+                          const imported = await parseQuizWordFile(file);
+                          if (!imported.length) { toast.error("لم يتم العثور على أسئلة. تأكدي أن الملف على القالب: رقم السؤال ثم الخيارات أ) ب) ج) والنجمة * بجانب الإجابة الصحيحة."); return; }
+                          const drafts = imported.map((q) => ({ ...emptyQuestion(), ...q }));
+                          const keep = questions.filter((q) => q.question.trim());
+                          setQuestions([...keep, ...drafts]);
+                          toast.success(`تم استيراد ${imported.length} سؤال — راجعيها قبل الحفظ`);
+                        } catch {
+                          toast.error("تعذّر قراءة الملف. استخدمي ملف Word بصيغة ‎.docx");
+                        }
+                      }}
+                    />
+                  </label>
+                  <button onClick={() => setQuestions([...questions, emptyQuestion()])} className="text-[11px] font-bold text-primary inline-flex items-center gap-1">
+                    <Plus className="w-3.5 h-3.5" /> إضافة سؤال
+                  </button>
+                </div>
               </div>
+              <p className="text-[11px] text-muted-foreground">قالب وورد: «1. السؤال» ثم «أ) خيار» وضعي * بجانب الإجابة الصحيحة. للإجابة القصيرة: «الإجابة: ...». بدون خيارات = سؤال مقالي.</p>
               {questions.map((q, qi) => (
                 <div key={q.id ?? `new-${qi}`} className="border border-border rounded-2xl p-4 space-y-3 bg-muted/20">
                   <div className="flex items-start gap-2">
