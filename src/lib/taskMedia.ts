@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getPrivateMediaUrl } from "./privateMedia";
+import { MAX_UPLOAD_BYTES, RESUMABLE_THRESHOLD, resumableUpload } from "./resumableUpload";
 
 export const TASK_MEDIA_BUCKET = "task-media";
 
@@ -18,7 +19,12 @@ export const uploadTaskMedia = async (file: Blob, folder: string, fileName?: str
   if (!uid) throw new Error("يجب تسجيل الدخول لرفع الملف");
   const name = fileName || (file as File).name || "media";
   const ext = name.includes(".") ? name.split(".").pop() : "bin";
-  const path = `${uid}/${folder}/${crypto.randomUUID()}.${ext}`;
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error("حجم الملف أكبر من ٥ جيجابايت");
+  const prefix = `${uid}/${folder}/`;
+  const path = `${prefix}${crypto.randomUUID()}.${ext}`;
+  if (file.size > RESUMABLE_THRESHOLD) {
+    return resumableUpload({ bucket: TASK_MEDIA_BUCKET, prefix, newPath: path, file, contentType: file.type || undefined }).promise;
+  }
   const { error } = await supabase.storage
     .from(TASK_MEDIA_BUCKET)
     .upload(path, file, { contentType: file.type || undefined, upsert: false });
