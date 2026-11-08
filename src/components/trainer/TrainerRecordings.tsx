@@ -3,7 +3,8 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Video, Paperclip, Plus, Trash2, Infinity as InfinityIcon, Upload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { MAX_UPLOAD_BYTES, resumableUpload, UploadCancelledError, type ResumableUploadHandle } from "@/lib/resumableUpload";
+import { MAX_UPLOAD_BYTES, resumableUpload, UploadCancelledError } from "@/lib/resumableUpload";
+import { compressLectureVideo, CompressionCancelledError } from "@/lib/videoCompress";
 
 const emptyForm = { title: "", note: "", file_url: "", link_url: "" };
 
@@ -34,7 +35,9 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
   const [upFile, setUpFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState<{ sent: number; total: number } | null>(null);
-  const handleRef = useRef<ResumableUploadHandle | null>(null);
+  const [compressPct, setCompressPct] = useState<number | null>(null);
+  const [compress, setCompress] = useState(true);
+  const cancelRef = useRef<(() => void) | null>(null);
 
   // Warn before closing the page mid-upload; the same file can still resume later.
   useEffect(() => {
@@ -57,22 +60,39 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
     if (!upFile) return toast.error("اختر ملف الفيديو");
     if (!upTitle.trim()) return toast.error("أدخل عنوان المحاضرة");
     if (!upSection) return toast.error("اختر الشعبة");
-    if (upFile.size > MAX_UPLOAD_BYTES) return toast.error("حجم الملف أكبر من 5 جيجابايت");
+    if (upFile.size > MAX_UPLOAD_BYTES && !compress) return toast.error("حجم الملف أكبر من 5 جيجابايت. فعّلي خيار الضغط");
     setUploading(true);
-    setProgress({ sent: 0, total: upFile.size });
     try {
-      const ext = (upFile.name.includes(".") ? upFile.name.split(".").pop() : "mp4")!.toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
-      const prefix = `${userId}/external/`;
       const durationP = videoDuration(upFile);
+      let file = upFile;
+      if (compress) {
+        setCompressPct(0);
+        const c = compressLectureVideo(upFile, (f) => setCompressPct(Math.floor(f * 100)));
+        cancelRef.current = c.cancel;
+        const smaller = await c.promise;
+        setCompressPct(null);
+        if (smaller) {
+          file = smaller;
+          toast.success(`تم ضغط الفيديو من ${fmtMB(upFile.size)} إلى ${fmtMB(smaller.size)}`);
+        } else if (upFile.size <= MAX_UPLOAD_BYTES) {
+          toast.message("ما احتاج الفيديو ضغط أو المتصفح لا يدعمه، سيُرفع كما هو");
+        }
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        throw new Error("too-large-after-compress");
+      }
+      setProgress({ sent: 0, total: file.size });
+      const ext = (file.name.includes(".") ? file.name.split(".").pop() : "mp4")!.toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+      const prefix = `${userId}/external/`;
       const handle = resumableUpload({
         bucket: "lecture-recordings",
         prefix,
         newPath: `${prefix}${crypto.randomUUID()}.${ext}`,
-        file: upFile,
-        contentType: upFile.type || "video/mp4",
+        file,
+        contentType: file.type || "video/mp4",
         onProgress: (sent, total) => setProgress({ sent, total }),
       });
-      handleRef.current = handle;
+      cancelRef.current = handle.cancel;
       const path = await handle.promise;
       const duration = await durationP;
       const { error } = await supabase.from("lecture_recordings").insert({
@@ -84,13 +104,16 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
       setUpTitle(""); setUpSection(""); setUpFile(null); setShowUpload(false);
       qc.invalidateQueries({ queryKey: ["trainer-recordings", userId] });
     } catch (e: any) {
-      if (e instanceof UploadCancelledError) toast.message("أُوقف الرفع. اختاري نفس الملف لاحقًا ليكمل من حيث توقف");
+      if (e instanceof CompressionCancelledError) toast.message("أُوقف ضغط الفيديو");
+      else if (e?.message === "too-large-after-compress") toast.error("الملف أكبر من 5 جيجابايت وما قدر المتصفح يضغطه. جرّبي Chrome على كمبيوتر أو قسّمي التسجيل");
+      else if (e instanceof UploadCancelledError) toast.message("أُوقف الرفع. اختاري نفس الملف لاحقًا ليكمل من حيث توقف");
       else if (/size|exceed|large|413/i.test(e?.message ?? "")) toast.error("حجم الملف أكبر من المسموح");
       else toast.error("انقطع الاتصال أثناء الرفع. اضغطي «رفع» بنفس الملف ليكمل من حيث توقف");
     } finally {
-      handleRef.current = null;
+      cancelRef.current = null;
       setUploading(false);
       setProgress(null);
+      setCompressPct(null);
     }
   };
 
@@ -174,7 +197,19 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
           </select>
           <input type="file" accept="video/*" className="input-base" disabled={uploading} onChange={(e) => setUpFile(e.target.files?.[0] ?? null)} />
           {upFile && !uploading && <p className="text-[11px] text-muted-foreground">حجم الملف: {fmtMB(upFile.size)}</p>}
-          {uploading && progress && (
+          <label className="flex items-center gap-2 text-xs">
+            <input type="checkbox" checked={compress} disabled={uploading} onChange={(e) => setCompress(e.target.checked)} />
+            ضغط الفيديو قبل الرفع لتصغير حجمه (يُنصح به)
+          </label>
+          {uploading && compressPct !== null && (
+            <div className="space-y-1">
+              <div className="h-2 rounded-full bg-muted overflow-hidden">
+                <div className="h-full gradient-primary transition-all" style={{ width: `${compressPct}%` }} />
+              </div>
+              <p className="text-[11px] text-muted-foreground">جارٍ ضغط الفيديو {compressPct}%… خلّي الصفحة مفتوحة، بعدها يبدأ الرفع تلقائيًا.</p>
+            </div>
+          )}
+          {uploading && compressPct === null && progress && (
             <div className="space-y-1">
               <div className="h-2 rounded-full bg-muted overflow-hidden">
                 <div className="h-full gradient-primary transition-all" style={{ width: `${progress.total ? Math.min(100, (progress.sent / progress.total) * 100) : 0}%` }} />
@@ -191,10 +226,10 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
               className="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-lg gradient-primary text-primary-foreground disabled:opacity-60"
             >
               {uploading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-              {uploading ? "جارٍ الرفع… لا تغلق الصفحة" : "رفع"}
+              {uploading ? (compressPct !== null ? "جارٍ الضغط… لا تغلق الصفحة" : "جارٍ الرفع… لا تغلق الصفحة") : "رفع"}
             </button>
             {uploading && (
-              <button onClick={() => handleRef.current?.cancel()} className="text-xs font-bold px-3 py-2 rounded-lg border border-border text-muted-foreground">
+              <button onClick={() => cancelRef.current?.()} className="text-xs font-bold px-3 py-2 rounded-lg border border-border text-muted-foreground">
                 إيقاف
               </button>
             )}
