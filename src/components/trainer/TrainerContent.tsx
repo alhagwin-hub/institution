@@ -38,11 +38,13 @@ const FilePicker = ({
   label,
   attached,
   busy,
+  percent,
   onPick,
 }: {
   label: string;
   attached: string;
   busy: boolean;
+  percent?: number | null;
   onPick: (file: File | null) => void;
 }) => (
   <Field label={label}>
@@ -50,13 +52,14 @@ const FilePicker = ({
       type="file"
       accept={COURSE_MATERIAL_ACCEPT}
       className="input-base text-xs"
+      disabled={busy}
       onChange={(e) => {
         const file = e.target.files?.[0] ?? null;
         e.target.value = "";
         onPick(file);
       }}
     />
-    {busy && <p className="text-[11px] text-muted-foreground mt-1">جارٍ رفع الملف… لا تغلق الصفحة</p>}
+    {busy && <p className="text-[11px] text-muted-foreground mt-1">جارٍ رفع الملف{percent != null ? ` ${percent}%` : ""}… لا تغلق الصفحة</p>}
     {!busy && attached && <p className="text-[11px] font-bold text-primary mt-1">المرفق: {attached}</p>}
   </Field>
 );
@@ -67,6 +70,7 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
   const active = sectionId || sections[0]?.id || "";
   const [dialog, setDialog] = useState<null | "plan" | "worksheet" | "announcement" | "highlight" | "progress">(null);
   const [fileBusy, setFileBusy] = useState<"" | "plan" | "sheet">("");
+  const [filePercent, setFilePercent] = useState<number | null>(null);
 
   const [plan, setPlan] = useState({ day_date: "", day_label: "", title: "", content: "", file_url: "", file_name: "" });
   const [sheet, setSheet] = useState({ title: "", level: "", audience: "adults", source: "", description: "", file_url: "", link_url: "", audio_url: "", file_path: "", file_name: "" });
@@ -81,8 +85,9 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
     const problem = courseMaterialError(file);
     if (problem) return toast.error(problem);
     setFileBusy(kind);
+    setFilePercent(null);
     try {
-      const { path, name } = await uploadCourseMaterial(file, active);
+      const { path, name } = await uploadCourseMaterial(file, active, (sent, total) => setFilePercent(total ? Math.floor((sent / total) * 100) : 0));
       if (kind === "plan") setPlan((p) => ({ ...p, file_url: path, file_name: name }));
       else setSheet((s) => ({ ...s, file_path: path, file_name: name }));
       toast.success("تم رفع الملف");
@@ -90,6 +95,7 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
       toast.error(/size|exceed|large/i.test(e?.message ?? "") ? "حجم الملف أكبر من المسموح" : e?.message || "تعذّر رفع الملف");
     } finally {
       setFileBusy("");
+      setFilePercent(null);
     }
   };
 
@@ -367,6 +373,7 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
                 label="إرفاق ملف (PDF، Word، صورة…)"
                 attached={plan.file_name}
                 busy={fileBusy === "plan"}
+                percent={filePercent}
                 onPick={(file) => attachFile("plan", file)}
               />
             </div>
@@ -390,6 +397,7 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
                 label="رفع ملف الورقة (PDF، Word…)"
                 attached={sheet.file_name}
                 busy={fileBusy === "sheet"}
+                percent={filePercent}
                 onPick={(file) => attachFile("sheet", file)}
               />
               <Field label="أو رابط ملف خارجي"><input value={sheet.file_url} onChange={(e) => setSheet({ ...sheet, file_url: e.target.value })} className="input-base" dir="ltr" /></Field>

@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Video, Paperclip, Plus, Trash2, Infinity as InfinityIcon, Upload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { resumableUpload, UploadCancelledError, type ResumableUploadHandle } from "@/lib/resumableUpload";
+import { MAX_UPLOAD_BYTES, resumableUpload, UploadCancelledError, type ResumableUploadHandle } from "@/lib/resumableUpload";
 
 const emptyForm = { title: "", note: "", file_url: "", link_url: "" };
 
@@ -57,7 +57,7 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
     if (!upFile) return toast.error("اختر ملف الفيديو");
     if (!upTitle.trim()) return toast.error("أدخل عنوان المحاضرة");
     if (!upSection) return toast.error("اختر الشعبة");
-    if (upFile.size > 5 * 1024 * 1024 * 1024) return toast.error("حجم الملف أكبر من 5 جيجابايت");
+    if (upFile.size > MAX_UPLOAD_BYTES) return toast.error("حجم الملف أكبر من 5 جيجابايت");
     setUploading(true);
     setProgress({ sent: 0, total: upFile.size });
     try {

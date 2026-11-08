@@ -34,8 +34,19 @@ describe("course material files", () => {
     expect(courseMaterialError(makeFile("noextension"))).toContain("نوع الملف غير مدعوم");
   });
 
-  it("refuses a file larger than 50 MB and an empty file", () => {
-    expect(courseMaterialError(makeFile("huge.pdf", 51 * 1024 * 1024))).toContain("ميجابايت");
+  const sized = (name: string, size: number) => {
+    const f = makeFile(name, 1);
+    Object.defineProperty(f, "size", { value: size });
+    return f;
+  };
+
+  it("accepts files up to the 5 GB maximum", () => {
+    expect(courseMaterialError(sized("lecture.mp4", 51 * 1024 * 1024))).toBeNull();
+    expect(courseMaterialError(sized("lecture.mp4", 5 * 1024 * 1024 * 1024))).toBeNull();
+  });
+
+  it("refuses a file larger than 5 GB and an empty file", () => {
+    expect(courseMaterialError(sized("huge.mp4", 5 * 1024 * 1024 * 1024 + 1))).toContain("جيجابايت");
     expect(courseMaterialError(makeFile("empty.pdf", 0))).toContain("فارغ");
   });
 
