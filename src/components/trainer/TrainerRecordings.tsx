@@ -38,6 +38,7 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
   const [compressPct, setCompressPct] = useState<number | null>(null);
   const [compress, setCompress] = useState(true);
   const cancelRef = useRef<(() => void) | null>(null);
+  const skipCompressRef = useRef(false);
 
   // Warn before closing the page mid-upload; the same file can still resume later.
   useEffect(() => {
@@ -67,9 +68,16 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
       let file = upFile;
       if (compress) {
         setCompressPct(0);
+        skipCompressRef.current = false;
         const c = compressLectureVideo(upFile, (f) => setCompressPct(Math.floor(f * 100)));
         cancelRef.current = c.cancel;
-        const smaller = await c.promise;
+        let smaller: File | null = null;
+        try {
+          smaller = await c.promise;
+        } catch (err) {
+          // "Skip compression" continues with the original file; "Stop" ends everything.
+          if (!(err instanceof CompressionCancelledError && skipCompressRef.current)) throw err;
+        }
         setCompressPct(null);
         if (smaller) {
           file = smaller;
@@ -228,6 +236,14 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
               {uploading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {uploading ? (compressPct !== null ? "جارٍ الضغط… لا تغلق الصفحة" : "جارٍ الرفع… لا تغلق الصفحة") : "رفع"}
             </button>
+            {uploading && compressPct !== null && upFile && upFile.size <= MAX_UPLOAD_BYTES && (
+              <button
+                onClick={() => { skipCompressRef.current = true; cancelRef.current?.(); }}
+                className="text-xs font-bold px-3 py-2 rounded-lg border border-border text-muted-foreground"
+              >
+                تخطّي الضغط ورفع الملف كما هو
+              </button>
+            )}
             {uploading && (
               <button onClick={() => cancelRef.current?.()} className="text-xs font-bold px-3 py-2 rounded-lg border border-border text-muted-foreground">
                 إيقاف
