@@ -70,6 +70,7 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
   const active = sectionId || sections[0]?.id || "";
   const [dialog, setDialog] = useState<null | "plan" | "worksheet" | "announcement" | "highlight" | "progress">(null);
   const [fileBusy, setFileBusy] = useState<"" | "plan" | "sheet">("");
+  const [filePercent, setFilePercent] = useState<number | null>(null);
 
   const [plan, setPlan] = useState({ day_date: "", day_label: "", title: "", content: "", file_url: "", file_name: "" });
   const [sheet, setSheet] = useState({ title: "", level: "", audience: "adults", source: "", description: "", file_url: "", link_url: "", audio_url: "", file_path: "", file_name: "" });
