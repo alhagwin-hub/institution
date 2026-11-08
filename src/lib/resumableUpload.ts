@@ -33,6 +33,10 @@ export function pickResumable(
   );
 }
 
+export class UploadCancelledError extends Error {
+  constructor() { super("upload cancelled"); this.name = "UploadCancelledError"; }
+}
+
 export type ResumableUploadHandle = { promise: Promise<string>; cancel: () => void };
 
 /**
@@ -59,9 +63,11 @@ export function resumableUpload(opts: {
   let lastProgressAt = Date.now();
   let restarting = false;
 
+  let rejectFn: ((e: Error) => void) | null = null;
   const stop = () => { if (watchdog) clearInterval(watchdog); watchdog = null; };
 
   const promise = new Promise<string>((resolve, reject) => {
+    rejectFn = reject;
     (async () => {
       const { data } = await supabase.auth.getSession();
       if (!data.session) throw new Error("not signed in");
@@ -118,6 +124,7 @@ export function resumableUpload(opts: {
       stop();
       // Keep the stored fingerprint so choosing the same file again continues.
       upload?.abort(false).catch(() => {});
+      rejectFn?.(new UploadCancelledError());
     },
   };
 }
