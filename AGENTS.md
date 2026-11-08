@@ -18,3 +18,4 @@
 - Payment checkout uses an immutable server-owned SAR charge snapshot, never paid_amount; shared paymentRules validate amounts and settled status across providers, and fixed-link fallback is disabled to avoid mismatched charges.
 
 - Large lecture-recording uploads use the shared resumableUpload (TUS, 6MB chunks, stall watchdog, same-file resume) instead of single-request storage uploads, which hang without progress on weak or sleeping connections.
+- Lecture recordings are compressed in the trainer browser (mediabunny/WebCodecs, H.264 720p) before upload and fall back to the original file when unsupported, because server-side transcoding is unavailable and storage caps single files at 5GB.
