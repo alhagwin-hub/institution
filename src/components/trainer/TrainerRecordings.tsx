@@ -1,20 +1,28 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Video, Paperclip, Plus, Trash2, Infinity as InfinityIcon, Upload, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { resumableUpload, UploadCancelledError, type ResumableUploadHandle } from "@/lib/resumableUpload";
 
 const emptyForm = { title: "", note: "", file_url: "", link_url: "" };
 
+// Some phones never report video metadata; never let that block the upload.
 const videoDuration = (file: File) =>
   new Promise<number>((resolve) => {
     const v = document.createElement("video");
     v.preload = "metadata";
+    v.muted = true;
     const url = URL.createObjectURL(file);
-    v.onloadedmetadata = () => { URL.revokeObjectURL(url); resolve(Number.isFinite(v.duration) ? Math.round(v.duration) : 0); };
-    v.onerror = () => { URL.revokeObjectURL(url); resolve(0); };
+    let done = false;
+    const finish = (n: number) => { if (done) return; done = true; clearTimeout(timer); URL.revokeObjectURL(url); v.removeAttribute("src"); resolve(n); };
+    const timer = setTimeout(() => finish(0), 8000);
+    v.onloadedmetadata = () => finish(Number.isFinite(v.duration) ? Math.round(v.duration) : 0);
+    v.onerror = () => finish(0);
     v.src = url;
   });
+
+const fmtMB = (b: number) => (b / 1048576 >= 1024 ? `${(b / 1073741824).toFixed(2)} GB` : `${Math.round(b / 1048576)} MB`);
 
 const TrainerRecordings = ({ userId }: { userId: string }) => {
   const qc = useQueryClient();
@@ -25,6 +33,16 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
   const [upSection, setUpSection] = useState("");
   const [upFile, setUpFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<{ sent: number; total: number } | null>(null);
+  const handleRef = useRef<ResumableUploadHandle | null>(null);
+
+  // Warn before closing the page mid-upload; the same file can still resume later.
+  useEffect(() => {
+    if (!uploading) return;
+    const warn = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [uploading]);
 
   const { data: sections = [] } = useQuery({
     queryKey: ["trainer-rec-sections", userId],
@@ -39,13 +57,24 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
     if (!upFile) return toast.error("اختر ملف الفيديو");
     if (!upTitle.trim()) return toast.error("أدخل عنوان المحاضرة");
     if (!upSection) return toast.error("اختر الشعبة");
+    if (upFile.size > 5 * 1024 * 1024 * 1024) return toast.error("حجم الملف أكبر من 5 جيجابايت");
     setUploading(true);
+    setProgress({ sent: 0, total: upFile.size });
     try {
-      const ext = upFile.name.includes(".") ? upFile.name.split(".").pop() : "mp4";
-      const path = `${userId}/external/${crypto.randomUUID()}.${ext}`;
-      const duration = await videoDuration(upFile);
-      const { error: upErr } = await supabase.storage.from("lecture-recordings").upload(path, upFile, { contentType: upFile.type || "video/mp4", upsert: false });
-      if (upErr) throw upErr;
+      const ext = (upFile.name.includes(".") ? upFile.name.split(".").pop() : "mp4")!.toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+      const prefix = `${userId}/external/`;
+      const durationP = videoDuration(upFile);
+      const handle = resumableUpload({
+        bucket: "lecture-recordings",
+        prefix,
+        newPath: `${prefix}${crypto.randomUUID()}.${ext}`,
+        file: upFile,
+        contentType: upFile.type || "video/mp4",
+        onProgress: (sent, total) => setProgress({ sent, total }),
+      });
+      handleRef.current = handle;
+      const path = await handle.promise;
+      const duration = await durationP;
       const { error } = await supabase.from("lecture_recordings").insert({
         trainer_id: userId, section_id: upSection, room_name: "external",
         title: upTitle.trim(), storage_path: path, duration_seconds: duration,
@@ -55,9 +84,13 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
       setUpTitle(""); setUpSection(""); setUpFile(null); setShowUpload(false);
       qc.invalidateQueries({ queryKey: ["trainer-recordings", userId] });
     } catch (e: any) {
-      toast.error(/size|exceed|large/i.test(e?.message ?? "") ? "حجم الملف أكبر من المسموح" : "تعذّر رفع المحاضرة");
+      if (e instanceof UploadCancelledError) toast.message("أُوقف الرفع. اختاري نفس الملف لاحقًا ليكمل من حيث توقف");
+      else if (/size|exceed|large|413/i.test(e?.message ?? "")) toast.error("حجم الملف أكبر من المسموح");
+      else toast.error("انقطع الاتصال أثناء الرفع. اضغطي «رفع» بنفس الملف ليكمل من حيث توقف");
     } finally {
+      handleRef.current = null;
       setUploading(false);
+      setProgress(null);
     }
   };
 
@@ -139,15 +172,33 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
             <option value="">اختر الشعبة</option>
             {sections.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
-          <input type="file" accept="video/*" className="input-base" onChange={(e) => setUpFile(e.target.files?.[0] ?? null)} />
-          <button
-            onClick={uploadExternal}
-            disabled={uploading}
-            className="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-lg gradient-primary text-primary-foreground disabled:opacity-60"
-          >
-            {uploading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-            {uploading ? "جارٍ الرفع… لا تغلق الصفحة" : "رفع"}
-          </button>
+          <input type="file" accept="video/*" className="input-base" disabled={uploading} onChange={(e) => setUpFile(e.target.files?.[0] ?? null)} />
+          {upFile && !uploading && <p className="text-[11px] text-muted-foreground">حجم الملف: {fmtMB(upFile.size)}</p>}
+          {uploading && progress && (
+            <div className="space-y-1">
+              <div className="h-2 rounded-full bg-muted overflow-hidden">
+                <div className="h-full gradient-primary transition-all" style={{ width: `${progress.total ? Math.min(100, (progress.sent / progress.total) * 100) : 0}%` }} />
+              </div>
+              <p className="text-[11px] text-muted-foreground">
+                {progress.total ? Math.floor((progress.sent / progress.total) * 100) : 0}% — {fmtMB(progress.sent)} من {fmtMB(progress.total)}. لو انقطع النت يكمل تلقائيًا من حيث توقف.
+              </p>
+            </div>
+          )}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={uploadExternal}
+              disabled={uploading}
+              className="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-lg gradient-primary text-primary-foreground disabled:opacity-60"
+            >
+              {uploading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              {uploading ? "جارٍ الرفع… لا تغلق الصفحة" : "رفع"}
+            </button>
+            {uploading && (
+              <button onClick={() => handleRef.current?.cancel()} className="text-xs font-bold px-3 py-2 rounded-lg border border-border text-muted-foreground">
+                إيقاف
+              </button>
+            )}
+          </div>
         </div>
       )}
 
