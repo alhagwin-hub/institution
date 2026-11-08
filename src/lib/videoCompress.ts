@@ -63,7 +63,7 @@ export function compressLectureVideo(file: File, onProgress?: (fraction: number)
         mb.canEncodeVideo("avc", { width: outW, height: outH, bitrate: COMPRESS_VIDEO_BITRATE }),
         mb.canEncodeAudio("aac", { numberOfChannels: 1, sampleRate: 48000, bitrate: COMPRESS_AUDIO_BITRATE }),
       ]);
-      if (!canVideo || !canAudio) return null;
+      if (!canVideo) return null;
       if (cancelled) throw new CompressionCancelledError();
 
       const output = new mb.Output({
@@ -80,9 +80,14 @@ export function compressLectureVideo(file: File, onProgress?: (fraction: number)
           ...(size ? { width: size.width, height: size.height, fit: "contain" as const } : {}),
           forceTranscode: true,
         },
-        audio: { codec: "aac", bitrate: COMPRESS_AUDIO_BITRATE, numberOfChannels: 1, sampleRate: 48000, forceTranscode: true },
+        // Shrink the sound too when the browser can encode AAC; otherwise copy the original sound as-is.
+        audio: canAudio
+          ? { codec: "aac", bitrate: COMPRESS_AUDIO_BITRATE, numberOfChannels: 1, sampleRate: 48000, forceTranscode: true }
+          : {},
       });
-      if (!conv.isValid || conv.discardedTracks.some((d) => d.track.type === "video")) return null;
+      const hadAudio = !!(await input.getPrimaryAudioTrack());
+      // Never produce a copy without picture or without sound.
+      if (!conv.isValid || conv.discardedTracks.some((d) => d.track.type === "video" || (hadAudio && d.track.type === "audio"))) return null;
       conversion = conv;
       conv.onProgress = (p) => onProgress?.(Math.min(1, Math.max(0, p)));
       if (cancelled) throw new CompressionCancelledError();
