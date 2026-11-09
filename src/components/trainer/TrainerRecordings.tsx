@@ -113,7 +113,7 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
       qc.invalidateQueries({ queryKey: ["trainer-recordings", userId] });
     } catch (e: any) {
       if (e instanceof CompressionCancelledError) toast.message("أُوقف ضغط الفيديو");
-      else if (e?.message === "too-large-after-compress") toast.error("الملف أكبر من 5 جيجابايت وما قدر المتصفح يضغطه. جرّبي Chrome على كمبيوتر أو قسّمي التسجيل");
+      else if (e?.message === "too-large-after-compress") toast.error("ما اكتمل ضغط الفيديو والملف الأصلي أكبر من 5 جيجابايت. سكّري البرامج الثانية وجرّبي مرة ثانية من Chrome، أو قسّمي التسجيل لجزأين", { duration: 12000 });
       else if (e instanceof UploadCancelledError) toast.message("أُوقف الرفع. اختاري نفس الملف لاحقًا ليكمل من حيث توقف");
       else if (/size|exceed|large|413/i.test(e?.message ?? "")) toast.error("حجم الملف أكبر من المسموح");
       else toast.error("انقطع الاتصال أثناء الرفع. اضغطي «رفع» بنفس الملف ليكمل من حيث توقف");
