@@ -77,7 +77,21 @@ const StudentSections = ({ userId }: { userId: string }) => {
   });
 
   const sections = (rows || []).map((r) => r.course_sections).filter(Boolean) as NonNullable<SectionRow["course_sections"]>[];
-  const currentId = active || sections[0]?.id || null;
+  const liveSections = sections.filter((s) => s.is_live && s.meet_url);
+  const currentId = active || liveSections[0]?.id || sections[0]?.id || null;
+  const [joining, setJoining] = useState<string | null>(null);
+
+  const joinLive = async (sectionId: string) => {
+    if (joining) return;
+    setJoining(sectionId);
+    try {
+      const { data, error } = await (supabase as any).rpc("join_meet", { _section_id: sectionId });
+      if (error || !data) { alert(lang === "en" ? "Could not open the lecture" : "تعذر فتح المحاضرة، حاول مرة أخرى"); return; }
+      window.location.href = withLectureConfig(data as string, "student", await getLectureName(supabase));
+    } finally {
+      setTimeout(() => setJoining(null), 1500);
+    }
+  };
   const current = sections.find((s) => s.id === currentId) || null;
 
   const trainerIds = [...new Set(sections.map((s) => s.trainer_id).filter(Boolean))] as string[];
@@ -144,6 +158,29 @@ const StudentSections = ({ userId }: { userId: string }) => {
         <div className="card-modern p-6 text-center text-sm text-muted-foreground">{c.empty}</div>
       ) : (
         <div className="space-y-4">
+          {liveSections.map((s) => (
+            <button
+              key={`live-${s.id}`}
+              type="button"
+              onClick={() => joinLive(s.id)}
+              disabled={joining === s.id}
+              className="w-full flex items-center gap-3 p-4 rounded-2xl bg-destructive text-destructive-foreground shadow-lg hover:opacity-95 active:scale-[0.99] transition-all text-start disabled:opacity-80"
+            >
+              <span className="w-11 h-11 rounded-full bg-destructive-foreground/20 flex items-center justify-center shrink-0">
+                <Radio className="w-5 h-5 animate-pulse" />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[11px] opacity-85 truncate">{s.courses?.title} — {s.name}</span>
+                <span className="block text-base font-black">
+                  {lang === "en" ? "Lecture is live now" : "المحاضرة قائمة الآن"}
+                </span>
+              </span>
+              <span className="shrink-0 bg-destructive-foreground text-destructive text-xs font-black px-4 py-2 rounded-full">
+                {joining === s.id ? (lang === "en" ? "Opening…" : "جاري الفتح…") : c.joinLive}
+              </span>
+            </button>
+          ))}
+
           <div className="flex gap-2 overflow-x-auto pb-1">
             {sections.map((s) => {
               const isActive = s.id === currentId;
@@ -157,6 +194,11 @@ const StudentSections = ({ userId }: { userId: string }) => {
                 >
                   <span className="block text-[10px] text-muted-foreground">{s.courses?.title}</span>
                   <span className="block text-sm font-black text-card-foreground">{s.name}</span>
+                  {s.is_live && s.meet_url && (
+                    <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-destructive">
+                      <span className="w-1.5 h-1.5 rounded-full bg-destructive animate-pulse" /> {c.liveNow}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -174,11 +216,7 @@ const StudentSections = ({ userId }: { userId: string }) => {
                 )}
                 {current.is_live && current.meet_url && (
                   <button
-                    onClick={async () => {
-                      const { data, error } = await (supabase as any).rpc("join_meet", { _section_id: current.id });
-                      if (error || !data) { alert(lang === "en" ? "Could not open the lecture" : "تعذر فتح المحاضرة، حاول مرة أخرى"); return; }
-                      window.location.href = withLectureConfig(data as string, "student", await getLectureName(supabase));
-                    }}
+                    onClick={() => joinLive(current.id)}
                     className="mt-3 inline-flex items-center gap-2 bg-red-600 hover:bg-red-500 text-white text-xs font-bold px-4 py-2 rounded-full transition-colors"
                   >
                     <Radio className="w-4 h-4 animate-pulse" /> {lang === "en" ? "Lecture is live — " : "المحاضرة قائمة الآن — "}{c.joinLive}
