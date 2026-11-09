@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { withLectureConfig, getLectureName } from "@/lib/jitsi";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { toast } from "sonner";
 
 type SectionRow = {
   section_id: string;
@@ -37,6 +38,7 @@ const copy = {
     empty: "لم يتم إضافتك إلى أي شعبة بعد. بعد اكتمال التسجيل ستضيفك الإدارة إلى شعبتك ويظهر جدولك هنا.",
     noSessions: "لا توجد جلسات في جدول هذه الشعبة بعد",
     upcoming: "قادمة",
+    nextLecture: "المحاضرة القادمة",
     done: "انتهت",
     attendance: "حضوري",
     present: "حاضر", late: "متأخر", absent: "غائب", excused: "معذور",
@@ -49,6 +51,7 @@ const copy = {
     empty: "You have not been added to a section yet. Once enrollment is complete, your schedule will appear here.",
     noSessions: "No sessions scheduled for this section yet",
     upcoming: "Upcoming",
+    nextLecture: "Next lecture",
     done: "Done",
     attendance: "My attendance",
     present: "Present", late: "Late", absent: "Absent", excused: "Excused",
@@ -63,7 +66,7 @@ const StudentSections = ({ userId }: { userId: string }) => {
   const c = copy[(lang === "en" ? "en" : "ar") as "ar" | "en"];
   const [active, setActive] = useState<string | null>(null);
 
-  const { data: rows } = useQuery({
+  const { data: rows, refetch: refetchSections } = useQuery({
     queryKey: ["student-sections", userId],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -93,6 +96,20 @@ const StudentSections = ({ userId }: { userId: string }) => {
     }
   };
   const current = sections.find((s) => s.id === currentId) || null;
+
+  // Join from the upcoming-lecture row: re-check live state so a lecture the
+  // trainer just started opens immediately without waiting for the next poll.
+  const joinUpcoming = async (sectionId: string) => {
+    if (joining) return;
+    const { data: fresh } = await refetchSections();
+    const sec = (fresh || []).map((r) => r.course_sections).find((s) => s?.id === sectionId);
+    if (sec?.is_live && sec.meet_url) return joinLive(sectionId);
+    toast.info(
+      lang === "en"
+        ? "The lecture hasn't started yet. Press the button again once the trainer starts it."
+        : "المحاضرة لم تبدأ بعد، اضغطي الزر مرة ثانية أول ما تبدأ المدربة المحاضرة.",
+    );
+  };
 
   const trainerIds = [...new Set(sections.map((s) => s.trainer_id).filter(Boolean))] as string[];
   const { data: trainers } = useQuery({
@@ -243,13 +260,15 @@ const StudentSections = ({ userId }: { userId: string }) => {
                   {sessions.map((s, i) => {
                     const past = new Date(s.session_date) < new Date(new Date().toDateString());
                     const att = attMap.get(s.id);
+                    const isNext = s.id === nextSessionId;
+                    const liveNow = isNext && current.is_live && !!current.meet_url;
                     return (
                       <motion.div
                         key={s.id}
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.03 }}
-                        className="p-4 flex items-start gap-3"
+                        className={`p-4 flex items-start gap-3 ${isNext ? "bg-primary/5" : ""}`}
                       >
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${past ? "bg-muted text-muted-foreground" : "gradient-primary text-white"}`}>
                           {past ? <CheckCircle2 className="w-5 h-5" /> : <CalendarDays className="w-5 h-5" />}
@@ -276,8 +295,23 @@ const StudentSections = ({ userId }: { userId: string }) => {
                         </div>
                         <div className="shrink-0 flex flex-col items-end gap-1">
                           <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${past ? "bg-muted text-muted-foreground" : "bg-primary/10 text-primary"}`}>
-                            {past ? c.done : c.upcoming}
+                            {past ? c.done : isNext ? c.nextLecture : c.upcoming}
                           </span>
+                          {isNext && (
+                            <button
+                              type="button"
+                              onClick={() => joinUpcoming(current.id)}
+                              disabled={joining === current.id}
+                              className={`mt-1 inline-flex items-center gap-1.5 text-xs font-black px-4 py-2 rounded-full shadow-sm transition-all active:scale-95 disabled:opacity-80 ${
+                                liveNow
+                                  ? "bg-destructive text-destructive-foreground"
+                                  : "bg-primary text-primary-foreground hover:opacity-90"
+                              }`}
+                            >
+                              <Radio className={`w-3.5 h-3.5 ${liveNow ? "animate-pulse" : ""}`} />
+                              {joining === current.id ? (lang === "en" ? "Opening…" : "جاري الفتح…") : c.joinLive}
+                            </button>
+                          )}
                           {att && (
                             <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${statusCls[att] || "bg-muted"}`}>
                               {statusLabel[att] || att}
