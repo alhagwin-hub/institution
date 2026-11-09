@@ -154,6 +154,9 @@ const StudentSections = ({ userId }: { userId: string }) => {
     },
   });
 
+  const todayStart = new Date(new Date().toDateString());
+  const nextSessionId = (sessions || []).find((s) => new Date(s.session_date) >= todayStart)?.id || null;
+
   const attMap = new Map((attendance || []).map((a) => [a.session_id, a.status]));
   const statusCls: Record<string, string> = {
     present: "bg-green-100 text-green-700",
