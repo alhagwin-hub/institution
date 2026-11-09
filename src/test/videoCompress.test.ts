@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { compressionSize, estimateCompressedBytes, worthUsingCompressed } from "@/lib/videoCompress";
+import { compressionSize, createBlobWriter, estimateCompressedBytes, worthUsingCompressed } from "@/lib/videoCompress";
 
 describe("lecture video compression", () => {
   it("scales a 1080p recording down to 1280x720", () => {
@@ -17,5 +17,20 @@ describe("lecture video compression", () => {
   it("keeps the original when compression saves less than 15%", () => {
     expect(worthUsingCompressed(1000, 900)).toBe(false);
     expect(worthUsingCompressed(1000, 500)).toBe(true);
+  });
+  it("builds the compressed file from pieces and applies late header patches", async () => {
+    const w = createBlobWriter();
+    w.write(0, new Uint8Array([1, 2, 3, 4]));
+    w.write(4, new Uint8Array([5, 6, 7, 8]));
+    w.write(2, new Uint8Array([9, 9])); // header size patch
+    w.write(6, new Uint8Array([7, 7, 10])); // overlaps the end and extends it
+    const buf = await new Promise<ArrayBuffer>((res) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result as ArrayBuffer);
+      r.readAsArrayBuffer(w.toBlob());
+    });
+    const bytes = new Uint8Array(buf);
+    expect(Array.from(bytes)).toEqual([1, 2, 9, 9, 5, 6, 7, 7, 10]);
+    expect(w.size).toBe(9);
   });
 });

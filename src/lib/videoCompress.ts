@@ -6,8 +6,54 @@ export const COMPRESS_VIDEO_BITRATE = 700_000; // bits per second
 export const COMPRESS_AUDIO_BITRATE = 64_000;
 export const COMPRESS_MAX_SIDE = 1280; // 720p for a landscape screen
 export const COMPRESS_FRAME_RATE = 15; // plenty for slides and screen sharing
-// The compressed file is built in memory; skip compression when it would be too large.
-const MAX_COMPRESSED_BYTES = 1.6 * 1024 * 1024 * 1024;
+// Stay below the 5GB storage cap with room to spare.
+const MAX_COMPRESSED_BYTES = 4.5 * 1024 * 1024 * 1024;
+
+/**
+ * Collects the encoder's positioned writes as Blob pieces instead of one growing
+ * memory buffer. Browsers can move large Blobs out of RAM, so multi-hour
+ * recordings no longer exhaust memory and freeze the laptop near the end.
+ * Writes at earlier positions (header patches) replace the overlapped bytes.
+ */
+export function createBlobWriter() {
+  type Seg = { start: number; part: Blob };
+  let segs: Seg[] = [];
+  let length = 0;
+
+  const append = (data: Uint8Array) => {
+    segs.push({ start: length, part: new Blob([data as BlobPart]) });
+    length += data.byteLength;
+  };
+
+  const overlay = (position: number, data: Uint8Array) => {
+    const end = position + data.byteLength;
+    const next: Seg[] = [];
+    for (const s of segs) {
+      const sEnd = s.start + s.part.size;
+      if (sEnd <= position || s.start >= end) { next.push(s); continue; }
+      if (s.start < position) next.push({ start: s.start, part: s.part.slice(0, position - s.start) });
+      if (sEnd > end) next.push({ start: end, part: s.part.slice(end - s.start) });
+    }
+    next.push({ start: position, part: new Blob([data as BlobPart]) });
+    next.sort((a, b) => a.start - b.start);
+    segs = next;
+  };
+
+  const write = (position: number, data: Uint8Array) => {
+    if (!data.byteLength) return;
+    if (position > length) append(new Uint8Array(position - length));
+    if (position === length) return append(data);
+    const inside = Math.min(data.byteLength, length - position);
+    overlay(position, data.subarray(0, inside));
+    if (inside < data.byteLength) append(data.subarray(inside));
+  };
+
+  return {
+    write,
+    get size() { return length; },
+    toBlob: (type = "video/mp4") => new Blob(segs.map((s) => s.part), { type }),
+  };
+}
 
 const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
 
@@ -66,9 +112,14 @@ export function compressLectureVideo(file: File, onProgress?: (fraction: number)
       if (!canVideo) return null;
       if (cancelled) throw new CompressionCancelledError();
 
+      const sink = createBlobWriter();
+      const writable = new WritableStream<{ data: Uint8Array; position: number }>({
+        write: (chunk) => sink.write(chunk.position, chunk.data),
+      });
+      // Regular MP4 (index at the end): written in order, never held fully in memory.
       const output = new mb.Output({
-        format: new mb.Mp4OutputFormat({ fastStart: "in-memory" }),
-        target: new mb.BufferTarget(),
+        format: new mb.Mp4OutputFormat({ fastStart: false }),
+        target: new mb.StreamTarget(writable as any, { chunked: true, chunkSize: 16 * 1024 * 1024 }),
       });
       const conv = await mb.Conversion.init({
         input,
@@ -93,10 +144,9 @@ export function compressLectureVideo(file: File, onProgress?: (fraction: number)
       if (cancelled) throw new CompressionCancelledError();
       await conv.execute();
 
-      const buffer = (output.target as InstanceType<typeof mb.BufferTarget>).buffer;
-      if (!buffer || !worthUsingCompressed(file.size, buffer.byteLength)) return null;
+      if (!sink.size || !worthUsingCompressed(file.size, sink.size)) return null;
       const base = file.name.replace(/\.[^.]+$/, "") || "lecture";
-      return new File([buffer], `${base}.mp4`, { type: "video/mp4" });
+      return new File([sink.toBlob()], `${base}.mp4`, { type: "video/mp4" });
     } catch (e: any) {
       if (cancelled || e?.name === "ConversionCanceledError") throw new CompressionCancelledError();
       console.warn("video compression skipped", e);
