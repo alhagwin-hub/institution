@@ -24,7 +24,12 @@ describe("lecture video compression", () => {
     w.write(4, new Uint8Array([5, 6, 7, 8]));
     w.write(2, new Uint8Array([9, 9])); // header size patch
     w.write(6, new Uint8Array([7, 7, 10])); // overlaps the end and extends it
-    const bytes = new Uint8Array(await w.toBlob().arrayBuffer());
+    const buf = await new Promise<ArrayBuffer>((res) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result as ArrayBuffer);
+      r.readAsArrayBuffer(w.toBlob());
+    });
+    const bytes = new Uint8Array(buf);
     expect(Array.from(bytes)).toEqual([1, 2, 9, 9, 5, 6, 7, 7, 10]);
     expect(w.size).toBe(9);
   });
