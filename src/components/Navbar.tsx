@@ -16,8 +16,8 @@ import {
 import { ChevronDown } from "lucide-react";
 import { useNewsCategories, iconFor } from "@/lib/news";
 
-const NewsCsrMenu = ({ onNavigate }: { onNavigate?: () => void }) => {
-  const [open, setOpen] = useState(true);
+const NewsCsrMenu = ({ onNavigate, defaultOpen = true }: { onNavigate?: () => void; defaultOpen?: boolean }) => {
+  const [open, setOpen] = useState(defaultOpen);
   const { data: csrItems = [] } = useNewsCategories();
   return (
     <div>
@@ -262,8 +262,14 @@ const Navbar = () => {
           </Button>
         </div>
 
-        {/* زر اللغة — ظاهر دائمًا */}
-        <div className="flex md:hidden items-center shrink-0">
+        {/* زر اللغة وزر لوحتي — ظاهرين دائمًا في الجوال */}
+        <div className="flex md:hidden items-center gap-1.5 shrink-0">
+          <Button asChild size="sm" className="h-9 px-3 gap-1.5 font-bold">
+            <Link to={studentLink.href}>
+              <studentLink.icon className="w-4 h-4" />
+              {studentLink.label}
+            </Link>
+          </Button>
           <LanguageToggle />
         </div>
 
@@ -280,6 +286,14 @@ const Navbar = () => {
             className="w-72 p-2 md:hidden"
           >
             <div className="flex flex-col gap-0.5">
+              <Link
+                to={studentLink.href}
+                onClick={() => setMobileOpen(false)}
+                className="flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-sm font-bold bg-primary text-primary-foreground mx-1 mb-1"
+              >
+                <studentLink.icon className="w-4 h-4" />
+                {studentLink.label}
+              </Link>
               <MobileLink to="/" onClose={() => setMobileOpen(false)}>
                 {t("home")}
               </MobileLink>
@@ -304,7 +318,7 @@ const Navbar = () => {
               <div className="h-px bg-border my-1" />
 
               <div className="px-3 py-2 text-xs font-bold text-muted-foreground">الأخبار</div>
-              <div className="px-1"><NewsCsrMenu onNavigate={() => setMobileOpen(false)} /></div>
+              <div className="px-1"><NewsCsrMenu defaultOpen={false} onNavigate={() => setMobileOpen(false)} /></div>
               <MobileLink to="/about" onClose={() => setMobileOpen(false)}>
                 {t("about")}
               </MobileLink>
@@ -314,17 +328,6 @@ const Navbar = () => {
               <MobileLink to="/support" onClose={() => setMobileOpen(false)}>
                 {lang === "en" ? "Technical Support" : "الدعم الفني"}
               </MobileLink>
-
-              <div className="h-px bg-border my-1" />
-
-              <Link
-                to={studentLink.href}
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium border border-border mx-1 my-1"
-              >
-                <studentLink.icon className="w-4 h-4" />
-                {studentLink.label}
-              </Link>
             </div>
           </PopoverContent>
         </Popover>
