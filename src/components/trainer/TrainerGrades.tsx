@@ -5,6 +5,7 @@ import { Loader2, Plus, Trash2, Award, Download } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { fetchAllArchiveRows, gradeKindLabel } from "@/lib/gradeHistory";
 
 type SectionLite = { id: string; name: string; course_id: string; courses?: { title: string } | null };
 
@@ -72,55 +73,50 @@ const TrainerGrades = ({ userId, sections }: { userId: string; sections: Section
     },
   });
 
-  const { data: auto } = useQuery({
-    queryKey: ["grades-auto", activeSection],
+  // Permanent record: results stay even if the quiz/assignment was deleted or the learner left the section
+  const { data: archived } = useQuery({
+    queryKey: ["grades-archive", activeSection],
     enabled: !!activeSection,
     refetchInterval: 15000,
-    queryFn: async () => {
-      const [{ data: quizzes }, { data: assigns }] = await Promise.all([
-        supabase.from("quizzes").select("id, title").eq("section_id", activeSection),
-        supabase.from("assignments").select("id, title, max_points").eq("section_id", activeSection),
-      ]);
-      const quizIds = (quizzes || []).map((q) => q.id as string);
-      const assignIds = (assigns || []).map((a) => a.id as string);
-      const [{ data: qs }, { data: as }] = await Promise.all([
-        quizIds.length
-          ? supabase.from("quiz_submissions").select("quiz_id, user_id, score, total").in("quiz_id", quizIds).eq("needs_review", false)
-          : Promise.resolve({ data: [] as any[] }),
-        assignIds.length
-          ? supabase.from("assignment_submissions").select("assignment_id, user_id, grade").in("assignment_id", assignIds)
-          : Promise.resolve({ data: [] as any[] }),
-      ]);
-      return {
-        quizTitles: new Map((quizzes || []).map((q) => [q.id as string, q.title as string])),
-        assignTitles: new Map((assigns || []).map((a) => [a.id as string, { title: a.title as string, max: a.max_points as number }])),
-        quizSubs: (qs || []) as { quiz_id: string; user_id: string; score: number; total: number }[],
-        assignSubs: (as || []) as { assignment_id: string; user_id: string; grade: number | null }[],
-      };
-    },
+    queryFn: () =>
+      fetchAllArchiveRows((from, to) =>
+        supabase
+          .from("grade_archive")
+          .select("id, user_id, student_name, source, kind, title, score, max_score, section_id, section_name, course_title, status, graded_at")
+          .eq("section_id", activeSection)
+          .eq("status", "active")
+          .in("source", ["quiz", "assignment"])
+          .order("graded_at", { ascending: true })
+          .range(from, to),
+      ),
   });
 
   const rows = useMemo(() => {
-    return (students || []).map((s) => {
-      const manual = (entries || []).filter((e) => e.user_id === s.user_id);
-      const quizItems = (auto?.quizSubs || [])
-        .filter((q) => q.user_id === s.user_id)
-        .map((q) => ({ title: auto!.quizTitles.get(q.quiz_id) || "اختبار", score: Number(q.score), max: Number(q.total), kind: "اختبار إلكتروني" }));
-      const assignItems = (auto?.assignSubs || [])
-        .filter((a) => a.user_id === s.user_id && a.grade !== null)
-        .map((a) => ({
-          title: auto!.assignTitles.get(a.assignment_id)?.title || "واجب",
-          score: Number(a.grade),
-          max: Number(auto!.assignTitles.get(a.assignment_id)?.max || 10),
-          kind: "واجب",
-        }));
-      const manualItems = manual.map((m) => ({ title: m.title, score: Number(m.score), max: Number(m.max_score), kind: kindLabel(m.kind), id: m.id }));
-      const all = [...quizItems, ...assignItems, ...manualItems];
+    const current = new Set((students || []).map((s) => s.user_id));
+    const former = new Map<string, string>();
+    (archived || []).forEach((a) => {
+      if (!current.has(a.user_id) && !former.has(a.user_id)) former.set(a.user_id, a.student_name || "متدرب");
+    });
+    (entries || []).forEach((e) => {
+      if (!current.has(e.user_id) && !former.has(e.user_id)) former.set(e.user_id, "متدرب");
+    });
+    const people = [
+      ...(students || []).map((s) => ({ ...s, former: false })),
+      ...[...former].map(([user_id, full_name]) => ({ user_id, full_name, former: true })),
+    ];
+    return people.map((s) => {
+      const autoItems = (archived || [])
+        .filter((a) => a.user_id === s.user_id)
+        .map((a) => ({ title: a.title, score: Number(a.score), max: Number(a.max_score), kind: gradeKindLabel(a) }));
+      const manualItems = (entries || [])
+        .filter((e) => e.user_id === s.user_id)
+        .map((m) => ({ title: m.title, score: Number(m.score), max: Number(m.max_score), kind: kindLabel(m.kind), id: m.id }));
+      const all = [...autoItems, ...manualItems];
       const score = all.reduce((sum, i) => sum + i.score, 0);
       const max = all.reduce((sum, i) => sum + i.max, 0);
       return { ...s, items: all, score, max, pct: max > 0 ? Math.round((score / max) * 100) : 0 };
     });
-  }, [students, entries, auto]);
+  }, [students, entries, archived]);
 
   const addMut = useMutation({
     mutationFn: async () => {
@@ -206,7 +202,14 @@ const TrainerGrades = ({ userId, sections }: { userId: string; sections: Section
             <motion.div key={r.user_id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
               className="bg-card rounded-2xl border border-border p-5">
               <div className="flex items-center justify-between gap-3 mb-3">
-                <h3 className="font-bold text-sm">{r.full_name}</h3>
+                <h3 className="font-bold text-sm">
+                  {r.full_name}
+                  {r.former && (
+                    <span className="ms-2 text-[10px] font-semibold text-muted-foreground border border-border rounded-full px-2 py-0.5">
+                      كانت في الشعبة سابقًا
+                    </span>
+                  )}
+                </h3>
                 <span className="text-xs font-bold px-3 py-1 rounded-full bg-primary/10 text-primary">
                   {r.score} / {r.max} ({r.pct}%)
                 </span>
