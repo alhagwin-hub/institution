@@ -441,7 +441,9 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
                   className="inline-flex items-center justify-center gap-1.5 border border-border text-xs font-bold px-3 py-2 rounded-xl hover:bg-muted">
                   {q.is_published ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
-                <button onClick={() => deleteMut.mutate(q.id)}
+                <button onClick={() => {
+                    if (window.confirm(`حذف «${q.title}»؟\nدرجات الطالبات في هذا الاختبار تبقى محفوظة في سجل الدرجات.`)) deleteMut.mutate(q.id);
+                  }}
                   className="inline-flex items-center justify-center p-2 rounded-xl text-destructive hover:bg-destructive/10">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
