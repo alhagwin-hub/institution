@@ -154,7 +154,9 @@ const TrainerAssignments = ({ userId, sections }: { userId: string; sections: Se
                   className="inline-flex items-center justify-center gap-1.5 border border-border text-xs font-bold px-3 py-2 rounded-xl hover:bg-muted">
                   {a.is_published ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
-                <button onClick={() => deleteMut.mutate(a.id)}
+                <button onClick={() => {
+                    if (window.confirm(`حذف «${a.title}»؟\nدرجات الطالبات في هذا الواجب تبقى محفوظة في سجل الدرجات.`)) deleteMut.mutate(a.id);
+                  }}
                   className="inline-flex items-center justify-center p-2 rounded-xl text-destructive hover:bg-destructive/10">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>

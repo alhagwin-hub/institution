@@ -169,6 +169,13 @@
       "when": 1793700556103,
       "tag": "0023_course_material_attachments",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794328845110,
+      "tag": "0024_grade_archive",
+      "breakpoints": true
     }
   ]
 }

@@ -579,6 +579,72 @@ export type Database = {
         }
         Relationships: []
       }
+      grade_archive: {
+        Row: {
+          course_id: string | null
+          course_title: string | null
+          created_at: string
+          graded_at: string
+          id: string
+          item_id: string | null
+          kind: string
+          max_score: number
+          score: number
+          section_id: string | null
+          section_name: string | null
+          source: string
+          source_id: string
+          status: string
+          student_name: string | null
+          title: string
+          trainer_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          course_id?: string | null
+          course_title?: string | null
+          created_at?: string
+          graded_at?: string
+          id?: string
+          item_id?: string | null
+          kind: string
+          max_score?: number
+          score?: number
+          section_id?: string | null
+          section_name?: string | null
+          source: string
+          source_id: string
+          status?: string
+          student_name?: string | null
+          title: string
+          trainer_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          course_id?: string | null
+          course_title?: string | null
+          created_at?: string
+          graded_at?: string
+          id?: string
+          item_id?: string | null
+          kind?: string
+          max_score?: number
+          score?: number
+          section_id?: string | null
+          section_name?: string | null
+          source?: string
+          source_id?: string
+          status?: string
+          student_name?: string | null
+          title?: string
+          trainer_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       grade_entries: {
         Row: {
           created_at: string
