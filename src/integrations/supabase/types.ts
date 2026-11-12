@@ -740,10 +740,11 @@ export type Database = {
           id: string
           room_name: string
           section_id: string | null
-          storage_path: string
+          storage_path: string | null
           title: string
           trainer_id: string
           updated_at: string
+          video_url: string | null
         }
         Insert: {
           created_at?: string
@@ -751,10 +752,11 @@ export type Database = {
           id?: string
           room_name: string
           section_id?: string | null
-          storage_path: string
+          storage_path?: string | null
           title?: string
           trainer_id: string
           updated_at?: string
+          video_url?: string | null
         }
         Update: {
           created_at?: string
@@ -762,10 +764,11 @@ export type Database = {
           id?: string
           room_name?: string
           section_id?: string | null
-          storage_path?: string
+          storage_path?: string | null
           title?: string
           trainer_id?: string
           updated_at?: string
+          video_url?: string | null
         }
         Relationships: [
           {

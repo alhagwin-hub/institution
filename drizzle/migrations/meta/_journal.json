@@ -176,6 +176,13 @@
       "when": 1794328845110,
       "tag": "0024_grade_archive",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794489933718,
+      "tag": "0025_lecture_recording_links",
+      "breakpoints": true
     }
   ]
 }
