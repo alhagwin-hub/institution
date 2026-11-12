@@ -11,7 +11,8 @@ type Recording = {
   id: string;
   title: string;
   room_name: string;
-  storage_path: string;
+  storage_path: string | null;
+  video_url: string | null;
   duration_seconds: number;
   created_at: string;
   trainer_id: string;
@@ -37,7 +38,7 @@ const AdminRecordings = () => {
     queryFn: async (): Promise<Recording[]> => {
       const { data, error } = await supabase
         .from("lecture_recordings")
-        .select("id, title, room_name, storage_path, duration_seconds, created_at, trainer_id, section_id")
+        .select("id, title, room_name, storage_path, video_url, duration_seconds, created_at, trainer_id, section_id")
         .order("created_at", { ascending: false });
       if (error) throw error;
       const rows = data ?? [];
@@ -68,10 +69,12 @@ const AdminRecordings = () => {
 
   const deleteMut = useMutation({
     mutationFn: async (rec: Recording) => {
-      const { error: storageErr } = await supabase.storage
-        .from("lecture-recordings")
-        .remove([rec.storage_path]);
-      if (storageErr) throw storageErr;
+      if (rec.storage_path) {
+        const { error: storageErr } = await supabase.storage
+          .from("lecture-recordings")
+          .remove([rec.storage_path]);
+        if (storageErr) throw storageErr;
+      }
       const { error } = await supabase.from("lecture_recordings").delete().eq("id", rec.id);
       if (error) throw error;
     },
@@ -83,6 +86,11 @@ const AdminRecordings = () => {
   });
 
   const playRecording = async (rec: Recording) => {
+    if (rec.video_url) {
+      window.open(rec.video_url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    if (!rec.storage_path) return;
     setLoadingId(rec.id);
     try {
       const { data, error } = await supabase.storage
