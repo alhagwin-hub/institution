@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Video, Paperclip, Plus, Trash2, Infinity as InfinityIcon, Upload, Loader2 } from "lucide-react";
+import { Video, Paperclip, Plus, Trash2, Infinity as InfinityIcon, Upload, Loader2, Link2, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { MAX_UPLOAD_BYTES, resumableUpload, UploadCancelledError } from "@/lib/resumableUpload";
 import { compressLectureVideo, CompressionCancelledError } from "@/lib/videoCompress";
+import { normalizeRecordingLink } from "@/lib/recordingLink";
 
 const emptyForm = { title: "", note: "", file_url: "", link_url: "" };
 
@@ -30,6 +31,10 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
   const [openFor, setOpenFor] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [showUpload, setShowUpload] = useState(false);
+  const [showLink, setShowLink] = useState(false);
+  const [lkTitle, setLkTitle] = useState("");
+  const [lkSection, setLkSection] = useState("");
+  const [lkUrl, setLkUrl] = useState("");
   const [upTitle, setUpTitle] = useState("");
   const [upSection, setUpSection] = useState("");
   const [upFile, setUpFile] = useState<File | null>(null);
@@ -132,7 +137,7 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("lecture_recordings")
-        .select("id, title, created_at, duration_seconds")
+        .select("id, title, created_at, duration_seconds, video_url, storage_path")
         .eq("trainer_id", userId)
         .order("created_at", { ascending: false });
       if (error) throw error;
@@ -144,6 +149,39 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
         .in("recording_id", rows.map((r) => r.id));
       return rows.map((r) => ({ ...r, attachments: (atts ?? []).filter((a: any) => a.recording_id === r.id) }));
     },
+  });
+
+  const linkMut = useMutation({
+    mutationFn: async () => {
+      if (!lkTitle.trim()) throw new Error("أدخلي اسم المحاضرة");
+      if (!lkSection) throw new Error("اختاري الشعبة");
+      const url = normalizeRecordingLink(lkUrl);
+      if (!url) throw new Error("الرابط غير صحيح. انسخي رابط المقطع كاملًا من يوتيوب أو درايف");
+      const { error } = await supabase.from("lecture_recordings").insert({
+        trainer_id: userId, section_id: lkSection, room_name: "link",
+        title: lkTitle.trim(), video_url: url, storage_path: null,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("تمت إضافة المحاضرة وصارت تظهر للطالبات كزر باسمها");
+      setLkTitle(""); setLkSection(""); setLkUrl(""); setShowLink(false);
+      qc.invalidateQueries({ queryKey: ["trainer-recordings", userId] });
+    },
+    onError: (e: any) => toast.error(e.message || "تعذّرت الإضافة"),
+  });
+
+  const delRecMut = useMutation({
+    mutationFn: async (r: any) => {
+      const { error } = await supabase.from("lecture_recordings").delete().eq("id", r.id);
+      if (error) throw error;
+      if (r.storage_path) await supabase.storage.from("lecture-recordings").remove([r.storage_path]);
+    },
+    onSuccess: () => {
+      toast.success("تم حذف المحاضرة");
+      qc.invalidateQueries({ queryKey: ["trainer-recordings", userId] });
+    },
+    onError: () => toast.error("تعذّر حذف المحاضرة"),
   });
 
   const addMut = useMutation({
@@ -188,13 +226,40 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
             <InfinityIcon className="w-3 h-3" /> الإتاحة دائمة للمتدربات
           </span>
           <button
-            onClick={() => setShowUpload((s) => !s)}
+            onClick={() => { setShowLink((s) => !s); setShowUpload(false); }}
             className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg gradient-primary text-primary-foreground"
           >
-            <Upload className="w-3.5 h-3.5" /> رفع محاضرة مسجلة
+            <Link2 className="w-3.5 h-3.5" /> إضافة رابط محاضرة
+          </button>
+          <button
+            onClick={() => { setShowUpload((s) => !s); setShowLink(false); }}
+            className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg border border-border hover:bg-muted"
+          >
+            <Upload className="w-3.5 h-3.5" /> رفع ملف فيديو
           </button>
         </div>
       </div>
+
+      {showLink && (
+        <div className="space-y-2 rounded-xl border border-primary/30 p-3 bg-primary/5">
+          <p className="text-[11px] text-muted-foreground">
+            ارفعي المحاضرة على يوتيوب (غير مدرج) أو Google Drive أو OneDrive، وانسخي رابطها هنا. يظهر للطالبات زر باسم المحاضرة يفتح المقطع مباشرة.
+          </p>
+          <input className="input-base" placeholder="اسم المحاضرة (مثال: المحاضرة الثالثة — الأجور)" value={lkTitle} onChange={(e) => setLkTitle(e.target.value)} />
+          <select className="input-base" value={lkSection} onChange={(e) => setLkSection(e.target.value)}>
+            <option value="">اختر الشعبة</option>
+            {sections.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+          <input className="input-base" dir="ltr" inputMode="url" placeholder="https://youtu.be/..." value={lkUrl} onChange={(e) => setLkUrl(e.target.value)} />
+          <button
+            onClick={() => linkMut.mutate()}
+            disabled={linkMut.isPending}
+            className="inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-lg gradient-primary text-primary-foreground disabled:opacity-60"
+          >
+            {linkMut.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />} حفظ
+          </button>
+        </div>
+      )}
 
       {showUpload && (
         <div className="space-y-2 rounded-xl border border-border p-3 bg-muted/20">
@@ -260,15 +325,33 @@ const TrainerRecordings = ({ userId }: { userId: string }) => {
           <div key={r.id} className="py-3 space-y-2">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div>
-                <p className="text-sm font-bold">{r.title}</p>
-                <p className="text-[10px] text-muted-foreground">{new Date(r.created_at).toLocaleDateString("ar")}</p>
+                {r.video_url ? (
+                  <a href={r.video_url} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-primary inline-flex items-center gap-1 hover:underline">
+                    {r.title} <ExternalLink className="w-3 h-3" />
+                  </a>
+                ) : (
+                  <p className="text-sm font-bold">{r.title}</p>
+                )}
+                <p className="text-[10px] text-muted-foreground">
+                  {new Date(r.created_at).toLocaleDateString("ar")}{r.video_url ? " • رابط" : ""}
+                </p>
               </div>
+              <div className="flex items-center gap-1.5">
+              <button
+                onClick={() => { if (confirm(`حذف «${r.title}»؟ ستختفي من صفحة الطالبات.`)) delRecMut.mutate(r); }}
+                disabled={delRecMut.isPending}
+                className="inline-flex items-center text-xs px-2 py-1.5 rounded-lg border border-border text-destructive hover:bg-muted"
+                title="حذف المحاضرة"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
               <button
                 onClick={() => { setOpenFor(openFor === r.id ? null : r.id); setForm(emptyForm); }}
                 className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg border border-border hover:bg-muted"
               >
                 <Plus className="w-3.5 h-3.5" /> مرفق
               </button>
+              </div>
             </div>
 
             {r.attachments.map((a: any) => (

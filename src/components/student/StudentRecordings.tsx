@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Video, Paperclip, Play, Infinity as InfinityIcon, Loader2 } from "lucide-react";
+import { Video, Paperclip, Play, Infinity as InfinityIcon, Loader2, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { getPrivateMediaUrl } from "@/lib/privateMedia";
 
@@ -10,7 +10,8 @@ type Rec = {
   title: string;
   created_at: string;
   duration_seconds: number;
-  storage_path: string;
+  storage_path: string | null;
+  video_url: string | null;
   attachments: any[];
 };
 
@@ -27,7 +28,7 @@ const StudentRecordings = ({ userId }: { userId: string }) => {
     queryFn: async (): Promise<Rec[]> => {
       const { data, error } = await supabase
         .from("lecture_recordings")
-        .select("id, title, created_at, duration_seconds, storage_path")
+        .select("id, title, created_at, duration_seconds, storage_path, video_url")
         .order("created_at", { ascending: false });
       if (error) throw error;
       const rows = data ?? [];
@@ -46,6 +47,7 @@ const StudentRecordings = ({ userId }: { userId: string }) => {
   if (!recordings.length) return null;
 
   const open = async (rec: Rec) => {
+    if (!rec.storage_path) return;
     setLoadingId(rec.id);
     try {
       const url = await getPrivateMediaUrl("lecture-recordings", rec.storage_path);
@@ -84,9 +86,22 @@ const StudentRecordings = ({ userId }: { userId: string }) => {
                 <div>
                   <p className="text-sm font-bold">{r.title}</p>
                   <p className="text-[10px] text-muted-foreground">
-                    {new Date(r.created_at).toLocaleDateString("ar")} • {formatDuration(r.duration_seconds)}
+                    {new Date(r.created_at).toLocaleDateString("ar")}
+                    {r.duration_seconds > 0 && ` • ${formatDuration(r.duration_seconds)}`}
                   </p>
                 </div>
+                {r.video_url ? (
+                  <a
+                    href={r.video_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg gradient-primary text-primary-foreground max-w-full"
+                  >
+                    <Play className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{r.title}</span>
+                    <ExternalLink className="w-3 h-3 shrink-0" />
+                  </a>
+                ) : (
                 <button
                   onClick={() => open(r)}
                   disabled={loadingId === r.id}
@@ -95,6 +110,7 @@ const StudentRecordings = ({ userId }: { userId: string }) => {
                   {loadingId === r.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
                   مشاهدة
                 </button>
+                )}
               </div>
 
               {r.attachments.length > 0 && (
