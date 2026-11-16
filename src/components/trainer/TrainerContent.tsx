@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Plus, Trash2, CalendarRange, FileText, Megaphone, Star, TrendingUp } from "lucide-react";
+import { Loader2, Plus, Trash2, CalendarRange, FileText, Megaphone, Star, TrendingUp, FolderTree } from "lucide-react";
+import ContentLibrary from "@/components/content/ContentLibrary";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -246,6 +247,10 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
           ))}
         </select>
       </div>
+
+      <Card title="ملفات المحتوى (مجلدات)" icon={FolderTree}>
+        <ContentLibrary key={active} sectionId={active} editable userId={userId} />
+      </Card>
 
       {isLoading ? (
         <div className="flex justify-center p-10"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>

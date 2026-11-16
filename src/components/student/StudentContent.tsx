@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { CalendarRange, FileText, Megaphone, Star, TrendingUp } from "lucide-react";
+import { useState } from "react";
+import { CalendarRange, FileText, FolderTree, Megaphone, Star, TrendingUp } from "lucide-react";
+import ContentLibrary from "@/components/content/ContentLibrary";
 import { supabase } from "@/integrations/supabase/client";
 import { MaterialLink } from "@/components/MaterialLink";
 
@@ -29,7 +31,18 @@ const StudentContent = ({ userId }: { userId: string }) => {
         const { data: profs } = await supabase.from("profiles").select("user_id, full_name").in("user_id", ids);
         names = new Map((profs || []).map((p: any) => [p.user_id, p.full_name]));
       }
+      const [{ data: fo }, { data: fi }] = await Promise.all([
+        supabase.from("content_folders").select("section_id"),
+        supabase.from("content_files").select("section_id"),
+      ]);
+      const libraryIds = [...new Set([...(fo || []), ...(fi || [])].map((r: any) => r.section_id as string))];
+      let librarySections: { id: string; name: string }[] = [];
+      if (libraryIds.length) {
+        const { data: secs } = await supabase.from("course_sections").select("id, name").in("id", libraryIds);
+        librarySections = libraryIds.map((id) => ({ id, name: (secs || []).find((s: any) => s.id === id)?.name || "الشعبة" }));
+      }
       return {
+        librarySections,
         plan: plan || [],
         sheets: sheets || [],
         anns: anns || [],
@@ -39,9 +52,12 @@ const StudentContent = ({ userId }: { userId: string }) => {
     },
   });
 
+  const [librarySection, setLibrarySection] = useState("");
+
   if (!data) return null;
-  const { plan, sheets, anns, highlights, progress } = data;
-  if (!plan.length && !sheets.length && !anns.length && !highlights.length && !progress.length) return null;
+  const { plan, sheets, anns, highlights, progress, librarySections } = data;
+  if (!plan.length && !sheets.length && !anns.length && !highlights.length && !progress.length && !librarySections.length) return null;
+  const activeLibrary = librarySections.find((s) => s.id === librarySection)?.id || librarySections[0]?.id || "";
 
   return (
     <div className="mb-8 space-y-4">
@@ -68,6 +84,17 @@ const StudentContent = ({ userId }: { userId: string }) => {
               </span>
             ))}
           </div>
+        </Block>
+      )}
+
+      {librarySections.length > 0 && (
+        <Block title="ملفات المحتوى" icon={FolderTree}>
+          {librarySections.length > 1 && (
+            <select value={activeLibrary} onChange={(e) => setLibrarySection(e.target.value)} className="input-base text-xs w-auto">
+              {librarySections.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            </select>
+          )}
+          <ContentLibrary key={activeLibrary} sectionId={activeLibrary} />
         </Block>
       )}
 
