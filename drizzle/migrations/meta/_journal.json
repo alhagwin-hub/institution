@@ -183,6 +183,13 @@
       "when": 1794489933718,
       "tag": "0025_lecture_recording_links",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794853385578,
+      "tag": "0026_content_folders_and_files",
+      "breakpoints": true
     }
   ]
 }
