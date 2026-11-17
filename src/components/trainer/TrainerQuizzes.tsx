@@ -660,8 +660,15 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
                   <div className="flex items-center gap-2">
                     <span className="text-[11px] text-muted-foreground">الدرجة</span>
                     <input
-                      type="number" min={1} value={q.points}
-                      onChange={(e) => setQuestions(questions.map((x, i) => (i === qi ? { ...x, points: Number(e.target.value) || 1 } : x)))}
+                      type="number" min={1} step={1} inputMode="numeric" value={q.points || ""}
+                      onFocus={(e) => e.currentTarget.select()}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        const next = raw === "" ? 0 : Math.max(0, Math.round(Number(raw)) || 0);
+                        setQuestions(questions.map((x, i) => (i === qi ? { ...x, points: next } : x)));
+                      }}
+                      onBlur={() => { if (!q.points) setQuestions(questions.map((x, i) => (i === qi ? { ...x, points: 1 } : x))); }}
+                      placeholder="1"
                       className="input-base w-24"
                     />
                   </div>
