@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, type RefObject, useRef, useState } from "react";
+import { Fragment, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { Table2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { parseMatrix, serializeMatrix, parseTable, serializeTable } from "@/lib/mathMatrix";
@@ -177,8 +177,8 @@ export const MathToolbar = ({ target, allowTable = true }: { target: RefObject<F
       {(mode === "matrix" || mode === "table") && (
         <div className="space-y-2 rounded-lg bg-muted/40 p-2">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <label className="flex items-center gap-1">الصفوف<input aria-label="صفوف المصفوفة" type="number" min={1} max={10} value={matrixRows} onChange={(e) => setMatrixRows(Math.min(10, Math.max(1, Math.trunc(+e.target.value) || 1)))} className="input-base !w-16 !py-1" /></label>
-            <label className="flex items-center gap-1">الأعمدة<input aria-label="أعمدة المصفوفة" type="number" min={1} max={8} value={matrixColumns} onChange={(e) => setMatrixColumns(Math.min(8, Math.max(1, Math.trunc(+e.target.value) || 1)))} className="input-base !w-16 !py-1" /></label>
+            <label className="flex items-center gap-1">الصفوف<SizeInput label="صفوف المصفوفة" max={10} value={matrixRows} onChange={setMatrixRows} /></label>
+            <label className="flex items-center gap-1">الأعمدة<SizeInput label="أعمدة المصفوفة" max={8} value={matrixColumns} onChange={setMatrixColumns} /></label>
           </div>
           {mode === "table" && <p className="text-xs text-muted-foreground">الصف الأول عناوين الأعمدة (مثل: الفئات، التكرار).</p>}
           <div className="overflow-x-auto" dir={mode === "table" ? "rtl" : "ltr"}>
@@ -218,3 +218,23 @@ export const MathTextarea = ({ value, onChange, rows = 2, placeholder, className
     </div>
   );
 };
+
+/** Small 1..max number box that lets the user clear it and type a new value without snapping back. */
+function SizeInput({ label, max, value, onChange }: { label: string; max: number; value: number; onChange: (n: number) => void }) {
+  const [text, setText] = useState(String(value));
+  useEffect(() => { setText((t) => (t === "" ? t : String(value))); }, [value]);
+  return (
+    <input
+      aria-label={label} type="number" min={1} max={max} step={1} inputMode="numeric" value={text}
+      onFocus={(e) => e.currentTarget.select()}
+      onChange={(e) => {
+        const raw = e.target.value;
+        setText(raw);
+        const n = Math.trunc(Number(raw));
+        if (raw !== "" && n >= 1) onChange(Math.min(max, n));
+      }}
+      onBlur={() => setText(String(value))}
+      className="input-base !w-16 !py-1"
+    />
+  );
+}
