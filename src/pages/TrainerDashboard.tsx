@@ -19,6 +19,7 @@ import { NotebookPen, Award, BookMarked } from "lucide-react";
 import { toast } from "sonner";
 import { withLectureConfig, getLectureName } from "@/lib/jitsi";
 import { getOrStartLecture } from "@/lib/lectureSession";
+import LectureConnectionTips from "@/components/trainer/LectureConnectionTips";
 import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUserRoles } from "@/lib/roles";
 import { findSectionCandidates, sectionCandidateName } from "@/lib/sectionCandidates";
@@ -146,6 +147,7 @@ const TrainerDashboard = () => {
       }, sectionId);
       const go = withLectureConfig(link, "trainer", await getLectureName(supabase));
       if (win) win.location.href = go; else window.location.href = go;
+      toast.info("إذا ظهرت «فُصِل الاتصال» اضغطي «انضم مجددًا الآن» ولا تضغطي «إنهاء».", { duration: 10000 });
       qc.invalidateQueries({ queryKey: ["trainer-sections", userId] });
     } catch (error) {
       win?.close();
@@ -540,6 +542,7 @@ const TrainerDashboard = () => {
                 <h2 className="font-bold text-sm inline-flex items-center gap-2">
                   <Radio className="w-4 h-4 text-primary" /> إدارة البث المباشر
                 </h2>
+                <LectureConnectionTips />
                 {(!sections || sections.length === 0) && (
                   <div className="p-10 text-center bg-card rounded-3xl border border-border">
                     <Radio className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
