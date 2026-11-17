@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode, type RefObject, useRef, useState } from "react";
+import { Fragment, type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { Table2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { parseMatrix, serializeMatrix, parseTable, serializeTable } from "@/lib/mathMatrix";
