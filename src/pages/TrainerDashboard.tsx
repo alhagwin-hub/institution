@@ -434,8 +434,8 @@ const TrainerDashboard = () => {
       <Seo title="لوحة المدرب/ة | معهد بناء المستقبل المشرق" description="لوحة المدرب لمتابعة الشُعب والطلاب والجداول والحضور." path="/trainer" />
 
       <header className="gradient-hero text-white">
-        <div className="container py-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="container py-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div className="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center">
               <GraduationCap className="w-6 h-6" />
             </div>
@@ -444,7 +444,7 @@ const TrainerDashboard = () => {
               <p className="text-xs text-white/70">شُعبك وطلابك وجداولك في مكان واحد</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {userId && <ProfileEditor userId={userId} buttonClassName="border-primary-foreground/30 bg-primary-foreground/10 text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground" />}
             <button
               onClick={() => setActiveTab("quizzes")}

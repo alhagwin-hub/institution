@@ -81,6 +81,11 @@
     scroll-behavior: smooth;
   }
 
+  /* Nothing may widen the page past the phone screen; clip keeps sticky headers working. */
+  html, body {
+    overflow-x: clip;
+  }
+
   html[dir="ltr"] .text-right {
     text-align: left;
   }

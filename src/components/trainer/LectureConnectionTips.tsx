@@ -11,6 +11,8 @@ export default function LectureConnectionTips() {
         <li>اضغطي <b className="text-foreground">«انضم مجددًا الآن»</b> ولا تنتظري العدّاد، وسترجعين لنفس الغرفة مع الطالبات.</li>
         <li><b className="text-foreground">لا تضغطي «إنهاء»</b> في الموقع؛ وإذا قفلتِ صفحة الاجتماع ارجعي من زر «ادخل المحاضرة».</li>
         <li>الأفضل تقديم المحاضرة من <b className="text-foreground">كمبيوتر</b> بمتصفح Chrome.</li>
+        <li>أول مرة تفتحين المحاضرة من <b className="text-foreground">الجوال</b> تظهر رسالة «The conference has not yet started»: اضغطي <b className="text-foreground">Log-in</b> وسجّلي بحساب Google، وبعدها تبدأ المحاضرة وتدخل الطالبات.</li>
+        <li>مشاركة الشاشة لا تعمل من متصفح الجوال؛ إذا تحتاجينها قدّمي من الكمبيوتر.</li>
         <li>إذا كنتِ على الجوال: لا تقفلي الشاشة ولا تنتقلي لتطبيق آخر أثناء المحاضرة، لأن الجوال يقطع الاتصال في الخلفية.</li>
         <li>أغلقي أي برنامج اجتماعات آخر مفتوح (Teams أو Zoom)، ويُفضّل الواي فاي بدل بيانات الجوال.</li>
       </ul>
