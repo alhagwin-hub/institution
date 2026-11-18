@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Loader2, Paperclip, Upload, X, Mic, Square } from "lucide-react";
 import { toast } from "sonner";
-import { getTaskMediaUrl, mediaKindOf, uploadTaskMedia, type MediaKind } from "@/lib/taskMedia";
+import { getTaskMediaUrl, mediaKindOf, uploadTaskMedia, TASK_MEDIA_BUCKET, type MediaKind } from "@/lib/taskMedia";
+import { fetchPrivateMediaBlob } from "@/lib/privateMedia";
 import { allowExamSystemPicker, endExamSystemPicker } from "@/lib/examFocus";
 import { Button } from "@/components/ui/button";
 
@@ -20,36 +21,47 @@ export const TaskMediaViewer = ({
   stayInExam?: boolean;
 }) => {
   const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [readingOpen, setReadingOpen] = useState(false);
 
   useEffect(() => {
     let alive = true;
     let objectUrl: string | null = null;
     setReadingOpen(false);
+    setFailed(false);
     if (!path) { setUrl(null); return; }
     setUrl(null);
     (async () => {
-      const u = await getTaskMediaUrl(path);
-      if (!alive || !u) return;
-      // Audio players on phones (especially iPhone) fail on streamed protected files;
-      // load the whole recording first and play it from memory on every device.
-      if (kind === "audio" && !/^https?:\/\//.test(path)) {
-        try {
-          const res = await fetch(u, { cache: "no-store" });
-          if (!res.ok) throw new Error(String(res.status));
-          const blob = await res.blob();
-          if (!alive) return;
-          objectUrl = URL.createObjectURL(blob);
-          setUrl(objectUrl);
-          return;
-        } catch { /* fall back to the direct address */ }
+      const isLink = /^https?:\/\//.test(path);
+      // Audio and images load in full from the page with the signed-in session,
+      // so they play on every device even when the background helper is blocked.
+      if (!isLink && (kind === "audio" || kind === "image")) {
+        for (let i = 0; i < 2 && alive; i++) {
+          try {
+            const blob = await fetchPrivateMediaBlob(TASK_MEDIA_BUCKET, path);
+            if (!alive) return;
+            objectUrl = URL.createObjectURL(blob);
+            setUrl(objectUrl);
+            return;
+          } catch { /* retry, then fall back to the helper address */ }
+        }
       }
-      if (alive) setUrl(u);
-    })().catch(() => { if (alive) toast.error("تعذّر فتح المرفق المحمي"); });
+      const u = await getTaskMediaUrl(path);
+      if (!alive) return;
+      if (!u) { setFailed(true); return; }
+      setUrl(u);
+    })().catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
-  }, [path, kind]);
+  }, [path, kind, attempt]);
 
   if (!path) return null;
+  if (failed) return (
+    <div className="flex flex-wrap items-center gap-2 text-xs text-destructive">
+      <span>تعذّر تحميل المرفق.</span>
+      <Button type="button" variant="outline" size="sm" onClick={() => setAttempt((n) => n + 1)}>إعادة المحاولة</Button>
+    </div>
+  );
   if (!url) return <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />;
 
   const k = (kind || "file") as MediaKind;
