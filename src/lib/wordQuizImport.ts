@@ -72,8 +72,76 @@ export function parseQuizText(text: string): ImportedQuestion[] {
   return out;
 }
 
+const OPTION_LETTERS = ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح"];
+const PREFIXED_RE = /^\s*(?:س\s*)?[\(\[]?(?:[0-9٠-٩]+|[أابتثجحخدذرزسشصضطظعغفقكلمنهوي]|[a-hA-H])\s*[\)\].\-:ـ]/;
+
+const ownText = (li: Element) =>
+  Array.from(li.childNodes)
+    .filter((n) => !(n instanceof Element && (n.tagName === "OL" || n.tagName === "UL")))
+    .map((n) => n.textContent ?? "")
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+// Word's automatic numbering ("1." and "أ)" typed by Word, not by hand) is not part of
+// the text, so a raw-text read loses it. Rebuild those prefixes from the list structure:
+// level-1 items are questions, nested items are options. When Word splits questions and
+// options into separate lists, a list of 2+ items right after a question becomes its options.
+export function quizHtmlToText(html: string): string {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, "text/html");
+  const lines: string[] = [];
+  let qNo = 0;
+  let last: "question" | "option" | "other" = "other";
+
+  const pushQuestion = (t: string) => {
+    qNo += 1;
+    lines.push(PREFIXED_RE.test(t) ? t : `${qNo}. ${t}`);
+    last = "question";
+  };
+  const pushOption = (t: string, i: number) => {
+    lines.push(PREFIXED_RE.test(t) ? t : `${OPTION_LETTERS[i] ?? String(i + 1)}) ${t}`);
+    last = "option";
+  };
+
+  const walkList = (list: Element, depth: number) => {
+    const items = Array.from(list.children).filter((c) => c.tagName === "LI");
+    const asOptions = depth > 0 || (items.length >= 2 && last === "question");
+    items.forEach((li, i) => {
+      const t = ownText(li);
+      if (t) (asOptions ? pushOption(t, i) : pushQuestion(t));
+      Array.from(li.children)
+        .filter((c) => c.tagName === "OL" || c.tagName === "UL")
+        .forEach((sub) => walkList(sub, depth + 1));
+    });
+  };
+
+  const walk = (el: Element) => {
+    for (const child of Array.from(el.children)) {
+      const tag = child.tagName;
+      if (tag === "OL" || tag === "UL") walkList(child, 0);
+      else if (tag === "TABLE" || tag === "TBODY" || tag === "THEAD" || tag === "TR" || tag === "TD" || tag === "TH") walk(child);
+      else {
+        const t = (child.textContent ?? "").replace(/\s+/g, " ").trim();
+        if (!t) continue;
+        lines.push(t);
+        last = /^\s*(?:س\s*)?[\(\[]?[0-9٠-٩]+\s*[\)\].\-:ـ]/.test(t) ? "question" : PREFIXED_RE.test(t) ? "option" : last === "question" ? "question" : "other";
+      }
+    }
+  };
+  walk(doc.body);
+  return lines.join("\n");
+}
+
 export async function parseQuizWordFile(file: File): Promise<ImportedQuestion[]> {
   const mammoth = await import("mammoth/mammoth.browser");
-  const { value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+  const arrayBuffer = await file.arrayBuffer();
+  try {
+    const { value } = await mammoth.convertToHtml({ arrayBuffer });
+    const fromHtml = parseQuizText(quizHtmlToText(value));
+    if (fromHtml.length) return fromHtml;
+  } catch {
+    // fall back to plain text below
+  }
+  const { value } = await mammoth.extractRawText({ arrayBuffer });
   return parseQuizText(value);
 }
