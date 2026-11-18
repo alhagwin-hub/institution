@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { MaterialLink } from "@/components/MaterialLink";
+import { SafeAudio } from "@/components/common/TaskMedia";
 import { COURSE_MATERIAL_ACCEPT, courseMaterialError, uploadCourseMaterial } from "@/lib/courseMaterials";
 
 type SectionLite = { id: string; name: string; course_id: string; courses?: { title: string } | null };
@@ -290,7 +291,7 @@ const TrainerContent = ({ userId, sections }: { userId: string; sections: Sectio
                       <div className="flex gap-3 mt-1">
                         {w.file_url && <MaterialLink value={w.file_url} label="الملف" />}
                         {w.link_url && <a href={w.link_url} target="_blank" rel="noreferrer" className="text-[11px] font-bold text-primary underline">الرابط</a>}
-                        {w.audio_url && <audio controls src={w.audio_url} className="h-7" />}
+                        {w.audio_url && <SafeAudio src={w.audio_url} className="h-7" />}
                       </div>
                     </div>
                     {w.created_by === userId && <DelBtn table="worksheets" id={w.id} />}

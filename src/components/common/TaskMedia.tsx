@@ -66,7 +66,7 @@ export const TaskMediaViewer = ({
 
   const k = (kind || "file") as MediaKind;
   if (k === "image") return <img src={url} alt="مرفق" className={`rounded-xl max-h-64 w-auto ${className}`} />;
-  if (k === "audio") return <SafeAudio src={url} className={className} />;
+  if (k === "audio") return <SafeAudio src={url} className={`w-full ${className}`} />;
   if (k === "video") return <video src={url} controls className={`rounded-xl w-full max-h-72 ${className}`} />;
   if (stayInExam) return <div className="space-y-2 min-w-0">
     <Button type="button" variant="link" size="sm" onClick={() => setReadingOpen((open) => !open)} aria-expanded={readingOpen}>
@@ -161,7 +161,7 @@ export const TaskMediaUpload = ({
 export const RECORDING_TYPES = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
 
 /** Audio player that explains a playback failure instead of showing a bare "Error". */
-const SafeAudio = ({ src, className = "", preload }: { src: string; className?: string; preload?: string }) => {
+export const SafeAudio = ({ src, className = "", preload }: { src: string; className?: string; preload?: string }) => {
   const [broken, setBroken] = useState(false);
   useEffect(() => setBroken(false), [src]);
   if (broken) return (
@@ -170,7 +170,7 @@ const SafeAudio = ({ src, className = "", preload }: { src: string; className?: 
       <a href={src} download className="font-bold text-primary underline">تنزيل التسجيل</a>
     </div>
   );
-  return <audio src={src} controls preload={preload} onError={() => setBroken(true)} className={`w-full ${className}`} />;
+  return <audio src={src} controls preload={preload} onError={() => setBroken(true)} className={className || "w-full"} />;
 };
 
 /** Explain why the browser refused the microphone, in the student's terms. */

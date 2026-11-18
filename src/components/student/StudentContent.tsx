@@ -4,6 +4,7 @@ import { CalendarRange, FileText, FolderTree, Megaphone, Star, TrendingUp } from
 import ContentLibrary from "@/components/content/ContentLibrary";
 import { supabase } from "@/integrations/supabase/client";
 import { MaterialLink } from "@/components/MaterialLink";
+import { SafeAudio } from "@/components/common/TaskMedia";
 
 const Block = ({ title, icon: Icon, children }: { title: string; icon: any; children: React.ReactNode }) => (
   <div className="card-modern p-5 space-y-3">
@@ -131,7 +132,7 @@ const StudentContent = ({ userId }: { userId: string }) => {
                 <div className="flex items-center gap-3 mt-1.5 flex-wrap">
                   {w.file_url && <MaterialLink value={w.file_url} label="تحميل الملف" className="text-xs font-bold text-primary underline" />}
                   {w.link_url && <a href={w.link_url} target="_blank" rel="noreferrer" className="text-xs font-bold text-primary underline">فتح الرابط</a>}
-                  {w.audio_url && <audio controls src={w.audio_url} className="h-8" />}
+                  {w.audio_url && <SafeAudio src={w.audio_url} className="h-8" />}
                 </div>
               </div>
             ))}
