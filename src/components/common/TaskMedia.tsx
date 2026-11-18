@@ -66,7 +66,7 @@ export const TaskMediaViewer = ({
 
   const k = (kind || "file") as MediaKind;
   if (k === "image") return <img src={url} alt="مرفق" className={`rounded-xl max-h-64 w-auto ${className}`} />;
-  if (k === "audio") return <audio src={url} controls className={`w-full ${className}`} />;
+  if (k === "audio") return <SafeAudio src={url} className={className} />;
   if (k === "video") return <video src={url} controls className={`rounded-xl w-full max-h-72 ${className}`} />;
   if (stayInExam) return <div className="space-y-2 min-w-0">
     <Button type="button" variant="link" size="sm" onClick={() => setReadingOpen((open) => !open)} aria-expanded={readingOpen}>
@@ -156,7 +156,22 @@ export const TaskMediaUpload = ({
   );
 };
 
-const RECORDING_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/aac", "audio/ogg;codecs=opus"];
+// MP4/AAC first: it plays on iPhone, iPad, Mac and Android alike. WebM recorded by
+// Safari often refuses to play back on Apple devices ("Error" in the player).
+export const RECORDING_TYPES = ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"];
+
+/** Audio player that explains a playback failure instead of showing a bare "Error". */
+const SafeAudio = ({ src, className = "", preload }: { src: string; className?: string; preload?: string }) => {
+  const [broken, setBroken] = useState(false);
+  useEffect(() => setBroken(false), [src]);
+  if (broken) return (
+    <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-muted/30 p-3 text-xs">
+      <span className="text-muted-foreground">التسجيل محفوظ، لكن هذا المتصفح لا يستطيع تشغيله هنا.</span>
+      <a href={src} download className="font-bold text-primary underline">تنزيل التسجيل</a>
+    </div>
+  );
+  return <audio src={src} controls preload={preload} onError={() => setBroken(true)} className={`w-full ${className}`} />;
+};
 
 /** Explain why the browser refused the microphone, in the student's terms. */
 export const microphoneErrorMessage = (error: unknown) => {
@@ -244,7 +259,7 @@ export const VoiceRecorder = ({
   return (
     <div className="space-y-2">
       {value && (local?.path === value
-        ? <audio src={local.url} controls preload="auto" className="w-full" />
+        ? <SafeAudio src={local.url} preload="auto" />
         : <TaskMediaViewer path={value} kind="audio" />)}
       <div className="flex items-center gap-2">
         {recording ? (

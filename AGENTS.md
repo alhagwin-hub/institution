@@ -22,3 +22,4 @@
 - Grade views read the trigger-fed grade_archive snapshot (quiz, assignment, manual) instead of live submissions; retakes mark old rows replaced and deletions never remove archive rows, so past quarters' grades survive quiz deletion and section changes.
 - Lecture recordings may be an external https link (video_url) instead of a stored file; links are normalized by recordingLink and DB-checked, and only the section's own trainer may attach one, because trainer laptops cannot reliably process multi-GB uploads.
 - Section content library uses content_folders (self-nesting via parent_id, DB-checked same section and no cycles) and content_files stored under the trainer's course-materials/<section> path, so existing per-section storage read rules cover student access.
+- Voice answers record MP4/AAC first and fall back to WebM only where MP4 recording is unavailable, because Safari-recorded WebM fails to play back on Apple devices.
