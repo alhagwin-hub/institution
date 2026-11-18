@@ -40,38 +40,8 @@ Deno.serve(async (req) => {
     const userId = (claims?.claims?.sub as string | undefined) ?? null;
     const isAnonKey = claims?.claims?.role !== "authenticated";
 
-    if (!userId || isAnonKey) {
-      // Guest join by link (lecture must be live, triple name required)
-      const guestName = typeof body?.guest_name === "string" ? body.guest_name.trim().replace(/\s+/g, " ") : "";
-      const isTrainerRoom = section_id.startsWith("trainer-");
-      const targetId = isTrainerRoom ? section_id.slice(8) : section_id;
-      if (!guestName || guestName.length > 80 || guestName.split(" ").length < 3 || !UUID.test(targetId)) {
-        return json({ error: "Unauthorized" }, 401);
-      }
-      let hostId: string, secId: string | null = null, roomName: string;
-      if (isTrainerRoom) {
-        roomName = `trainer-${targetId}`;
-        const { data: lr } = await admin.from("live_rooms").select("is_live").eq("room_name", roomName).maybeSingle();
-        if (!lr?.is_live) return json({ error: "Lecture not live" }, 403);
-        hostId = targetId;
-      } else {
-        const { data: sec } = await admin.from("course_sections").select("trainer_id, is_live").eq("id", section_id).maybeSingle();
-        if (!sec?.is_live) return json({ error: "Lecture not live" }, 403);
-        hostId = sec.trainer_id; secId = section_id; roomName = `section-${section_id}`;
-      }
-      // Reconnecting guests keep their identity (no duplicate attendance, no new seat)
-      const prevGuest = typeof body?.guest_uid === "string" ? body.guest_uid : "";
-      const reuse = prevGuest.startsWith("guest-") && UUID.test(prevGuest.slice(6));
-      const guestId = reuse ? prevGuest.slice(6) : crypto.randomUUID();
-      if (!reuse) {
-        await admin.from("live_attendance").insert({
-          room_name: roomName, section_id: secId, host_trainer_id: hostId, user_id: guestId,
-          full_name: `${guestName} (ضيف)`, role: "student",
-        }).then(() => {}, () => {});
-      }
-      const account = `guest-${guestId}`;
-      return json({ ...makeToken(roomName, account), uid: account, name: guestName, role: "student", room: roomName, personal: isTrainerRoom });
-    }
+    // Only verified signed-in accounts may receive a live-room token (no guest access).
+    if (!userId || isAnonKey) return json({ error: "Unauthorized" }, 401);
 
     const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", userId);
     const roleList = (roles || []).map((r: { role: string }) => r.role);

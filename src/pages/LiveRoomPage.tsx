@@ -36,10 +36,7 @@ const LiveRoomPage = () => {
   const screenRef = useRef<{ video: ILocalVideoTrack; audio: ILocalAudioTrack | null } | null>(null);
   const meRef = useRef<{ uid: string; name: string; role: string }>({ uid: "", name: "", role: "student" });
 
-  const [guestName, setGuestName] = useState("");
-  const [needName, setNeedName] = useState(false);
   const [tapped, setTapped] = useState(false);
-  const [nameDraft, setNameDraft] = useState("");
   const [role, setRole] = useState<"trainer" | "student" | null>(null);
   const [connected, setConnected] = useState(false);
   const [hasConnected, setHasConnected] = useState(false);
@@ -145,12 +142,16 @@ const LiveRoomPage = () => {
 
     (async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session && !guestName) { setNeedName(true); return; }
-      const body = session ? { section_id: sectionId } : { section_id: sectionId, guest_name: guestName };
+      if (!session) {
+        toast.error(t("سجّل دخولك أولًا لحضور المحاضرة", "Please sign in to join the lecture"));
+        navigate("/student/login");
+        return;
+      }
+      const body = { section_id: sectionId };
       const { data, error } = await supabase.functions.invoke("agora-token", { body });
       if (error || !data?.token) {
-        toast.error(session ? t("لا تملك صلاحية الدخول لهذه المحاضرة", "You don't have access to this lecture") : t("لم تبدأ المحاضرة بعد، أو أن الرابط غير صحيح", "The lecture hasn't started yet or the link is invalid"));
-        if (session) navigate(-1); else { setGuestName(""); setNeedName(true); }
+        toast.error(t("لا تملك صلاحية الدخول لهذه المحاضرة", "You don't have access to this lecture"));
+        navigate(-1);
         return;
       }
       if (cancelled) return;
@@ -217,11 +218,10 @@ const LiveRoomPage = () => {
       client.on("user-joined", syncUsers);
       client.on("user-left", syncUsers);
 
-      // Fresh token (same identity for guests so they aren't counted twice)
+      // Fresh token
       const fetchToken = async () => {
-        const b = tok.uid?.startsWith("guest-") ? { ...body, guest_uid: tok.uid } : body;
         for (let i = 0; i < 3; i++) {
-          const { data: d } = await supabase.functions.invoke("agora-token", { body: b });
+          const { data: d } = await supabase.functions.invoke("agora-token", { body });
           if (d?.token) return d;
           await sleep(1500 * (i + 1));
         }
@@ -328,7 +328,7 @@ const LiveRoomPage = () => {
       if (channelRef.current) { void supabase.removeChannel(channelRef.current); channelRef.current = null; }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sectionId, guestName, tapped]);
+  }, [sectionId, tapped]);
 
   const isRealSection = !!sectionId && sectionId !== "personal" && !sectionId.startsWith("trainer-");
 
@@ -551,22 +551,6 @@ const LiveRoomPage = () => {
           <p className="text-sm text-white/70">{t("اضغط على الزر للدخول وتشغيل الصوت.", "Tap the button to join and turn on sound.")}</p>
           <button onClick={unlockAndJoin} className="w-full rounded-lg bg-primary py-3 font-bold text-lg">{t("دخول المحاضرة", "Join lecture")}</button>
         </div>
-      </div>
-    );
-  }
-
-  if (needName && !guestName) {
-    const nameOk = nameDraft.trim().split(/\s+/).filter(Boolean).length >= 3 && nameDraft.trim().length <= 80;
-    return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center p-4" dir={en ? "ltr" : "rtl"}>
-        <form className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 p-6"
-          onSubmit={(e) => { e.preventDefault(); if (nameOk) { setNeedName(false); setGuestName(nameDraft.trim().replace(/\s+/g, " ")); } }}>
-          <h1 className="text-xl font-bold">{t("اكتب الاسم الثلاثي", "Enter your full name")}</h1>
-          <p className="text-sm text-white/70">{t("يرجى إدخال الاسم الثلاثي للدخول إلى المحاضرة.", "Please enter your full three-part name to join the lecture.")}</p>
-          <input autoFocus value={nameDraft} maxLength={80} onChange={(e) => setNameDraft(e.target.value)}
-            placeholder={t("الاسم الثلاثي", "Full name")} className="w-full rounded-lg bg-white/10 px-3 py-2 outline-none" />
-          <button type="submit" disabled={!nameOk} className="w-full rounded-lg bg-primary py-2 font-bold disabled:opacity-50">{t("دخول المحاضرة", "Join")}</button>
-        </form>
       </div>
     );
   }
