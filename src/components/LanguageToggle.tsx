@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 
-const LanguageToggle = ({ className }: { className?: string }) => {
+// compact: icon only on narrow phones so the header menu button stays on screen.
+const LanguageToggle = ({ className, compact = false }: { className?: string; compact?: boolean }) => {
   const { toggleLang, t, lang } = useLanguage();
   return (
     <Button
@@ -17,7 +18,7 @@ const LanguageToggle = ({ className }: { className?: string }) => {
       )}
     >
       <Languages className="w-4 h-4" />
-      <span>{t("switchLang")}</span>
+      <span className={compact ? "hidden min-[400px]:inline" : undefined}>{t("switchLang")}</span>
     </Button>
   );
 };

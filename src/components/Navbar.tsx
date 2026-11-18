@@ -91,7 +91,7 @@ const Navbar = () => {
         scrolled ? "glass shadow-sm" : "bg-background/95 backdrop-blur-sm"
       )}
     >
-      <div className="container flex items-center justify-between h-16 gap-2">
+      <div className="container flex items-center justify-between h-16 gap-1.5 sm:gap-2">
         {/* الشعار */}
         <Link to="/" className="flex items-center gap-2 group shrink-0">
           <div className="bg-white/95 rounded-2xl overflow-hidden inline-block shadow-sm">
@@ -270,7 +270,7 @@ const Navbar = () => {
               {studentLink.label}
             </Link>
           </Button>
-          <LanguageToggle />
+          <LanguageToggle compact className="px-2.5" />
         </div>
 
         {/* قائمة الجوال — Popover */}

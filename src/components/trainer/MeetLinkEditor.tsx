@@ -55,7 +55,13 @@ const MeetLinkEditor = ({ sectionId, initial, initialPasscode, onSaved }: { sect
         </button>
         {initial && (
           <>
-            <a href={initial} onClick={async (e) => { e.preventDefault(); window.open(withLectureConfig(initial, "trainer", await getLectureName(supabase)), "_blank"); }} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 border border-border text-xs font-bold px-3 py-2.5 rounded-xl">
+            <a href={initial} onClick={async (e) => {
+              e.preventDefault();
+              // Open the tab inside the tap itself: phone browsers block tabs opened after a wait.
+              const win = window.open("about:blank", "_blank");
+              const go = withLectureConfig(initial, "trainer", await getLectureName(supabase));
+              if (win) win.location.href = go; else window.location.href = go;
+            }} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 border border-border text-xs font-bold px-3 py-2.5 rounded-xl">
               <ExternalLink className="w-3.5 h-3.5" /> فتح
             </a>
             <button disabled={busy} onClick={() => save(null)} className="border border-destructive text-destructive text-xs font-bold px-3 py-2.5 rounded-xl">

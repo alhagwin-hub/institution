@@ -103,14 +103,14 @@ const MarketingDashboard = () => {
   return (
     <div dir="rtl" className="min-h-screen bg-background">
       <header className="border-b bg-card">
-        <div className="container flex items-center justify-between py-4">
+        <div className="container flex flex-wrap items-center justify-between gap-2 py-4">
           <div className="flex items-center gap-2"><Newspaper className="text-primary" /><h1 className="font-black text-lg">لوحة التسويق والمبيعات</h1></div>
           <Button variant="outline" size="sm" onClick={async () => { await supabase.auth.signOut(); navigate("/admin-login"); }}>
             <LogOut className="w-4 h-4 ms-1" /> خروج
           </Button>
         </div>
       </header>
-      <div className="container pt-6 flex gap-2">
+      <div className="container pt-6 flex flex-wrap gap-2">
         <Button variant={tab === "preview" ? "default" : "outline"} onClick={() => setTab("preview")}>معاينة الصفحة وتعديلها</Button>
         <Button variant={tab === "list" ? "default" : "outline"} onClick={() => setTab("list")}>قائمة الأخبار</Button>
       </div>
