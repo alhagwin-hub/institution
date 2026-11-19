@@ -49,6 +49,8 @@ const StudentAssignments = ({ userId }: { userId: string }) => {
 
   const { data, isLoading } = useQuery({
     queryKey: ["student-assignments", userId],
+    // Newly published assignments appear without a manual page refresh.
+    refetchInterval: 30000,
     queryFn: async () => {
       const { data: rows, error } = await supabase
         .from("assignments")
