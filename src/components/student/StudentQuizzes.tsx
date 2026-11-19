@@ -37,6 +37,8 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
 
   const { data: quizzes, isLoading } = useQuery({
     queryKey: ["student-quizzes", userId, kind],
+    // Newly assigned quizzes appear without a manual page refresh.
+    refetchInterval: 30000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("quizzes")
