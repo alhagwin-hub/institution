@@ -190,6 +190,13 @@
       "when": 1794853385578,
       "tag": "0026_content_folders_and_files",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795208243771,
+      "tag": "0027_restrict_role_and_assignment_owner_checks",
+      "breakpoints": true
     }
   ]
 }

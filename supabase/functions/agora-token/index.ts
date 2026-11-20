@@ -58,8 +58,15 @@ Deno.serve(async (req) => {
       if (!UUID.test(ownerId)) return json({ error: "Invalid room" }, 400);
       if (ownerId === userId) {
         if (!isTrainerRole && !isAdmin) return json({ error: "Not a trainer" }, 403);
+      } else if (!isAdmin) {
+        // Only students enrolled in one of this trainer's sections may join her personal room.
+        const { data: sections } = await admin.from("course_sections").select("id").eq("trainer_id", ownerId);
+        const ids = (sections || []).map((s: { id: string }) => s.id);
+        const { data: link } = ids.length
+          ? await admin.from("section_students").select("id").eq("user_id", userId).in("section_id", ids).limit(1)
+          : { data: [] };
+        if (!link?.length) return json({ error: "غير مسموح لك بدخول هذه القاعة" }, 403);
       }
-      // Any signed-in account with the link may join as a student.
       roomName = `trainer-${ownerId}`;
       isTrainer = ownerId === userId || isAdmin;
       hostId = ownerId;
@@ -72,7 +79,12 @@ Deno.serve(async (req) => {
       if (!section) return json({ error: "Section not found" }, 404);
       isTrainer = section.trainer_id === userId || isAdmin;
       hostId = section.trainer_id;
-      // Any signed-in account with the link may join as a student (no enrollment check).
+      if (!isTrainer) {
+        // Only students enrolled in this section may join (same rule as "Join now").
+        const { data: enrolled } = await admin.from("section_students").select("id")
+          .eq("section_id", section_id).eq("user_id", userId).limit(1);
+        if (!enrolled?.length) return json({ error: "غير مسموح لك بدخول هذه القاعة" }, 403);
+      }
     }
 
     const { data: profile } = await admin.from("profiles").select("full_name").eq("user_id", userId).maybeSingle();
