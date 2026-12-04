@@ -1,6 +1,5 @@
 # Future Builders Hub
 
-سوي لي موقع لمعهد بناء المستقبل المشرق مستوحى من هذا الموقع bbf.edu.sa بنفس الموصفات الفعلية
 
 This project was built with [Lovable](https://lovable.dev).
 
