@@ -24,3 +24,4 @@
 - Section content library uses content_folders (self-nesting via parent_id, DB-checked same section and no cycles) and content_files stored under the trainer's course-materials/<section> path, so existing per-section storage read rules cover student access.
 - Voice answers record MP4/AAC first and fall back to WebM only where MP4 recording is unavailable, because Safari-recorded WebM fails to play back on Apple devices.
 - Word quiz import reads the document as HTML and rebuilds question/option prefixes from list structure, because Word's automatic numbering is absent from raw text; raw text remains the fallback.
+- Student exam reading size is a local preference applied to questions, passages and answer fields, not page zoom; this preserves controls, mathematical notation and in-progress answers.

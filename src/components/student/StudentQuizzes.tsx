@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Loader2, ClipboardList, CalendarDays, CheckCircle2, ShieldAlert, Lock } from "lucide-react";
+import { Loader2, ClipboardList, CalendarDays, CheckCircle2, ShieldAlert, Lock, ZoomIn, ZoomOut, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -26,8 +27,20 @@ type Question = {
 const tw = (kind: string, s: string) => kind === "assignment"
   ? s.replace(/الاختبارات/g, "الواجبات").replace(/اختبارات/g, "واجبات").replace(/الاختبار/g, "الواجب").replace(/اختبار/g, "واجب")
   : s;
+const readingSizes = ["text-base", "text-lg", "text-xl", "text-2xl", "text-3xl"];
 const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "quiz" | "assignment" }) => {
   const qc = useQueryClient();
+  const [readingSize, setReadingSize] = useState(() => {
+    try {
+      const saved = localStorage.getItem("exam-reading-size");
+      const value = saved === null ? 1 : Number(saved);
+      return Number.isInteger(value) && value >= 0 && value < readingSizes.length ? value : 1;
+    } catch { return 1; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem("exam-reading-size", String(readingSize)); } catch { /* optional preference */ }
+  }, [readingSize]);
+  const readingClass = `${readingSizes[readingSize]} leading-relaxed break-words min-w-0`;
   const [active, setActive] = useState<Quiz | null>(null);
   const [answers, setAnswers] = useState<Record<string, number | string>>({});
   const [attachments, setAttachments] = useState<Record<string, { url: string | null; kind: string | null }>>({});
@@ -272,6 +285,15 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
         >
           <DialogHeader><DialogTitle>{active?.title}</DialogTitle></DialogHeader>
 
+          <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-background py-2" role="group" aria-label="حجم نص الأسئلة">
+            <span className="text-sm font-medium text-foreground">حجم نص الأسئلة</span>
+            <div className="flex items-center gap-1">
+              <Button type="button" variant="outline" size="icon" aria-label="تصغير نص الأسئلة" title="تصغير نص الأسئلة" disabled={readingSize === 0} onClick={() => setReadingSize((size) => Math.max(0, size - 1))}><ZoomOut /></Button>
+              <Button type="button" variant="outline" size="icon" aria-label="تكبير نص الأسئلة" title="تكبير نص الأسئلة" disabled={readingSize === readingSizes.length - 1} onClick={() => setReadingSize((size) => Math.min(readingSizes.length - 1, size + 1))}><ZoomIn /></Button>
+              <Button type="button" variant="ghost" size="icon" aria-label="إعادة حجم النص الافتراضي" title="إعادة حجم النص الافتراضي" onClick={() => setReadingSize(1)}><RotateCcw /></Button>
+            </div>
+          </div>
+
           <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 p-3 text-[11px] text-amber-800">
             <Lock className="w-4 h-4 shrink-0 mt-0.5" />
             <span>
@@ -285,7 +307,7 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
             </div>
           )}
 
-          {active?.description && <div className="text-xs text-muted-foreground"><MathText text={active.description} /></div>}
+          {active?.description && <div className={`${readingClass} text-foreground`}><MathText text={active.description} /></div>}
           {loadingQuestions ? (
             <div className="flex justify-center p-8"><Loader2 className="w-5 h-5 animate-spin text-primary" /></div>
           ) : (
@@ -293,24 +315,24 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
               {(questions || []).map((q) => q.question_type === "passage" ? (
                 <div key={q.id} dir={/^[^A-Za-z\u0600-\u06FF]*[A-Za-z]/.test(q.question) ? "ltr" : "rtl"} className="rounded-2xl p-4 space-y-2 bg-muted/50 border border-primary/30">
                   <p className="text-[11px] font-bold text-primary">اقرئي القطعة التالية ثم أجيبي عن الأسئلة</p>
-                  <div className="text-sm leading-7 whitespace-pre-wrap"><MathText text={q.question} /></div>
+                  <div className={`${readingClass} whitespace-pre-wrap overflow-x-auto`}><MathText text={q.question} /></div>
                   {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} stayInExam />}
                 </div>
               ) : (
                 <div key={q.id} dir={/^[^A-Za-z\u0600-\u06FF]*[A-Za-z]/.test(q.question) ? "ltr" : "rtl"} className="border border-border rounded-2xl p-4 space-y-2">
-                  <div className="text-sm font-bold flex gap-1">{!/^\s*\d+\s*[.)\-]/.test(q.question) && <span>{numOf.get(q.id)}.</span>}<MathText text={q.question} /></div>
+                  <div className={`${readingClass} font-bold flex gap-2`}>{!/^\s*\d+\s*[.)\-]/.test(q.question) && <span className="shrink-0">{numOf.get(q.id)}.</span>}<MathText text={q.question} className="min-w-0 flex-1 overflow-x-auto" /></div>
                   {q.media_url && <TaskMediaViewer path={q.media_url} kind={q.media_kind} stayInExam />}
                   {(q.question_type === "mcq" || q.question_type === "true_false") &&
                     (q.options.length ? q.options : ["صح", "خطأ"]).map((opt, oi) => (
-                      <label key={oi} className="flex items-center gap-2 text-xs cursor-pointer">
+                      <label key={oi} className={`${readingClass} flex items-start gap-3 cursor-pointer py-1`}>
                         <input
                           type="radio"
                           name={`q-${q.id}`}
                           checked={answers[q.id] === oi}
                           onChange={() => setAnswers({ ...answers, [q.id]: oi })}
-                          className="w-4 h-4 accent-primary"
+                          className="w-5 h-5 shrink-0 mt-1 accent-primary"
                         />
-                        <MathText text={opt} className="inline" />
+                        <MathText text={opt} className="min-w-0 flex-1 overflow-x-auto" />
                       </label>
                     ))}
 
@@ -318,7 +340,7 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
                     <input
                       value={(answers[q.id] as string) || ""}
                       onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
-                      className="input-base" placeholder="اكتبي إجابتك"
+                      className={`input-base ${readingClass}`} placeholder="اكتبي إجابتك"
                     />
                   )}
 
@@ -327,7 +349,7 @@ const StudentQuizzes = ({ userId, kind = "quiz" }: { userId: string; kind?: "qui
                       rows={5}
                       value={(answers[q.id] as string) || ""}
                       onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
-                      className="input-base" placeholder="اكتبي إجابتك المقالية"
+                      className={`input-base ${readingClass}`} placeholder="اكتبي إجابتك المقالية"
                     />
                   )}
 

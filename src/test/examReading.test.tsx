@@ -21,6 +21,19 @@ vi.mock("@tanstack/react-query", () => ({
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
 describe("Reading within the exam", () => {
+  it("keeps the student's answer and exam open while adjusting text size", () => {
+    render(<StudentQuizzes userId="student" />);
+    fireEvent.click(screen.getByText("ابدأ"));
+    const answer = screen.getByPlaceholderText("اكتبي إجابتك المقالية");
+    fireEvent.change(answer, { target: { value: "إجابتي محفوظة" } });
+    fireEvent.click(screen.getByRole("button", { name: "تكبير نص الأسئلة" }));
+    fireEvent.click(screen.getByRole("button", { name: "تصغير نص الأسئلة" }));
+    fireEvent.click(screen.getByRole("button", { name: "إعادة حجم النص الافتراضي" }));
+    expect(answer).toHaveValue("إجابتي محفوظة");
+    expect(screen.getByRole("dialog")).toBeVisible();
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
   it("opens and closes the passage without departing, recording a violation or losing an answer", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, arrayBuffer: async () => new Uint8Array([80, 75]).buffer }));
     const open = vi.spyOn(window, "open");
