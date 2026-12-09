@@ -10,6 +10,7 @@ const corsHeaders = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  return new Response(JSON.stringify({ error: "disabled" }), { status: 410, headers: { ...corsHeaders, "Content-Type": "application/json" } });
   try {
     const auth = await requireAuth(req);
     if (!auth.user) return new Response(JSON.stringify({ error: "login_required" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });

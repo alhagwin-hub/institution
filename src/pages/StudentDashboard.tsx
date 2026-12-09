@@ -19,7 +19,6 @@ import StudentProfileGate from "@/components/student/StudentProfileGate";
 import StudentGrades from "@/components/student/StudentGrades";
 import StudentContent from "@/components/student/StudentContent";
 import StudentRecordings from "@/components/student/StudentRecordings";
-import StudentAssistant from "@/components/student/StudentAssistant";
 import { getCurrentUserRoles } from "@/lib/roles";
 import ProfileEditor from "@/components/account/ProfileEditor";
 import NotificationCenter from "@/components/notifications/NotificationCenter";
@@ -278,7 +277,6 @@ const StudentDashboard = () => {
 
           {user && <StudentRecordings userId={user.id} />}
 
-          {user && <StudentAssistant />}
 
           {/* Paid / completed courses */}
           <div className="mb-8">
