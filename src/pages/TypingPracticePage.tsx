@@ -17,8 +17,7 @@ const TEXTS_EN = [
   "Consistent training builds muscle memory and reduces typing mistakes.",
 ];
 
-const EXTERNAL_TEST =
-  "https://maher-typing.com/exercises?id=eyJpdiI6IjkzUGZTdDg1Mm9ZOFA1MDBkV3hobblE9PSIsInZhbHVlIjoidUg0ejY2NjVDbFpaVVV0VlZpWC80UT09IiwibWFjIjoiYTZlMTQ0MjBhZmRiZTBhZjI0NWUzNTBjNGFmYmQyMDkxZjY4NmY1NjY2Y2I2ZjA0MjljNGQwNGI2YmE3YjhjMiIsInRhZyI6IiJ9";
+const EXTERNAL_TEST = "https://maher-typing.com/maher_form";
 
 const Stat = ({ icon: Icon, label, value }: { icon: any; label: string; value: string }) => (
   <div className="card-modern p-4 text-center">
