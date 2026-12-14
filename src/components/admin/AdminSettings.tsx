@@ -16,6 +16,7 @@ const FIELDS: { key: string; label: string; dir?: "ltr" | "rtl"; placeholder?: s
   { key: "site_tagline", label: "الشعار / العنوان الفرعي" },
   { key: "institute_address", label: "العنوان" },
   { key: "institute_phone", label: "رقم الهاتف", dir: "ltr", placeholder: "+966559469814" },
+  { key: "institute_mobile", label: "رقم الجوال", dir: "ltr", placeholder: "0559469814" },
   { key: "institute_whatsapp", label: "رقم واتساب (بدون +)", dir: "ltr", placeholder: "966559469814" },
   { key: "institute_email", label: "البريد الإلكتروني", dir: "ltr" },
   { key: "institute_hours", label: "أوقات العمل" },

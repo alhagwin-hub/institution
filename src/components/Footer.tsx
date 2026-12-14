@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Phone, Mail, MapPin } from "lucide-react";
+import { Phone, Smartphone, Mail, MapPin } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useInstituteInfo } from "@/hooks/useInstituteInfo";
 
@@ -44,6 +44,15 @@ const Footer = () => {
                 <Phone className="w-4 h-4 text-primary-glow" />
               </div>
               <span dir="ltr">{info.institute_phone}</span>
+            </li>
+            <li className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+                <Smartphone className="w-4 h-4 text-primary-glow" />
+              </div>
+              <div>
+                <span className="block text-xs mb-1">{t("contact.mobile.title")}</span>
+                <a href={`tel:${info.institute_mobile}`} dir="ltr" className="hover:text-white transition-colors">{info.institute_mobile}</a>
+              </div>
             </li>
             <li className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">

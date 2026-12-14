@@ -1,5 +1,5 @@
 import Seo from "@/components/Seo";
-import { Phone, Mail, MapPin, Clock } from "lucide-react";
+import { Phone, Smartphone, Mail, MapPin, Clock } from "lucide-react";
 import { motion } from "framer-motion";
 import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
@@ -15,6 +15,7 @@ const ContactPage = () => {
 
   const contactItems = [
     { icon: Phone, title: t("contact.phone.title"), content: <a href={`tel:${info.institute_phone}`} className="text-muted-foreground hover:text-primary transition-colors" dir="ltr">{info.institute_phone}</a> },
+    { icon: Smartphone, title: t("contact.mobile.title"), content: <a href={`tel:${info.institute_mobile}`} className="text-muted-foreground hover:text-primary transition-colors" dir="ltr">{info.institute_mobile}</a> },
     { icon: Mail, title: t("contact.email.title"), content: <a href={`mailto:${info.institute_email}`} className="text-muted-foreground hover:text-primary transition-colors">{info.institute_email}</a> },
     { icon: MapPin, title: t("contact.location.title"), content: <p className="text-muted-foreground">{info.institute_address || t("contact.location.content")}</p> },
     { icon: Clock, title: t("contact.hours.title"), content: <p className="text-muted-foreground">{info.institute_hours || t("contact.hours.content")}</p> },
