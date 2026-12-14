@@ -43,7 +43,10 @@ const Footer = () => {
               <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
                 <Phone className="w-4 h-4 text-primary-glow" />
               </div>
-              <span dir="ltr">{info.institute_phone}</span>
+              <div>
+                <span className="block text-xs mb-1">{t("contact.phone.title")}</span>
+                <span dir="ltr">{info.institute_phone}</span>
+              </div>
             </li>
             <li className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">

@@ -3,7 +3,7 @@ export const contact = {
     "contact.hero.title": "تواصل معنا",
     "contact.hero.subtitle": "نسعد بتواصلك معنا والإجابة على جميع استفساراتك",
     "contact.info.title": "معلومات التواصل",
-    "contact.phone.title": "الهاتف",
+    "contact.phone.title": "رقم الهاتف",
     "contact.mobile.title": "رقم الجوال",
     "contact.email.title": "البريد الإلكتروني",
     "contact.location.title": "الموقع",
