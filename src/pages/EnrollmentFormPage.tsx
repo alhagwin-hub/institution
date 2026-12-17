@@ -36,11 +36,22 @@ const EnrollmentFormPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const autoTabby = searchParams.get("tabby") === "1";
-  const { data: courses = [] } = useCourses();
-  const { data: categories = [] } = useCategories();
+  const coursesQuery = useCourses();
+  const categoriesQuery = useCategories();
+  const courses = coursesQuery.data ?? [];
+  const categories = categoriesQuery.data ?? [];
   const course = courses.find((c) => c.id === id);
   const categoryName = categories.find((category) => category.id === course?.category_id)?.name;
   const diplomaRequired = categoryName === "دبلومات";
+  // Only a category that actually loaded can exempt a course from the diploma form.
+  const courseInfoReady = !id || (coursesQuery.isSuccess && (!course?.category_id || categoriesQuery.isSuccess));
+  const ensureCourseInfo = () => {
+    if (courseInfoReady) return true;
+    toast.error(t("enroll.err.courseInfoLoading"));
+    if (coursesQuery.isError) void coursesQuery.refetch();
+    if (categoriesQuery.isError) void categoriesQuery.refetch();
+    return false;
+  };
   const { user, loading: authLoading } = useStudentAuth();
   const { t, lang } = useLanguage();
 
@@ -125,6 +136,7 @@ const EnrollmentFormPage = () => {
   };
 
   const openTerms = () => {
+    if (!ensureCourseInfo()) return;
     if (!allFieldsFilled) {
       toast.error(t("enroll.err.fillAll"));
       return;
@@ -144,6 +156,10 @@ const EnrollmentFormPage = () => {
   };
 
   const submitForm = async () => {
+    if (!ensureCourseInfo()) {
+      setTermsOpen(false);
+      return;
+    }
     if (diplomaRequired && !diplomaFormAgreed) {
       setTermsOpen(false);
       setDiplomaFormOpen(true);
