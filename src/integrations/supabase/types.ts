@@ -626,6 +626,7 @@ export type Database = {
           course_title: string | null
           created_at: string | null
           date_of_birth: string | null
+          diploma_form_accepted_at: string | null
           education_level: string | null
           email: string | null
           expected_amount_cents: number | null
@@ -652,6 +653,7 @@ export type Database = {
           course_title?: string | null
           created_at?: string | null
           date_of_birth?: string | null
+          diploma_form_accepted_at?: string | null
           education_level?: string | null
           email?: string | null
           expected_amount_cents?: number | null
@@ -677,6 +679,7 @@ export type Database = {
           course_title?: string | null
           created_at?: string | null
           date_of_birth?: string | null
+          diploma_form_accepted_at?: string | null
           education_level?: string | null
           email?: string | null
           expected_amount_cents?: number | null

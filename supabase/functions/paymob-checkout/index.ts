@@ -2,6 +2,7 @@ import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 import { amountCents } from '../_shared/paymentRules.ts'
+import { canStartCoursePayment } from '../_shared/diplomaForm.ts'
 
 const BASE = 'https://ksa.paymob.com'
 
@@ -74,16 +75,27 @@ Deno.serve(async (req) => {
   const admin = createClient(supabaseUrl, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const { data: form, error: fErr } = await admin
     .from('enrollment_forms')
-    .select('id, user_id, paid_amount, payment_status, expected_amount_cents, course_id, full_name_en, full_name_ar, email, phone')
+    .select('id, user_id, paid_amount, payment_status, expected_amount_cents, course_id, diploma_form_accepted_at, full_name_en, full_name_ar, email, phone')
     .eq('id', enrollmentId)
     .single()
   if (fErr || !form) return json({ error: 'enrollment not found' }, 404)
   if (form.user_id !== user.id) return json({ error: 'forbidden' }, 403)
   if (form.payment_status === 'paid') return json({ error: 'already paid' }, 409)
 
+  let course: { price: string | null; category_id: string | null } | null = null
+  if (form.course_id) {
+    const { data: courseRow } = await admin.from('courses').select('price, category_id').eq('id', form.course_id).single()
+    course = courseRow
+    if (course?.category_id) {
+      const { data: category } = await admin.from('categories').select('name').eq('id', course.category_id).maybeSingle()
+      if (!canStartCoursePayment(category?.name, form.diploma_form_accepted_at)) {
+        return json({ error: 'diploma_form_agreement_required' }, 403)
+      }
+    }
+  }
+
   let charge = form.expected_amount_cents ? Number(form.expected_amount_cents) : null
   if (!charge && form.course_id) {
-    const { data: course } = await admin.from('courses').select('price').eq('id', form.course_id).single()
     charge = amountCents(course?.price)
     if (charge) {
       const { error } = await admin.from('enrollment_forms').update({ expected_amount_cents: charge }).eq('id', form.id).is('expected_amount_cents', null)
