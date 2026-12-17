@@ -4,7 +4,6 @@ import { requireAuth } from "../_shared/auth.ts";
 import { parseAmount, buildOrderHistory } from "./orderHistory.ts";
 
 import { amountCents } from "../_shared/paymentRules.ts";
-import { canStartCoursePayment } from "../_shared/diplomaForm.ts";
 
 const TABBY_API = "https://api.tabby.ai/api/v2/checkout";
 
@@ -52,7 +51,7 @@ Deno.serve(async (req) => {
     const { data: enrollment, error: enrErr } = await supabase
       .from("enrollment_forms")
       .select(
-        "id, user_id, full_name_ar, full_name_en, email, phone, course_title, course_id, payment_status, expected_amount_cents, diploma_form_accepted_at, date_of_birth, national_id, nationality, education_level, program_start_date, created_at",
+        "id, user_id, full_name_ar, full_name_en, email, phone, course_title, course_id, payment_status, expected_amount_cents, date_of_birth, national_id, nationality, education_level, program_start_date, created_at",
       )
       .eq("id", enrollmentId)
       .maybeSingle();
@@ -79,28 +78,15 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: "already paid" }), { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    // Fetch the course and enforce the diploma form before contacting Tabby.
+    // Fetch the course charge and image.
     let amount = "0.00";
     let courseImage: string | null = null;
     if (enrollment.course_id) {
       const { data: course } = await supabase
         .from("courses")
-        .select("price, image_url, category_id")
+        .select("price, image_url")
         .eq("id", enrollment.course_id)
         .maybeSingle();
-      if (course?.category_id) {
-        const { data: category } = await supabase
-          .from("categories")
-          .select("name")
-          .eq("id", course.category_id)
-          .maybeSingle();
-        if (!canStartCoursePayment(category?.name, enrollment.diploma_form_accepted_at)) {
-          return new Response(
-            JSON.stringify({ error: "diploma_form_agreement_required" }),
-            { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-          );
-        }
-      }
       courseImage = course?.image_url ?? null;
       let cents = enrollment.expected_amount_cents ? Number(enrollment.expected_amount_cents) : amountCents(course?.price);
       if (cents && !enrollment.expected_amount_cents) {

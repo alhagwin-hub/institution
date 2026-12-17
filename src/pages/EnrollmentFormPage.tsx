@@ -9,10 +9,9 @@ import Footer from "@/components/Footer";
 import PageTransition from "@/components/PageTransition";
 import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
-import { useCategories, useCourses } from "@/hooks/useCoursesData";
+import { useCourses } from "@/hooks/useCoursesData";
 import { useStudentAuth } from "@/contexts/StudentAuthContext";
 import { EnrollmentTermsAgreementDialog } from "@/components/EnrollmentTermsDialog";
-import DiplomaFormAgreementDialog from "@/components/DiplomaFormAgreementDialog";
 import TabbyPayButton from "@/components/TabbyPayButton";
 import TabbySnippet from "@/components/TabbySnippet";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -36,30 +35,14 @@ const EnrollmentFormPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const autoTabby = searchParams.get("tabby") === "1";
-  const coursesQuery = useCourses();
-  const categoriesQuery = useCategories();
-  const courses = coursesQuery.data ?? [];
-  const categories = categoriesQuery.data ?? [];
+  const { data: courses = [] } = useCourses();
   const course = courses.find((c) => c.id === id);
-  const categoryName = categories.find((category) => category.id === course?.category_id)?.name;
-  const diplomaRequired = categoryName === "دبلومات";
-  // Only a category that actually loaded can exempt a course from the diploma form.
-  const courseInfoReady = !id || (coursesQuery.isSuccess && (!course?.category_id || categoriesQuery.isSuccess));
-  const ensureCourseInfo = () => {
-    if (courseInfoReady) return true;
-    toast.error(t("enroll.err.courseInfoLoading"));
-    if (coursesQuery.isError) void coursesQuery.refetch();
-    if (categoriesQuery.isError) void categoriesQuery.refetch();
-    return false;
-  };
   const { user, loading: authLoading } = useStudentAuth();
   const { t, lang } = useLanguage();
 
   const [form, setForm] = useState(initial);
   const [agreed, setAgreed] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
-  const [diplomaFormOpen, setDiplomaFormOpen] = useState(false);
-  const [diplomaFormAgreed, setDiplomaFormAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [enrollmentId, setEnrollmentId] = useState<string | null>(null);
@@ -136,36 +119,15 @@ const EnrollmentFormPage = () => {
   };
 
   const openTerms = () => {
-    if (!ensureCourseInfo()) return;
     if (!allFieldsFilled) {
       toast.error(t("enroll.err.fillAll"));
       return;
     }
     if (!namesAreValid()) return;
-    if (diplomaRequired && !diplomaFormAgreed) {
-      setDiplomaFormOpen(true);
-      return;
-    }
-    setTermsOpen(true);
-  };
-
-  const acceptDiplomaForm = () => {
-    setDiplomaFormAgreed(true);
-    setDiplomaFormOpen(false);
     setTermsOpen(true);
   };
 
   const submitForm = async () => {
-    if (!ensureCourseInfo()) {
-      setTermsOpen(false);
-      return;
-    }
-    if (diplomaRequired && !diplomaFormAgreed) {
-      setTermsOpen(false);
-      setDiplomaFormOpen(true);
-      toast.error(t("enroll.diplomaForm.required"));
-      return;
-    }
     if (!allFieldsFilled) {
       toast.error(t("enroll.err.fillAll"));
       return;
@@ -190,7 +152,6 @@ const EnrollmentFormPage = () => {
       date_of_birth: form.date_of_birth || null,
       program_start_date: form.program_start_date || null,
       agreed: true,
-      diploma_form_accepted_at: diplomaRequired ? new Date().toISOString() : null,
       user_id: user.id,
       course_id: course?.id ?? null,
       course_title: course?.title ?? null,
@@ -368,11 +329,6 @@ const EnrollmentFormPage = () => {
         </section>
         <Footer />
       </div>
-      <DiplomaFormAgreementDialog
-        open={diplomaFormOpen}
-        onOpenChange={setDiplomaFormOpen}
-        onAgree={acceptDiplomaForm}
-      />
       <EnrollmentTermsAgreementDialog
         open={termsOpen}
         onOpenChange={setTermsOpen}

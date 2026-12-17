@@ -10,6 +10,9 @@ import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import { useCourses } from "@/hooks/useCoursesData";
 import { useLanguage } from "@/contexts/LanguageContext";
+import AccountRegistrationFormsDialog from "@/components/AccountRegistrationFormsDialog";
+import { EnrollmentTermsAgreementDialog } from "@/components/EnrollmentTermsDialog";
+import { registrationForms } from "@/lib/registrationForms";
 
 const getSchema = (t: (k: string) => string) => z.object({
   fullNameAr: z.string().trim().max(100)
@@ -37,52 +40,27 @@ const StudentRegister = () => {
   const [userType, setUserType] = useState<"visitor" | "student" | "">("");
   const [courseId, setCourseId] = useState("");
   const [loading, setLoading] = useState(false);
-  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [formsOpen, setFormsOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [formsRead, setFormsRead] = useState(false);
   const { lang } = useLanguage();
   const ar = lang === "ar";
-  const resend = async () => {
-    if (!pendingEmail) return;
-    const { error } = await supabase.auth.resend({
-      type: "signup", email: pendingEmail,
-      options: { emailRedirectTo: `${window.location.origin}/student/thanks` },
-    });
-    if (error) toast.error(ar ? "تعذر إعادة الإرسال، حاولي بعد دقيقة" : "Could not resend, try again in a minute");
-    else toast.success(ar ? "تم إرسال رسالة التأكيد مرة أخرى" : "Confirmation email sent again");
-  };
-
-  if (pendingEmail) {
-    return (
-      <PageTransition>
-        <div className="min-h-screen flex flex-col">
-          <TopBar />
-          <Navbar />
-          <div className="flex-1 flex items-center justify-center p-4 bg-muted/30">
-            <div className="card-modern p-8 w-full max-w-md text-center space-y-4">
-              <h1 className="text-xl font-black text-card-foreground">
-                {ar ? "تبقّى خطوة واحدة: أكّدي بريدك" : "One last step: confirm your email"}
-              </h1>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {ar
-                  ? `أرسلنا رابط تأكيد إلى ${pendingEmail}. افتحي الرسالة واضغطي الرابط، ثم سجّلي الدخول. تحققي من مجلد الرسائل غير المرغوبة.`
-                  : `We sent a confirmation link to ${pendingEmail}. Open it, then log in. Check your spam folder too.`}
-              </p>
-              <button onClick={resend} className="w-full border border-border py-3 rounded-xl text-sm font-bold hover:bg-muted">
-                {ar ? "إعادة إرسال رسالة التأكيد" : "Resend confirmation email"}
-              </button>
-              <Link to="/student/login" className="block text-primary text-sm font-semibold hover:underline">
-                {t("student.register.login")}
-              </Link>
-            </div>
-          </div>
-        </div>
-      </PageTransition>
-    );
-  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const schema = getSchema(t);
     const parsed = schema.safeParse({ fullNameAr, fullNameEn, phone, email, password, gender, userType, courseId });
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0].message);
+      return;
+    }
+    setFormsRead(false);
+    setFormsOpen(true);
+  };
+
+  const createAccount = async () => {
+    if (loading || !formsRead) return;
+    const parsed = getSchema(t).safeParse({ fullNameAr, fullNameEn, phone, email, password, gender, userType, courseId });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
       return;
@@ -95,6 +73,9 @@ const StudentRegister = () => {
       options: {
         emailRedirectTo: `${window.location.origin}/student/thanks`,
         data: {
+          registration_forms_viewed: registrationForms.map((form) => form.id),
+          registration_forms_accepted_at: new Date().toISOString(),
+          agreed_to_terms: true,
           full_name: parsed.data.fullNameAr,
           full_name_ar: parsed.data.fullNameAr,
           full_name_en: parsed.data.fullNameEn,
@@ -117,8 +98,10 @@ const StudentRegister = () => {
       toast.error(msg);
       return;
     }
+    setTermsOpen(false);
     if (!signUpData.session) {
-      setPendingEmail(parsed.data.email);
+      toast.success(ar ? "تم إنشاء حسابك، سجّل الدخول للمتابعة" : "Your account was created. Sign in to continue.");
+      navigate("/student/login", { replace: true });
       return;
     }
     toast.success(t("student.register.success"));
@@ -150,6 +133,7 @@ const StudentRegister = () => {
                 type="text"
                 value={fullNameAr}
                 onChange={(e) => setFullNameAr(e.target.value)}
+                aria-label={t("student.register.fullNameArPlaceholder")}
                 placeholder={t("student.register.fullNameArPlaceholder")}
                 required
                 maxLength={100}
@@ -160,6 +144,7 @@ const StudentRegister = () => {
                 type="text"
                 value={fullNameEn}
                 onChange={(e) => setFullNameEn(e.target.value)}
+                aria-label={t("student.register.fullNameEnPlaceholder")}
                 placeholder={t("student.register.fullNameEnPlaceholder")}
                 required
                 maxLength={100}
@@ -170,6 +155,7 @@ const StudentRegister = () => {
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                aria-label={t("student.register.phonePlaceholder")}
                 placeholder={t("student.register.phonePlaceholder")}
                 required
                 maxLength={20}
@@ -179,6 +165,7 @@ const StudentRegister = () => {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                aria-label={t("student.register.emailPlaceholder")}
                 placeholder={t("student.register.emailPlaceholder")}
                 required
                 maxLength={255}
@@ -189,6 +176,7 @@ const StudentRegister = () => {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                aria-label={t("student.register.passwordPlaceholder")}
                 placeholder={t("student.register.passwordPlaceholder")}
                 required
                 minLength={8}
@@ -253,6 +241,7 @@ const StudentRegister = () => {
                   {t("student.register.courseLabel")}
                 </label>
                 <select
+                  aria-label={t("student.register.courseLabel")}
                   value={courseId}
                   onChange={(e) => setCourseId(e.target.value)}
                   required
@@ -267,6 +256,9 @@ const StudentRegister = () => {
                 </select>
               </div>
 
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                {ar ? "قبل إنشاء حسابك، ستقرأ الاستمارات الخمس ثم الأحكام والشروط وتوافق عليها." : "Before creating your account, view all five forms, then read and accept the terms."}
+              </p>
               <button
                 type="submit"
                 disabled={loading}
@@ -285,6 +277,23 @@ const StudentRegister = () => {
           </motion.div>
         </div>
       </div>
+      <AccountRegistrationFormsDialog
+        open={formsOpen}
+        onOpenChange={setFormsOpen}
+        forms={registrationForms}
+        onRead={() => {
+          setFormsRead(true);
+          setFormsOpen(false);
+          setTermsOpen(true);
+        }}
+      />
+      <EnrollmentTermsAgreementDialog
+        open={termsOpen}
+        onOpenChange={setTermsOpen}
+        onAgree={createAccount}
+        loading={loading}
+        submitLabel={ar ? "أوافق وأنشئ حسابي" : "Agree and create my account"}
+      />
     </PageTransition>
   );
 };

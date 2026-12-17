@@ -7,13 +7,15 @@ type PdfPageViewerProps = {
   url: string;
   title: string;
   onReady?: () => void;
+  onPageRendered?: (page: number, total: number) => void;
 };
 
 /** Render every PDF page in-page; native frames are unreliable on phones. */
-const PdfPageViewer = ({ url, title, onReady }: PdfPageViewerProps) => {
+const PdfPageViewer = ({ url, title, onReady, onPageRendered }: PdfPageViewerProps) => {
   const { t } = useLanguage();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const onReadyRef = useRef(onReady);
+  const onPageRenderedRef = useRef(onPageRendered);
   const [pdf, setPdf] = useState<import("pdfjs-dist").PDFDocumentProxy | null>(null);
   const [page, setPage] = useState(1);
   const [busy, setBusy] = useState(true);
@@ -22,7 +24,8 @@ const PdfPageViewer = ({ url, title, onReady }: PdfPageViewerProps) => {
 
   useEffect(() => {
     onReadyRef.current = onReady;
-  }, [onReady]);
+    onPageRenderedRef.current = onPageRendered;
+  }, [onReady, onPageRendered]);
 
   useEffect(() => {
     let alive = true;
@@ -46,7 +49,6 @@ const PdfPageViewer = ({ url, title, onReady }: PdfPageViewerProps) => {
         return;
       }
       setPdf(document);
-      onReadyRef.current?.();
     };
 
     load().catch(() => {
@@ -75,7 +77,12 @@ const PdfPageViewer = ({ url, title, onReady }: PdfPageViewerProps) => {
       const context = canvas.getContext("2d");
       if (!context) throw new Error("canvas-unavailable");
       render = pdfPage.render({ canvasContext: context, viewport });
-      return render.promise;
+      return render.promise.then(() => {
+        if (alive) {
+          onReadyRef.current?.();
+          onPageRenderedRef.current?.(page, pdf.numPages);
+        }
+      });
     }).catch(() => {
       if (alive) setError(true);
     });

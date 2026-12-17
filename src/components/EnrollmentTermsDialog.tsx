@@ -134,6 +134,7 @@ type ControlledProps = {
   onOpenChange: (open: boolean) => void;
   onAgree: () => void;
   loading?: boolean;
+  submitLabel?: string;
 };
 
 /**
@@ -146,6 +147,7 @@ export const EnrollmentTermsAgreementDialog = ({
   onOpenChange,
   onAgree,
   loading,
+  submitLabel,
 }: ControlledProps) => {
   const { t, dir } = useLanguage();
   const [agreed, setAgreed] = useState(false);
@@ -202,7 +204,7 @@ export const EnrollmentTermsAgreementDialog = ({
             className="w-full gradient-primary text-white py-3 rounded-xl font-bold text-sm hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            {t("enroll.saveAndContinue")}
+            {submitLabel ?? t("enroll.saveAndContinue")}
           </button>
         </div>
       </DialogContent>
