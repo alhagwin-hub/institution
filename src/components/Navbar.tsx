@@ -236,6 +236,21 @@ const Navbar = () => {
             <NavigationMenuItem>
               <NavigationMenuLink asChild>
                 <Link
+                  to="/registration-forms"
+                  className={cn(
+                    "inline-flex h-9 items-center px-3 rounded-lg text-sm font-medium whitespace-nowrap transition-colors",
+                    isActive("/registration-forms")
+                      ? "text-primary bg-primary-light"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  )}
+                >
+                  {t("registrationForms")}
+                </Link>
+              </NavigationMenuLink>
+            </NavigationMenuItem>
+            <NavigationMenuItem>
+              <NavigationMenuLink asChild>
+                <Link
                   to="/support"
                   className={cn(
                     "inline-flex h-9 items-center px-4 rounded-lg text-sm font-medium transition-colors",
@@ -319,6 +334,9 @@ const Navbar = () => {
 
               <div className="px-3 py-2 text-xs font-bold text-muted-foreground">الأخبار</div>
               <div className="px-1"><NewsCsrMenu defaultOpen={false} onNavigate={() => setMobileOpen(false)} /></div>
+              <MobileLink to="/registration-forms" onClose={() => setMobileOpen(false)}>
+                {t("registrationForms")}
+              </MobileLink>
               <MobileLink to="/about" onClose={() => setMobileOpen(false)}>
                 {t("about")}
               </MobileLink>

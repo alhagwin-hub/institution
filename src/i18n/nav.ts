@@ -18,6 +18,7 @@ export const nav = {
     login: "تسجيل الدخول",
     menu: "القائمة",
     switchLang: "English",
+    registrationForms: "استمارات تسجيل الدورات",
   } as Record<string, string>,
   en: {
     home: "Home",
@@ -38,5 +39,6 @@ export const nav = {
     login: "Login",
     menu: "Menu",
     switchLang: "العربية",
+    registrationForms: "Registration Forms",
   } as Record<string, string>,
 };
