@@ -12,6 +12,7 @@ import {
   Info,
   Sparkles,
   Briefcase,
+  FileText,
 } from "lucide-react";
 import { ChevronDown } from "lucide-react";
 import { useNewsCategories, iconFor } from "@/lib/news";
@@ -197,6 +198,17 @@ const Navbar = () => {
               </NavigationMenuTrigger>
               <NavigationMenuContent>
                 <ul className="grid w-[260px] gap-1 p-2">
+                  <li className="lg:hidden">
+                    <NavigationMenuLink asChild>
+                      <Link
+                        to="/registration-forms"
+                        className="flex items-center gap-3 rounded-md p-2.5 text-sm hover:bg-muted transition-colors"
+                      >
+                        <FileText className="w-4 h-4 text-primary shrink-0" />
+                        <span>{t("registrationForms")}</span>
+                      </Link>
+                    </NavigationMenuLink>
+                  </li>
                   <li>
                     <NavigationMenuLink asChild>
                       <Link
@@ -233,7 +245,7 @@ const Navbar = () => {
                 </ul>
               </NavigationMenuContent>
             </NavigationMenuItem>
-            <NavigationMenuItem>
+            <NavigationMenuItem className="hidden lg:block">
               <NavigationMenuLink asChild>
                 <Link
                   to="/registration-forms"
