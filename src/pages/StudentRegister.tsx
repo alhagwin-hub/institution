@@ -43,6 +43,7 @@ const StudentRegister = () => {
   const [formsOpen, setFormsOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const [formsRead, setFormsRead] = useState(false);
+  const [viewedFormIds, setViewedFormIds] = useState<string[]>([]);
   const { lang } = useLanguage();
   const ar = lang === "ar";
 
@@ -55,6 +56,7 @@ const StudentRegister = () => {
       return;
     }
     setFormsRead(false);
+    setViewedFormIds([]);
     setFormsOpen(true);
   };
 
@@ -73,7 +75,7 @@ const StudentRegister = () => {
       options: {
         emailRedirectTo: `${window.location.origin}/student/thanks`,
         data: {
-          registration_forms_viewed: registrationForms.map((form) => form.id),
+          registration_forms_viewed: viewedFormIds,
           registration_forms_accepted_at: new Date().toISOString(),
           agreed_to_terms: true,
           full_name: parsed.data.fullNameAr,
@@ -257,7 +259,7 @@ const StudentRegister = () => {
               </div>
 
               <p className="text-xs text-muted-foreground leading-relaxed">
-                {ar ? "قبل إنشاء حسابك، ستقرأ الاستمارات الخمس ثم الأحكام والشروط وتوافق عليها." : "Before creating your account, view all five forms, then read and accept the terms."}
+                {ar ? "قبل إنشاء حسابك، اعرض استمارتك ثم اقرأ الأحكام والشروط ووافق عليها. لا يلزم فتح كل الاستمارات." : "Before creating your account, view your form, then read and accept the terms. You do not need to open all forms."}
               </p>
               <button
                 type="submit"
@@ -281,7 +283,8 @@ const StudentRegister = () => {
         open={formsOpen}
         onOpenChange={setFormsOpen}
         forms={registrationForms}
-        onRead={() => {
+        onRead={(ids) => {
+          setViewedFormIds(ids);
           setFormsRead(true);
           setFormsOpen(false);
           setTermsOpen(true);

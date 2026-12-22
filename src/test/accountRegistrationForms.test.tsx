@@ -15,32 +15,25 @@ vi.mock("@/components/common/PdfPageViewer", () => ({
 afterEach(cleanup);
 
 describe("account registration form reading", () => {
-  it("requires all pages of all five forms before continuing", () => {
+  it("allows continuing after viewing one page of any single form", () => {
     const onRead = vi.fn();
     render(<AccountRegistrationFormsDialog open forms={registrationForms} onOpenChange={() => {}} onRead={onRead} />);
     const next = screen.getByRole("button", { name: "المتابعة إلى الأحكام والشروط" });
     expect(next).toBeDisabled();
-    for (const form of registrationForms) {
-      fireEvent.click(screen.getByRole("button", { name: form.ar }));
-      fireEvent.click(screen.getByRole("button", { name: "عرض الصفحة الأولى" }));
-      // Viewing the same page twice must not count as two pages.
-      fireEvent.click(screen.getByRole("button", { name: "عرض الصفحة الأولى" }));
-      expect(next).toBeDisabled();
-      fireEvent.click(screen.getByRole("button", { name: "عرض الصفحة الثانية" }));
-    }
+    const form = registrationForms[2];
+    fireEvent.click(screen.getByRole("button", { name: form.ar }));
+    fireEvent.click(screen.getByRole("button", { name: "عرض الصفحة الأولى" }));
     expect(next).toBeEnabled();
     fireEvent.click(next);
     expect(onRead).toHaveBeenCalledOnce();
+    expect(onRead).toHaveBeenCalledWith([form.id]);
   });
 
   it("starts a new reading check when the dialog is reopened", () => {
     const props = { forms: registrationForms, onOpenChange: vi.fn(), onRead: vi.fn() };
     const view = render(<AccountRegistrationFormsDialog open {...props} />);
-    for (const form of registrationForms) {
-      fireEvent.click(screen.getByRole("button", { name: form.ar }));
-      fireEvent.click(screen.getByRole("button", { name: "عرض الصفحة الأولى" }));
-      fireEvent.click(screen.getByRole("button", { name: "عرض الصفحة الثانية" }));
-    }
+    fireEvent.click(screen.getByRole("button", { name: "عرض الصفحة الأولى" }));
+    expect(screen.getByRole("button", { name: "المتابعة إلى الأحكام والشروط" })).toBeEnabled();
     view.rerender(<AccountRegistrationFormsDialog open={false} {...props} />);
     view.rerender(<AccountRegistrationFormsDialog open {...props} />);
     expect(screen.getByRole("button", { name: "المتابعة إلى الأحكام والشروط" })).toBeDisabled();
