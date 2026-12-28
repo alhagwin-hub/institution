@@ -10,9 +10,7 @@ import TopBar from "@/components/TopBar";
 import Navbar from "@/components/Navbar";
 import { useCourses } from "@/hooks/useCoursesData";
 import { useLanguage } from "@/contexts/LanguageContext";
-import AccountRegistrationFormsDialog from "@/components/AccountRegistrationFormsDialog";
 import { EnrollmentTermsAgreementDialog } from "@/components/EnrollmentTermsDialog";
-import { registrationForms } from "@/lib/registrationForms";
 
 const getSchema = (t: (k: string) => string) => z.object({
   fullNameAr: z.string().trim().max(100)
@@ -40,10 +38,7 @@ const StudentRegister = () => {
   const [userType, setUserType] = useState<"visitor" | "student" | "">("");
   const [courseId, setCourseId] = useState("");
   const [loading, setLoading] = useState(false);
-  const [formsOpen, setFormsOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
-  const [formsRead, setFormsRead] = useState(false);
-  const [viewedFormIds, setViewedFormIds] = useState<string[]>([]);
   const { lang } = useLanguage();
   const ar = lang === "ar";
 
@@ -55,13 +50,11 @@ const StudentRegister = () => {
       toast.error(parsed.error.issues[0].message);
       return;
     }
-    setFormsRead(false);
-    setViewedFormIds([]);
-    setFormsOpen(true);
+    setTermsOpen(true);
   };
 
   const createAccount = async () => {
-    if (loading || !formsRead) return;
+    if (loading) return;
     const parsed = getSchema(t).safeParse({ fullNameAr, fullNameEn, phone, email, password, gender, userType, courseId });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
@@ -75,8 +68,6 @@ const StudentRegister = () => {
       options: {
         emailRedirectTo: `${window.location.origin}/student/thanks`,
         data: {
-          registration_forms_viewed: viewedFormIds,
-          registration_forms_accepted_at: new Date().toISOString(),
           agreed_to_terms: true,
           full_name: parsed.data.fullNameAr,
           full_name_ar: parsed.data.fullNameAr,
@@ -259,7 +250,7 @@ const StudentRegister = () => {
               </div>
 
               <p className="text-xs text-muted-foreground leading-relaxed">
-                {ar ? "قبل إنشاء حسابك، اعرض استمارتك ثم اقرأ الأحكام والشروط ووافق عليها. لا يلزم فتح كل الاستمارات." : "Before creating your account, view your form, then read and accept the terms. You do not need to open all forms."}
+                {ar ? "قبل إنشاء حسابك، اقرأ الأحكام والشروط ووافق عليها." : "Before creating your account, read and accept the terms."}
               </p>
               <button
                 type="submit"
@@ -279,17 +270,6 @@ const StudentRegister = () => {
           </motion.div>
         </div>
       </div>
-      <AccountRegistrationFormsDialog
-        open={formsOpen}
-        onOpenChange={setFormsOpen}
-        forms={registrationForms}
-        onRead={(ids) => {
-          setViewedFormIds(ids);
-          setFormsRead(true);
-          setFormsOpen(false);
-          setTermsOpen(true);
-        }}
-      />
       <EnrollmentTermsAgreementDialog
         open={termsOpen}
         onOpenChange={setTermsOpen}
