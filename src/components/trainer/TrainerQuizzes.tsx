@@ -1,4 +1,8 @@
 import { useMemo, useState } from "react";
+import { DndContext, PointerSensor, KeyboardSensor, closestCenter, useSensor, useSensors } from "@dnd-kit/core";
+import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableQuestion } from "./SortableQuestion";
+import { moveQuestion } from "@/lib/questionOrder";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import {
@@ -30,6 +34,7 @@ type Quiz = {
 type QType = "mcq" | "true_false" | "short_answer" | "essay" | "passage" | "speaking";
 
 type QuestionDraft = {
+  clientId: string;
   id?: string;
   question: string;
   question_type: QType;
@@ -51,6 +56,7 @@ const TYPE_LABELS: Record<QType, string> = {
 };
 
 const emptyQuestion = (): QuestionDraft => ({
+  clientId: crypto.randomUUID(),
   question: "", question_type: "mcq", options: ["", "", "", ""], correct_index: 0,
   correct_text: "", points: 1, media_url: null, media_kind: null,
 });
@@ -94,6 +100,11 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
   const [startsAt, setStartsAt] = useState("");
   const [publish, setPublish] = useState(true);
   const [questions, setQuestions] = useState<QuestionDraft[]>([emptyQuestion()]);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const reorderQuestions = (from: number, to: number) => setQuestions((current) => moveQuestion(current, from, to));
   const [selected, setSelected] = useState<string[]>([]);
   const [initialSelected, setInitialSelected] = useState<string[]>([]);
   const [initialQuestionIds, setInitialQuestionIds] = useState<string[]>([]);
@@ -128,6 +139,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
         const opts = Array.isArray(row.options) ? (row.options as unknown[]).map((o) => String(o)) : [];
         const type = (row.question_type as QType) || "mcq";
         return {
+          clientId: row.id as string,
           id: row.id as string,
           question: (row.question as string) || "",
           question_type: type,
@@ -305,7 +317,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
   const saveTemplateMut = useMutation({
     mutationFn: async () => {
       // templates are drafts: keep any question with text, even if its answer key is incomplete
-      const qs = questions.filter((q) => q.question.trim()).map(({ id: _id, ...rest }) => rest);
+      const qs = questions.filter((q) => q.question.trim()).map(({ id: _id, clientId: _clientId, ...rest }) => rest);
       const row = {
         id: crypto.randomUUID(),
         trainer_id: userId, kind, title: title.trim(),
@@ -361,7 +373,7 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
     setDescription(t.description || "");
     setDuration(t.duration_minutes ? String(t.duration_minutes) : "");
     const qs = (Array.isArray(t.questions) ? t.questions : []) as QuestionDraft[];
-    setQuestions(qs.length ? qs.map((q) => ({ ...emptyQuestion(), ...q, id: undefined })) : [emptyQuestion()]);
+    setQuestions(qs.length ? qs.map((q) => ({ ...emptyQuestion(), ...q, clientId: crypto.randomUUID(), id: undefined })) : [emptyQuestion()]);
     setTplOpen(false);
     setOpen(true);
   };
@@ -564,8 +576,14 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
                 </div>
               </div>
               <p className="text-[11px] text-muted-foreground">قالب وورد: «1. السؤال» ثم «أ) خيار» وضعي * بجانب الإجابة الصحيحة. للإجابة القصيرة: «الإجابة: ...». بدون خيارات = سؤال مقالي.</p>
+              <p className="text-[11px] text-muted-foreground">اسحب/ي السؤال من علامة السحب لتغيير ترتيبه، أو استخدم/ي السهمين. يُحفظ الترتيب عند حفظ الاختبار أو الواجب. أبقِ قطعة القراءة قبل أسئلتها.</p>
+              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={({ active, over }) => {
+                if (!over || active.id === over.id) return;
+                reorderQuestions(questions.findIndex((q) => q.clientId === active.id), questions.findIndex((q) => q.clientId === over.id));
+              }}>
+              <SortableContext items={questions.map((q) => q.clientId)} strategy={verticalListSortingStrategy}>
               {questions.map((q, qi) => (
-                <div key={q.id ?? `new-${qi}`} className="border border-border rounded-2xl p-4 space-y-3 bg-muted/20">
+                <SortableQuestion key={q.clientId} id={q.clientId} index={qi} count={questions.length} onMove={reorderQuestions}>
                   <div className="flex items-start gap-2">
                     <MathTextarea
                       value={q.question}
@@ -682,8 +700,10 @@ const TrainerQuizzes = ({ userId, sections, kind = "quiz" }: { userId: string; s
                       setQuestions(questions.map((x, i) => (i === qi ? { ...x, media_url: path, media_kind: kind } : x)))
                     }
                   />
-                </div>
+                </SortableQuestion>
               ))}
+              </SortableContext>
+              </DndContext>
               {questions.some((q) => q.question_type !== "passage") && (
                 <p className="text-[11px] font-bold text-primary bg-primary/5 border border-primary/20 rounded-lg px-3 py-1.5 w-fit">
                   مجموع درجات الاختبار: {questions.filter((q) => q.question_type !== "passage").reduce((sum, q) => sum + (q.points || 1), 0)} درجة
